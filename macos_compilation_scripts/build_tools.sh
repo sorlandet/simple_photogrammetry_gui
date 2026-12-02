@@ -29,8 +29,10 @@ mkdir -p "$TOOL_DIR/OpenMVS" "$TOOL_DIR/brush" "$WORK_DIR"
 cd "$WORK_DIR"
 
 echo "=== 1/6 Homebrew packages and COLMAP ==="
-# COLMAP on macOS runs on the CPU; there is no CUDA build.
-brew install cmake ninja colmap libpng jpeg-turbo libtiff tbb libomp
+# COLMAP on macOS runs on the CPU; there is no CUDA build. vcpkg builds GMP
+# and MPFR (for CGAL in OpenMVS) with autotools, hence the last four.
+brew install cmake ninja colmap libpng jpeg-turbo libtiff tbb libomp \
+  autoconf autoconf-archive automake libtool
 
 BREW_PREFIX="$(brew --prefix)"
 
@@ -95,12 +97,15 @@ fi
 # On macOS OpenMVS enables its Metal backend by itself (GPU DensifyPointCloud),
 # finds Homebrew's libomp, and turns SSE off on Apple Silicon. The pipeline uses
 # neither the viewer nor the Python bindings. openMVS/build holds CMake helper
-# files, so the build folder sits outside the source tree.
+# files, so the build folder sits outside the source tree. OpenMVS's programs
+# load its own libraries (libMVS.dylib, ...) through @rpath, which the install
+# step leaves empty; point it at the installed libraries.
 cmake -S openMVS -B openMVS-build -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$WORK_DIR/vcpkg/scripts/buildsystems/vcpkg.cmake" \
   -DVCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET" \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="$WORK_DIR/install" \
+  -DCMAKE_INSTALL_RPATH="$WORK_DIR/install/lib/OpenMVS" \
   -DOpenMVS_USE_CUDA=OFF \
   -DOpenMVS_USE_PYTHON=OFF \
   -DOpenMVS_BUILD_VIEWER=OFF
