@@ -6,13 +6,17 @@ Windows Users: You will be prompted to download missing dependencies, click **In
 
 Linux Users: All dependencies are packaged in the .AppImage - so this step does not apply
 
+macOS Users: Build the helper programs first, as described under [macOS](#macos). If any are missing, the app lists them and shows the command that builds them.
+
 Then click "Select Image Folder" to select the folder containing the images.
 
-Aftewards click **Select Output Folder** to select the folder where the result should be stored (There should be plenty of disk space in the location of the output folder).
+Afterwards click **Select Output Folder** to select the folder where the result should be stored (There should be plenty of disk space in the location of the output folder).
 
 ![alt text](https://raw.githubusercontent.com/edin45/simple_photogrammetry_gui/master/readme_imgs/scanning_screen_v1.1.2.png)
 
-Lastly, click start. The finished result will be in the output folder with the name: **textured.obj**
+Lastly, choose **Photogrammetry** or **Gaussian Splatting** and click one of the Start buttons (Low, Medium or High quality). A photogrammetry result will be in the output folder with the name: **textured.obj**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
+
+The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About, which explains each step of the pipeline, the tools it uses, and how to take photos that reconstruct well.
 
 ## Building:
 
@@ -59,13 +63,20 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
 
 1. Build the helper programs. This installs Homebrew packages (including COLMAP),
    compiles OpenMVS (its libraries come from vcpkg, so the first run takes a
-   while), mvs-texturing, PoissonRecon and fast_downscaler, downloads Brush for
+   while), mvs-texturing, PoissonRecon and fast_downscaler, installs PyMeshLab
+   for decimateMesh in its own Python environment, downloads Brush for
    Gaussian splatting (Apple Silicon only), and links them into
    `~/Library/Application Support/simple_photogrammetry_gui/bin`:
 
     ```sh
     bash macos_compilation_scripts/build_tools.sh
     ```
+
+   The sources and builds go to `~/Library/Caches/simple_photogrammetry_gui`
+   (about 6 GB, most of it vcpkg); set `WORK_DIR` to use another folder. Most
+   programs in `bin` are links into that folder, so keep it: if a cleaning tool
+   empties `~/Library/Caches`, the app reports the programs as missing. Running
+   the script again rebuilds only what is gone.
 
 2. Run the app:
 
