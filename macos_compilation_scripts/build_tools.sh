@@ -115,10 +115,27 @@ clone_at https://github.com/nmoehrle/mvs-texturing.git mvs-texturing "$MVS_TEXTU
 # Same change as nix/mvs-texturing.nix: -march=native ties the build to one CPU.
 # -mfpmath=sse exists only for Intel/AMD CPUs; clang rejects it on Apple Silicon.
 sed -i '' -e 's/ -march=native//' -e 's/ -mfpmath=sse//' mvs-texturing/CMakeLists.txt
-cmake -S mvs-texturing -B mvs-texturing/build -DCMAKE_BUILD_TYPE=Release
-# MVE, which this build downloads, compiles with -msse2 -msse3 -msse4 -mpopcnt.
-# Its Makefile sets CXXINTRINSICS only when unset, so an empty value drops them.
-with_brew_paths env CXXINTRINSICS= cmake --build mvs-texturing/build -j "$JOBS"
+# The build downloads Eigen 3.3.2, whose Transpositions.h current clang
+# rejects. nix/mvs-texturing.nix uses Eigen 3.4 instead; so does this build.
+sed -i '' \
+  -e 's#archive/3.3.2/eigen-3.3.2.tar.gz#archive/3.4.0/eigen-3.4.0.tar.gz#' \
+  -e 's#URL_MD5 *02edfeec591ae09848223d622700a10b#URL_HASH SHA256=8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72#' \
+  mvs-texturing/elibs/CMakeLists.txt
+# MVE, which this build downloads, dates from 2017: its endianness check knows
+# only PowerPC and Intel Macs and stops with an #error on Apple Silicon. Every
+# Mac it runs on now is little-endian, so define the result for MVE's Makefiles
+# (CPPFLAGS) and for texrecon itself, which includes the same header.
+# texrecon.cpp also includes <omp.h> unconditionally, and Apple's clang has no
+# OpenMP of its own: Homebrew's keg-only libomp supplies the header and the
+# runtime, which also lets texrecon's parallel loops use every core.
+LIBOMP="$BREW_PREFIX/opt/libomp"
+cmake -S mvs-texturing -B mvs-texturing/build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="-DHOST_BYTEORDER_LE -Xpreprocessor -fopenmp -I$LIBOMP/include" \
+  -DCMAKE_EXE_LINKER_FLAGS="-L$LIBOMP/lib -lomp"
+# MVE also compiles with -msse2 -msse3 -msse4 -mpopcnt. Its Makefile sets
+# CXXINTRINSICS only when unset, so an empty value drops them.
+with_brew_paths env CXXINTRINSICS= CPPFLAGS=-DHOST_BYTEORDER_LE \
+  cmake --build mvs-texturing/build -j "$JOBS"
 ln -sf "$WORK_DIR/mvs-texturing/build/apps/texrecon/texrecon" "$TOOL_DIR/texrecon"
 
 echo "=== 6/6 decimateMesh (PyMeshLab) ==="
