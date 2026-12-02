@@ -42,5 +42,18 @@ void main() async {
     gpu_cpu_type = normalizeGpuType(prefs.getString("gpu_cpu_type"), fallback: "cuda");
   }
 
-  runApp(MaterialApp(home: ScanningScreenView(ScanningScreenModel())));
+  final model = ScanningScreenModel();
+
+  // Helper programs keep running after the app is gone unless they are killed
+  // here, e.g. when `flutter run` ends the app with SIGTERM.
+  if (!Platform.isWindows) {
+    for (final signal in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+      signal.watch().listen((_) {
+        model.killRunningProcesses();
+        exit(0);
+      });
+    }
+  }
+
+  runApp(MaterialApp(home: ScanningScreenView(model)));
 }

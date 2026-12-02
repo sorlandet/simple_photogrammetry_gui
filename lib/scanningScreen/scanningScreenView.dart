@@ -13,10 +13,13 @@ import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/runCommand.dart';
+import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
+import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:window_manager/window_manager.dart';
 
 class ScanningScreenView extends StatefulWidget {
   late var model;
@@ -27,7 +30,7 @@ class ScanningScreenView extends StatefulWidget {
   State<ScanningScreenView> createState() => _ScanningScreenViewState();
 }
 
-class _ScanningScreenViewState extends State<ScanningScreenView> {
+class _ScanningScreenViewState extends State<ScanningScreenView> with WindowListener {
   String imageFolder = "";
   String outputFolder = "";
   late ColorScheme colorScheme;
@@ -46,6 +49,11 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
   String logs = "";
 
   bool displayLogs = false;
+
+  BrushProgress? splatProgress;
+  int? splatCount;
+
+  String hardwareInfo = "";
 
   // String freeMem = "Waiting";
 
@@ -104,6 +112,28 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
     }
 
     asyncTasks();
+
+    describeHardware(gpu_cpu_type).then((info) {
+      if (!mounted) return;
+      hardwareInfo = info;
+      setState(() {});
+    });
+
+    // Closing the window must also stop COLMAP, OpenMVS or Brush if one is running.
+    windowManager.addListener(this);
+    windowManager.setPreventClose(true);
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    super.dispose();
+  }
+
+  @override
+  void onWindowClose() async {
+    widget.model.killRunningProcesses();
+    await windowManager.destroy();
   }
 
   @override
@@ -267,7 +297,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
                                           ),
                                         ),
                                         onTap: () {
-                                          if (gpu_cpu_type == "cpu") {
+                                          // On macOS Brush trains on the GPU through Metal,
+                                          // whichever mode COLMAP runs in.
+                                          if (gpu_cpu_type == "cpu" && !Platform.isMacOS) {
                                             var alert = AlertDialog(
                                               backgroundColor: HexColor("#282828"),
                                               title: Text(
@@ -307,6 +339,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
                                     ],
                                   ),
               
+                                  if (hardwareInfo != "")
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8.0),
+                                      child: Text(
+                                        hardwareInfo,
+                                        style: TextStyle(color: HexColor("#a89984"), fontSize: 13),
+                                      ),
+                                    ),
                                   const Padding(padding: EdgeInsets.all(10.0)),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -537,14 +577,24 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
                                   running
                                       ? Center(
                                           child: SizedBox(
-                                            width: 150,
+                                            width: splatProgress == null ? 150 : 400,
                                             child: LinearProgressIndicator(
+                                              // Indeterminate until Brush reports its step count.
+                                              value: splatProgress?.fraction,
                                               backgroundColor: HexColor("#458588"),
                                               color: HexColor("#282828"),
                                             ),
                                           ),
                                         )
                                       : Container(),
+                                  if (running && splatProgress != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8.0),
+                                      child: Text(
+                                        describeProgress(splatProgress!, splatCount),
+                                        style: TextStyle(color: HexColor("#ebdbb2")),
+                                      ),
+                                    ),
               
                                       
                                 ],

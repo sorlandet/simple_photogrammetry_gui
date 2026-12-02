@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
 
@@ -143,6 +144,14 @@ class ScanningScreenModel {
           ? path.join(directory, 'fast_downscaler', 'fast_downscaler.exe')
           : path.join(appDir, 'fast_downscaler');
 
+      // The macOS dependency check covers photogrammetry only, so splat mode
+      // checks for Brush before COLMAP spends minutes on the images.
+      if (photogrammetry_or_splat && Platform.isMacOS && !File(brushPath).existsSync()) {
+        view.status = "Failed: Brush is missing - run bash macos_compilation_scripts/build_tools.sh";
+        view.setState(() {});
+        return;
+      }
+
       String databasePath = path.join(outputPath, 'temp', 'database.db');
       String glomapDatabasePath = path.join(outputPath, 'temp', 'global_database.db');
 
@@ -265,13 +274,30 @@ class ScanningScreenModel {
         view.status = "4/$totalStepNumber Training Splat";
         view.setState(() {});
 
-        await runCommand(brushPath, [
+        final (brushCommand, brushArguments) = withTerminal(brushPath, [
           imagesPath,
           "--export-path",
           outputPath,
           "--total-steps",
           splat_training_steps,
-        ], workingFolder: outputPath);
+        ]);
+        String lastBrushMessage = "";
+        await runCommand(brushCommand, brushArguments, workingFolder: outputPath, logLine: (line) {
+          final progress = parseBrushProgress(line);
+          if (progress != null) {
+            view.splatProgress = progress;
+            view.setState(() {});
+            return null;
+          }
+          // Spinners redraw the same message several times a second; log it once.
+          final message = brushMessage(line);
+          if (message.isEmpty || message == lastBrushMessage) return null;
+          lastBrushMessage = message;
+          view.splatCount = parseSplatCount(message) ?? view.splatCount;
+          return message;
+        });
+        view.splatProgress = null;
+        view.splatCount = null;
 
         view.status = "Done";
         view.setState(() {});
@@ -496,7 +522,8 @@ class ScanningScreenModel {
     }
   }
 
-  runCommand(String command, List<String> attr, {String? workingFolder}) async {
+  // logLine returns the text to log for an output line, or null to leave it out.
+  runCommand(String command, List<String> attr, {String? workingFolder, String? Function(String line)? logLine}) async {
     if (view.stop) {
       view.status = "";
       view.setState(() {});
@@ -508,19 +535,17 @@ class ScanningScreenModel {
     var process = await Process.start(command, attr, workingDirectory: workingFolder);
     runningProcesses.add(process);
 
-    process.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
-      if (view != null) {
-        view.logs = "$line\n${view.logs}";
+    void log(String line) {
+      final text = logLine == null ? line : logLine(line);
+      if (text != null && view != null) {
+        view.logs = "$text\n${view.logs}";
         view.setState(() {});
       }
-    });
+    }
 
-    process.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
-      if (view != null) {
-        view.logs = "$line\n${view.logs}";
-        view.setState(() {});
-      }
-    });
+    process.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(log);
+
+    process.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(log);
 
     final exitCode = await process.exitCode;
 
@@ -533,11 +558,18 @@ class ScanningScreenModel {
     return exitCode;
   }
 
-  stop(var view) {
+  // Also called when the window closes or the app is terminated: helper
+  // programs keep running after the app is gone unless they are killed here.
+  void killRunningProcesses() {
     for (final process in runningProcesses) {
       process.kill(ProcessSignal.sigkill);
     }
     runningProcesses.clear();
+  }
+
+  stop(var view) {
+    killRunningProcesses();
+    view.splatProgress = null;
     view.stop = true;
     view.status = "";
     view.setState(() {});

@@ -28,7 +28,7 @@ clone_at() {
 mkdir -p "$TOOL_DIR/OpenMVS" "$TOOL_DIR/brush" "$WORK_DIR"
 cd "$WORK_DIR"
 
-echo "=== 1/6 Homebrew packages and COLMAP ==="
+echo "=== 1/7 Homebrew packages and COLMAP ==="
 # COLMAP on macOS runs on the CPU; there is no CUDA build. vcpkg builds GMP
 # and MPFR (for CGAL in OpenMVS) with autotools, hence the last four.
 brew install cmake ninja colmap libpng jpeg-turbo libtiff tbb libomp \
@@ -49,12 +49,12 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 ln -sf "$BREW_PREFIX/bin/colmap" "$TOOL_DIR/colmap"
 
-echo "=== 2/6 fast_downscaler ==="
+echo "=== 2/7 fast_downscaler ==="
 cmake -S "$REPO_DIR/CPP/ImageDownscaler" -B "$WORK_DIR/fast_downscaler" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$WORK_DIR/fast_downscaler" -j "$JOBS"
 ln -sf "$WORK_DIR/fast_downscaler/fast_downscaler" "$TOOL_DIR/fast_downscaler"
 
-echo "=== 3/6 PoissonRecon and SurfaceTrimmer ==="
+echo "=== 3/7 PoissonRecon and SurfaceTrimmer ==="
 clone_at https://github.com/mkazhdan/PoissonRecon.git PoissonRecon "$POISSON_RECON_REV"
 # The bundled libpng treats TARGET_OS_MAC, which every modern macOS compile
 # defines, as classic Mac OS and includes the long-gone <fp.h>. The programs
@@ -74,7 +74,7 @@ EOF
 chmod +x "$TOOL_DIR/PoissonRecon"
 ln -sf "$WORK_DIR/PoissonRecon/Bin/Linux/SurfaceTrimmer" "$TOOL_DIR/SurfaceTrimmer"
 
-echo "=== 4/6 OpenMVS ==="
+echo "=== 4/7 OpenMVS ==="
 if [ ! -d openMVS ]; then
   git clone --recurse-submodules https://github.com/cdcseacave/openMVS.git
 fi
@@ -115,7 +115,7 @@ for program in InterfaceCOLMAP DensifyPointCloud ReconstructMesh; do
   ln -sf "$WORK_DIR/install/bin/OpenMVS/$program" "$TOOL_DIR/OpenMVS/$program"
 done
 
-echo "=== 5/6 texrecon (mvs-texturing) ==="
+echo "=== 5/7 texrecon (mvs-texturing) ==="
 clone_at https://github.com/nmoehrle/mvs-texturing.git mvs-texturing "$MVS_TEXTURING_REV"
 # Same change as nix/mvs-texturing.nix: -march=native ties the build to one CPU.
 # -mfpmath=sse exists only for Intel/AMD CPUs; clang rejects it on Apple Silicon.
@@ -143,7 +143,7 @@ with_brew_paths env CXXINTRINSICS= CPPFLAGS=-DHOST_BYTEORDER_LE \
   cmake --build mvs-texturing/build -j "$JOBS"
 ln -sf "$WORK_DIR/mvs-texturing/build/apps/texrecon/texrecon" "$TOOL_DIR/texrecon"
 
-echo "=== 6/6 decimateMesh (PyMeshLab) ==="
+echo "=== 6/7 decimateMesh (PyMeshLab) ==="
 python3 -m venv "$WORK_DIR/venv"
 "$WORK_DIR/venv/bin/pip" install --upgrade pymeshlab
 install -m 644 "$REPO_DIR/python/decimateMesh.py" "$WORK_DIR/decimateMesh.py"
@@ -153,11 +153,21 @@ exec "$WORK_DIR/venv/bin/python" "$WORK_DIR/decimateMesh.py" "\$@"
 EOF
 chmod +x "$TOOL_DIR/decimateMesh"
 
-if [ ! -x "$TOOL_DIR/brush/brush_app" ]; then
-  echo
-  echo "Gaussian splatting also needs Brush. Download the macOS build from"
-  echo "https://github.com/ArthurBrussee/brush/releases and save the program as:"
-  echo "  $TOOL_DIR/brush/brush_app"
+echo "=== 7/7 Brush (Gaussian splatting) ==="
+# The same Brush release the app downloads on Windows; on macOS it trains on the
+# GPU through Metal. Brush only publishes a macOS build for Apple Silicon.
+BRUSH_ARCHIVE=brush-app-aarch64-apple-darwin.tar.xz
+BRUSH_SHA256=65b2631398c839be3c1d4d7160fe2326389dec87830aac0710985e6690a1048c
+if [ -x "$TOOL_DIR/brush/brush_app" ]; then
+  echo "Brush already installed"
+elif [ "$(uname -m)" = arm64 ]; then
+  curl -fL -o "$BRUSH_ARCHIVE" \
+    "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/$BRUSH_ARCHIVE"
+  echo "$BRUSH_SHA256  $BRUSH_ARCHIVE" | shasum -a 256 -c -
+  tar -xJf "$BRUSH_ARCHIVE" -C "$TOOL_DIR/brush" --strip-components 1 \
+    brush-app-aarch64-apple-darwin/brush_app
+else
+  echo "Brush has no Intel macOS build; Gaussian splatting is unavailable here."
 fi
 
 echo

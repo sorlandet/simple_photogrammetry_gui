@@ -59,7 +59,8 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
 
 1. Build the helper programs. This installs Homebrew packages (including COLMAP),
    compiles OpenMVS (its libraries come from vcpkg, so the first run takes a
-   while), mvs-texturing, PoissonRecon and fast_downscaler, and links them into
+   while), mvs-texturing, PoissonRecon and fast_downscaler, downloads Brush for
+   Gaussian splatting (Apple Silicon only), and links them into
    `~/Library/Application Support/simple_photogrammetry_gui/bin`:
 
     ```sh
@@ -73,9 +74,8 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
     flutter run -d macos
     ```
 
-The pipeline runs on the CPU on macOS. Gaussian splatting also needs Brush: save
-the macOS build from its [releases](https://github.com/ArthurBrussee/brush/releases)
-as `~/Library/Application Support/simple_photogrammetry_gui/bin/brush/brush_app`.
+COLMAP runs on the CPU on macOS; OpenMVS (dense point clouds) and Brush
+(Gaussian splats) use the GPU through Metal.
 
 The app sandbox is turned off in `macos/Runner/*.entitlements`, because the app
 runs these helper programs from outside its own bundle.
