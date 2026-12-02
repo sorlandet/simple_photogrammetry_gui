@@ -11,6 +11,7 @@ import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/alignment_quality.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/feature_matching.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 import 'package:simple_photogrammetry_gui/utils/step_times.dart';
 import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
@@ -25,9 +26,12 @@ import 'package:simple_photogrammetry_gui/utils/renameDirectory.dart';
 import 'package:simple_photogrammetry_gui/utils/renameFile.dart';
 
 class ScanningScreenModel {
-  ScanningScreenModel({this.executableDirectory});
+  ScanningScreenModel({this.executableDirectory, this.modelCacheDirectory});
 
   final String? executableDirectory;
+
+  /// Folder COLMAP caches downloaded feature models in. Tests pass their own.
+  final String? modelCacheDirectory;
 
   List runningProcesses = [];
 
@@ -62,6 +66,13 @@ class ScanningScreenModel {
     environment: Platform.environment,
     resolvedExecutable: Platform.resolvedExecutable,
   );
+
+  String _modelCache() =>
+      modelCacheDirectory ??
+      learnedModelCacheDirectory(
+        Platform.environment,
+        windows: Platform.isWindows,
+      );
 
   String _getAppDir() => selectToolDirectory(
     _toolLocations(),
@@ -243,7 +254,33 @@ class ScanningScreenModel {
         );
 
         if (!(await modelColmapFile.exists())) {
-          _setStatus("1/$totalStepNumber Sift Extraction");
+          final learned = isLearnedMatching(feature_matching_type);
+          final cache = _modelCache();
+          bool modelReady(String fileName) => learnedModelReady(
+            cache,
+            fileName,
+            (modelPath) => File(modelPath).existsSync(),
+          );
+          final extractorReady = modelReady(alikedExtractorModelFile);
+          final matcherReady = modelReady(alikedMatcherModelFile);
+          // A failed download stops the job. Nothing here retries the step
+          // with SIFT, which would hide the failure.
+          var downloadFailed = false;
+          String? watchDownload(String line) {
+            if (learnedDownloadFailed(line)) downloadFailed = true;
+            return line;
+          }
+
+          String? explainDownload() =>
+              downloadFailed ? learnedModelDownloadFailure : null;
+
+          if (learned && (!extractorReady || !matcherReady)) {
+            _log("Downloading the feature models. The next run reuses them.");
+          }
+
+          _setStatus(
+            "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
+          );
 
           String featureExtractorThreads = global_max_cpu_threads;
 
@@ -258,35 +295,46 @@ class ScanningScreenModel {
             );
           }
 
-          if (!await _runStep("feature extraction", colmapPath, [
-            "feature_extractor",
-            "--database_path",
-            databasePath,
-            "--image_path",
-            imagesPath,
-            "--FeatureExtraction.use_gpu",
-            "${view.useGpu ? 1 : 0}",
-            "--FeatureExtraction.num_threads",
-            featureExtractorThreads,
-          ])) {
+          final gpu = featureGpuEnabled(
+            learned: learned,
+            macOS: Platform.isMacOS,
+            useGpu: view.useGpu,
+          );
+
+          if (!await _runStep(
+            "feature extraction",
+            colmapPath,
+            featureExtractionArguments(
+              databasePath: databasePath,
+              imagesPath: imagesPath,
+              threads: featureExtractorThreads,
+              useGpu: gpu,
+              learned: learned,
+            ),
+            logLine: learned ? watchDownload : null,
+            explainFailure: learned ? explainDownload : null,
+          )) {
             return;
           }
 
-          _setStatus("2/$totalStepNumber SiftMatching");
+          downloadFailed = false;
+          _setStatus(
+            "2/$totalStepNumber ${matchingStepLabel(learned: learned, downloading: learned && !matcherReady)}",
+          );
 
-          if (!await _runStep("feature matching", colmapPath, [
-            feature_matching_type,
-            "--FeatureMatching.use_gpu",
-            "${view.useGpu ? 1 : 0}",
-            "--database_path",
-            databasePath,
-            "--FeatureMatching.num_threads",
-            global_max_cpu_threads,
-            if (feature_matching_type == "sequential_matcher") ...[
-              "--SequentialMatching.overlap",
-              sequential_matcher_overlap,
-            ],
-          ])) {
+          if (!await _runStep(
+            "feature matching",
+            colmapPath,
+            featureMatchingArguments(
+              matchingType: feature_matching_type,
+              databasePath: databasePath,
+              threads: global_max_cpu_threads,
+              useGpu: gpu,
+              sequentialOverlap: sequential_matcher_overlap,
+            ),
+            logLine: learned ? watchDownload : null,
+            explainFailure: learned ? explainDownload : null,
+          )) {
             return;
           }
 
@@ -862,6 +910,7 @@ class ScanningScreenModel {
     String? failure,
     String? workingFolder,
     String? Function(String line)? logLine,
+    String? Function()? explainFailure,
   }) async {
     final name = tool ?? _toolName(command, arguments);
     final code = await runCommand(
@@ -883,7 +932,15 @@ class ScanningScreenModel {
     }
     if (code != 0) {
       final exited = "$name exited with code $code";
-      _fail(step, failure == null ? exited : "$failure ($exited)");
+      final explained = explainFailure?.call();
+      _fail(
+        step,
+        explained != null
+            ? "$explained ($exited)"
+            : failure == null
+            ? exited
+            : "$failure ($exited)",
+      );
       return false;
     }
     for (final output in outputs) {

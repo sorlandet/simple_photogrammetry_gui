@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/feature_matching.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 
 // Shell scripts standing in for the helper programs. Each one logs its call to
@@ -25,6 +26,7 @@ const _fakeTools = {
 cmd=$1; shift
 echo "colmap $cmd" >> "$bin/calls.log"
 [ -e "$bin/fail-$cmd" ] && exit 1
+[ "$cmd" = feature_extractor ] && [ -e "$bin/download-fail" ] && echo "Failed to download file" && exit 1
 out=""
 while [ $# -gt 0 ]; do [ "$1" = "--output_path" ] && out=$2; shift; done
 case "$cmd" in
@@ -138,11 +140,16 @@ void main() {
   String jobLog() =>
       File(path.join(output.path, jobLogFileName)).readAsStringSync();
 
-  Future<_FakeView> run({bool splat = false}) async {
-    final view = _FakeView();
+  Future<_FakeView> run({
+    bool splat = false,
+    String? modelCache,
+    bool useGpu = false,
+  }) async {
+    final view = _FakeView()..useGpu = useGpu;
     // Low quality, so the photos go through fast_downscaler.
     await ScanningScreenModel(
       executableDirectory: bin.path,
+      modelCacheDirectory: modelCache,
     ).scanningProcess(view, images.path, output.path, 2, splat);
     return view;
   }
@@ -377,5 +384,82 @@ void main() {
       expect(view.status, startsWith('Failed at camera alignment:'));
       expect(calls().where((call) => call.startsWith('brush ')), isEmpty);
     });
+
+    test(
+      'learned matching asks for ALIKED and says the models are downloading',
+      () async {
+        final saved = feature_matching_type;
+        addTearDown(() => feature_matching_type = saved);
+        feature_matching_type = learnedMatchingType;
+
+        final view = await run(
+          modelCache: path.join(root.path, 'model-cache'),
+          useGpu: true,
+        );
+
+        expect(view.status, startsWith('Done · '));
+        expect(
+          view.stepTimes.join('\n'),
+          contains('Downloading feature models'),
+        );
+        final gpu = featureGpuEnabled(
+          learned: true,
+          macOS: Platform.isMacOS,
+          useGpu: true,
+        );
+        final log = jobLog();
+        expect(log, contains('Downloading the feature models'));
+        expect(log, contains('--FeatureExtraction.type $alikedExtractorType'));
+        expect(log, contains('--FeatureMatching.type $alikedMatcherType'));
+        expect(log, contains('--FeatureExtraction.use_gpu ${gpu ? 1 : 0}'));
+        expect(log, contains('--FeatureMatching.use_gpu ${gpu ? 1 : 0}'));
+        expect(log, contains('exhaustive_matcher'));
+        expect('feature_extractor'.allMatches(log).length, 1);
+        expect(log, isNot(contains('--FeatureExtraction.type SIFT')));
+      },
+    );
+
+    test(
+      'learned matching skips the download note when the models are cached',
+      () async {
+        final saved = feature_matching_type;
+        addTearDown(() => feature_matching_type = saved);
+        feature_matching_type = learnedMatchingType;
+        final cache = Directory(path.join(root.path, 'model-cache'));
+        await cache.create();
+        await File(path.join(cache.path, alikedExtractorModelFile)).create();
+        await File(path.join(cache.path, alikedMatcherModelFile)).create();
+
+        final view = await run(modelCache: cache.path);
+
+        expect(view.status, startsWith('Done · '));
+        final steps = view.stepTimes.join('\n');
+        expect(steps, contains('Feature extraction'));
+        expect(steps, contains('Feature matching'));
+        expect(steps, isNot(contains('Downloading feature models')));
+      },
+    );
+
+    test(
+      'a failed model download is reported and is not replaced by SIFT',
+      () async {
+        final saved = feature_matching_type;
+        addTearDown(() => feature_matching_type = saved);
+        feature_matching_type = learnedMatchingType;
+        await File(path.join(bin.path, 'download-fail')).create();
+
+        final view = await run(modelCache: path.join(root.path, 'model-cache'));
+
+        expect(
+          view.status,
+          'Failed at feature extraction: $learnedModelDownloadFailure (COLMAP feature_extractor exited with code 1)',
+        );
+        expect(calls(), ['fast_downscaler', 'colmap feature_extractor']);
+        final log = jobLog();
+        expect(log, contains('--FeatureExtraction.type $alikedExtractorType'));
+        expect(log, isNot(contains('exhaustive_matcher')));
+        expect(log, isNot(contains('--FeatureExtraction.type SIFT')));
+      },
+    );
   }, skip: Platform.isWindows ? 'uses POSIX shell scripts' : false);
 }
