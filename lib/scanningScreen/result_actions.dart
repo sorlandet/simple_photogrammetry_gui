@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
+import 'package:simple_photogrammetry_gui/utils/splat_viewer.dart';
 
 /// One program invocation for Show in Finder or Open.
 class ResultAction {
@@ -105,6 +106,7 @@ class JobResultBar extends StatelessWidget {
     this.fileExists,
     this.run,
     this.saveZip,
+    this.viewSplat,
     this.onError,
   });
 
@@ -115,6 +117,7 @@ class JobResultBar extends StatelessWidget {
   final bool Function(String path)? fileExists;
   final Future<void> Function(ResultAction action)? run;
   final Future<void> Function(String objPath)? saveZip;
+  final Future<void> Function(String plyPath)? viewSplat;
   final void Function(Object error)? onError;
 
   @override
@@ -165,6 +168,22 @@ class JobResultBar extends StatelessWidget {
             style: style,
             child: const Text('Open'),
           ),
+          if (splat)
+            TextButton(
+              onPressed: () async {
+                try {
+                  if (viewSplat != null) {
+                    await viewSplat!(result);
+                  } else {
+                    await openSplatViewer(result);
+                  }
+                } catch (error) {
+                  onError?.call(error);
+                }
+              },
+              style: style,
+              child: const Text('View'),
+            ),
           if (!splat)
             TextButton(
               onPressed: () async {

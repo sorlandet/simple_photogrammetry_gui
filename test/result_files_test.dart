@@ -146,6 +146,7 @@ map_Kd -s 1 1 1 tile.png
     expect(find.text('Show in Finder'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
     expect(find.text('Save as ZIP'), findsOneWidget);
+    expect(find.text('View'), findsNothing);
 
     await tester.tap(find.text('Show in Finder'));
     await tester.pump();
@@ -162,6 +163,7 @@ map_Kd -s 1 1 1 tile.png
   });
 
   testWidgets('a finished splat has no zip', (tester) async {
+    String? viewed;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -172,6 +174,7 @@ map_Kd -s 1 1 1 tile.png
             operatingSystem: 'windows',
             fileExists: (_) => true,
             run: (_) async {},
+            viewSplat: (plyPath) async => viewed = plyPath,
           ),
         ),
       ),
@@ -179,7 +182,12 @@ map_Kd -s 1 1 1 tile.png
 
     expect(find.text('Show in Explorer'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
+    expect(find.text('View'), findsOneWidget);
     expect(find.text('Save as ZIP'), findsNothing);
+
+    await tester.tap(find.text('View'));
+    await tester.pump();
+    expect(viewed, endsWith('export_5000.ply'));
   });
 
   testWidgets('nothing is offered when the result file is absent', (
