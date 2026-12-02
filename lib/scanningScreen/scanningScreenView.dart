@@ -5,12 +5,16 @@ import 'dart:isolate';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
+import 'package:simple_photogrammetry_gui/about/about_dialog.dart';
+import 'package:simple_photogrammetry_gui/about/tool_versions.dart';
+import 'package:simple_photogrammetry_gui/settings/settings_dialog.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
@@ -140,7 +144,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView> with WindowList
   Widget build(BuildContext context) {
     bool running = status != "" && status != "Done" && !status.contains("Failed");
 
-    return DynamicColorBuilder(
+    return _withMenu(DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
         colorScheme = darkDynamic ?? const ColorScheme.dark();
         return Scaffold(
@@ -159,18 +163,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView> with WindowList
                           Align(
                             alignment: Alignment.topLeft,
                             child: GestureDetector(
-                              onTap: () {
-                                var alert;
-                                alert = AlertDialog(
-                                  backgroundColor: HexColor("#282828"),
-                                  // title: Text(
-                                  //   "Scan Settings:",
-                                  //   style: TextStyle(color: HexColor("#ebdbb2")),
-                                  // ),
-                                  content: SettingsAlert(this),
-                                );
-                                showDialog(context: context, builder: (_) => alert);
-                              },
+                              onTap: _openSettings,
                               child: Container(
                                 color: Colors.transparent,
                                 child: Padding(
@@ -183,41 +176,12 @@ class _ScanningScreenViewState extends State<ScanningScreenView> with WindowList
                           Align(
                             alignment: Alignment.topRight,
                             child: GestureDetector(
-                              onTap: () {
-                                var alert = AlertDialog(
-                                  backgroundColor: HexColor("#282828"),
-                                  title: Text(
-                                    "Simple photogrammetry gui is based on:",
-                                    style: TextStyle(color: HexColor("#ebdbb2")),
-                                  ),
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      linkWidget("1. Colmap", "https://colmap.github.io/"),
-                                      linkWidget("2. OpenMVS", "https://github.com/cdcseacave/openMVS"),
-                                      linkWidget(
-                                        "3. mvs-texturing",
-                                        "https://github.com/nmoehrle/mvs-texturing",
-                                      ),
-                                      linkWidget(
-                                        "4. pymeshlab",
-                                        "https://github.com/cnr-isti-vclab/PyMeshLab",
-                                      ),
-                                      linkWidget("5. brush", "https://github.com/ArthurBrussee/brush"),
-                                      linkWidget(
-                                        "6. PoissonRecon",
-                                        "https://github.com/mkazhdan/PoissonRecon",
-                                      ),
-                                    ],
-                                  ),
-                                );
-                                showDialog(context: context, builder: (_) => alert);
-                              },
+                              onTap: _openAbout,
                               child: Container(
                                 color: Colors.transparent,
                                 child: Padding(
                                   padding: const EdgeInsets.all(8.0),
-                                  child: Icon(Icons.question_mark, color: HexColor("#ebdbb2")),
+                                  child: Icon(Icons.info_outline, color: HexColor("#ebdbb2")),
                                 ),
                               ),
                             ),
@@ -676,6 +640,80 @@ class _ScanningScreenViewState extends State<ScanningScreenView> with WindowList
           ),
         );
       },
+    ));
+  }
+
+  void _openSettings() {
+    showSettingsDialog(
+      context,
+      onRedownload: Platform.isWindows
+          ? () {
+              Navigator.pop(context);
+              widget.model.dependencyAlert(this, "Re-Download Dependencies");
+            }
+          : null,
+    );
+  }
+
+  void _openAbout() {
+    showAppAboutDialog(
+      context,
+      toolVersions: detectToolVersions(widget.model.toolDirectory),
+      hardware: describeHardware(gpu_cpu_type),
+    );
+  }
+
+  // On macOS, About, Settings and Quit also live in the menu bar. Quit stops
+  // the helper programs first, like closing the window.
+  Widget _withMenu(Widget child) {
+    if (!Platform.isMacOS) return child;
+    return PlatformMenuBar(
+      menus: [
+        PlatformMenu(
+          label: "Simple Photogrammetry",
+          menus: [
+            PlatformMenuItemGroup(
+              members: [PlatformMenuItem(label: "About Simple Photogrammetry", onSelected: _openAbout)],
+            ),
+            PlatformMenuItemGroup(
+              members: [
+                PlatformMenuItem(
+                  label: "Settings…",
+                  shortcut: const SingleActivator(LogicalKeyboardKey.comma, meta: true),
+                  onSelected: _openSettings,
+                ),
+              ],
+            ),
+            const PlatformMenuItemGroup(
+              members: [
+                PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.hide),
+                PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.hideOtherApplications),
+                PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.showAllApplications),
+              ],
+            ),
+            PlatformMenuItemGroup(
+              members: [
+                PlatformMenuItem(
+                  label: "Quit Simple Photogrammetry",
+                  shortcut: const SingleActivator(LogicalKeyboardKey.keyQ, meta: true),
+                  onSelected: () async {
+                    widget.model.killRunningProcesses();
+                    await windowManager.destroy();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+        const PlatformMenu(
+          label: "Window",
+          menus: [
+            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.minimizeWindow),
+            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.zoomWindow),
+          ],
+        ),
+      ],
+      child: child,
     );
   }
 
@@ -754,245 +792,5 @@ class _ScanningScreenViewState extends State<ScanningScreenView> with WindowList
     }
 
     return hasZenity;
-  }
-}
-
-class SettingsAlert extends StatefulWidget {
-  var view;
-  SettingsAlert(this.view,{super.key});
-
-  @override
-  State<SettingsAlert> createState() => _SettingsAlertState();
-}
-
-class _SettingsAlertState extends State<SettingsAlert> {
-  settingWidget(String hint, String startingText, Function(String value) onChange) {
-    TextEditingController controller = TextEditingController();
-    controller.text = startingText;
-    return TextField(
-      decoration: InputDecoration(
-        label: Text(hint, style: TextStyle(color: HexColor("#ebdbb2"))),
-        // 2. The border when the user clicks/focuses on the dropdown
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: BorderSide(
-            color: HexColor("#ebdbb2"), // The color when active
-            width: 2.0,
-          ),
-        ),
-
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: BorderSide(
-            color: HexColor("#ebdbb2"), // The color when active
-            width: 2.0,
-          ),
-        ),
-      ),
-      controller: controller,
-      onChanged: (value) {
-        if (value == "") {
-        } else {
-          onChange(value);
-        }
-      },
-      style: TextStyle(color: HexColor("#ebdbb2")),
-    );
-    //  GestureDetector(
-    //   onTap: () async {
-    //     if (!await launchUrl(Uri.parse(url))) {
-    //       throw Exception('Could not launch $url');
-    //     }
-    //   },
-    //   child: Text(
-    //     text,
-    //     style: TextStyle(color: HexColor("#ebdbb2"), decoration: TextDecoration.underline),
-    //   ),
-    // );
-  }
-
-  settingWidgetDropdown(
-    String hint,
-    String startingText,
-    Function(String value) onChange,
-    List<DropdownMenuEntry<String>> items,
-  ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      mainAxisSize: MainAxisSize.max,
-      children: [
-        DropdownMenu<String>(
-          initialSelection: startingText,
-          label: Text('Feature Matching Type', style: TextStyle(color: HexColor("#ebdbb2"))),
-          onSelected: (String? newValue) {
-            onChange(newValue ?? "exhaustive_matcher");
-          },
-          dropdownMenuEntries: items,
-          textStyle: TextStyle(color: HexColor("#ebdbb2")),
-          menuStyle: const MenuStyle(
-            backgroundColor: WidgetStatePropertyAll<Color>(Color.fromRGBO(40, 40, 40, 1)),
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            // 2. The border when the user clicks/focuses on the dropdown
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.0),
-              borderSide: BorderSide(
-                color: HexColor("#ebdbb2"), // The color when active
-                width: 2.0,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.0),
-              borderSide: BorderSide(
-                color: HexColor("#ebdbb2"), // The color when active
-                width: 2.0,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: meshing_type == "openmvs" ? 480 : 580,
-      width: 400,
-      child: Column(
-        mainAxisSize: MainAxisSize.max,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            "SfM Settings",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          Padding(padding: EdgeInsets.all(1)),
-
-          settingWidget(
-            "Max Cpu Threads (can help with ram usage) -1 == All",
-            global_max_cpu_threads,
-            (value) {
-              global_max_cpu_threads = value;
-            },
-          ),
-
-          settingWidgetDropdown(
-            "Feature Matching Type",
-            feature_matching_type,
-            (value) {
-              feature_matching_type = value;
-            },
-            [
-              DropdownMenuEntry(
-                value: 'exhaustive_matcher',
-                label: 'exhaustive_matcher',
-                style: MenuItemButton.styleFrom(
-                  foregroundColor: HexColor("#ebdbb2"), // Your text color here
-                ),
-              ),
-              DropdownMenuEntry(
-                value: 'sequential_matcher',
-                label: 'sequential_matcher',
-                style: MenuItemButton.styleFrom(
-                  foregroundColor: HexColor("#ebdbb2"), // Your text color here
-                ),
-              ),
-            ],
-          ),
-
-          settingWidget("Sequential Matcher Overlap", sequential_matcher_overlap, (value) {
-            sequential_matcher_overlap = value;
-          }),
-
-          Padding(padding: EdgeInsets.all(1)),
-          Text(
-            "Mesh Recon Settings",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          Padding(padding: EdgeInsets.all(1)),
-
-          settingWidgetDropdown(
-            "Meshing Type",
-            meshing_type,
-            (value) {
-              meshing_type = value;
-              setState(() {});
-            },
-            [
-              DropdownMenuEntry(
-                value: 'openmvs',
-                label: 'OpenMVS',
-                style: MenuItemButton.styleFrom(
-                  foregroundColor: HexColor("#ebdbb2"), // Your text color here
-                ),
-              ),
-              DropdownMenuEntry(
-                value: 'poissonrecon',
-                label: 'PoissonRecon',
-                style: MenuItemButton.styleFrom(
-                  foregroundColor: HexColor("#ebdbb2"), // Your text color here
-                ),
-              ),
-            ],
-          ),
-
-          meshing_type == "openmvs"
-              ? settingWidget("Meshing Additional Arguments", meshingExtraFlags, (value) {
-                  meshingExtraFlags = value;
-                })
-              : Container(),
-
-          meshing_type == "poissonrecon"
-              ? settingWidget("PoissonRecon Additional Arguments", poissonExtraFlags, (value) {
-                  poissonExtraFlags = value;
-                })
-              : Container(),
-
-          meshing_type == "poissonrecon"
-              ? settingWidget("SurfaceTrimmer Additional Arguments", surfaceTrimmerExtraFlags, (
-                  value,
-                ) {
-                  surfaceTrimmerExtraFlags = value;
-                })
-              : Container(),
-
-          // meshing_type == "poissonrecon" ? settingWidget("Decimation Additional Arguments",decimationArgs, (value) {
-          //   decimationArgs = value;
-          // }) : Container(),
-          Padding(padding: EdgeInsets.all(1)),
-          Text(
-            "Gaussian Splat Settings",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          Padding(padding: EdgeInsets.all(1)),
-
-          settingWidget("Splat Training Steps", splat_training_steps, (value) {
-            splat_training_steps = value;
-          }),
-
-          Padding(padding: EdgeInsets.all(1)),
-          Text(
-            "Application Settings",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          Padding(padding: EdgeInsets.all(1)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              TextButton(
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      widget.view.widget.model.dependencyAlert(widget.view, "Re-Download Dependencies");
-                      
-                    },
-                    child: Text("Re-Download Dependencies", style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 14,decoration: TextDecoration.underline)),
-                  ),
-            ],
-          )
-        ],
-      ),
-    );
   }
 }

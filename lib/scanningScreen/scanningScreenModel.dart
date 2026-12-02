@@ -42,6 +42,9 @@ class ScanningScreenModel {
     "decimateMesh",
   ];
 
+  /// Where the helper programs live on macOS and Linux.
+  String get toolDirectory => _getAppDir();
+
   String _getAppDir() {
     final configuredExecutableDirectory = executableDirectory;
     if (configuredExecutableDirectory != null) {
@@ -242,6 +245,10 @@ class ScanningScreenModel {
           databasePath,
           "--FeatureMatching.num_threads",
           global_max_cpu_threads,
+          if (feature_matching_type == "sequential_matcher") ...[
+            "--SequentialMatching.overlap",
+            sequential_matcher_overlap,
+          ],
         ]);
 
         view.status = "3/$totalStepNumber Aligning Cameras with Glomap";

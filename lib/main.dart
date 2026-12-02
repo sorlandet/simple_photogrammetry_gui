@@ -4,19 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenView.dart';
+import 'package:simple_photogrammetry_gui/settings/app_settings.dart';
 import 'package:simple_photogrammetry_gui/utils/gpu_type.dart';
 import 'package:window_manager/window_manager.dart';
 
-String global_max_cpu_threads = "-1";
-String splat_training_steps = "30000";
-String feature_matching_type = "exhaustive_matcher";
-String sequential_matcher_overlap = "30";
+// Pipeline settings; loadSettings() replaces these with the saved values.
+String global_max_cpu_threads = Defaults.maxCpuThreads;
+String splat_training_steps = Defaults.splatTrainingSteps;
+String feature_matching_type = Defaults.featureMatchingType;
+String sequential_matcher_overlap = Defaults.sequentialMatcherOverlap;
 String gpu_cpu_type = resolveGpuType(Platform.environment);
-String poissonExtraFlags = "--pointWeight 10 --samplesPerNode 2 --confidence";
-String surfaceTrimmerExtraFlags = "--removeIslands";
+String poissonExtraFlags = Defaults.poissonExtraFlags;
+String surfaceTrimmerExtraFlags = Defaults.surfaceTrimmerExtraFlags;
 String decimationArgs = "-t 1";
-String meshingExtraFlags = "--target-face-num 0 --crop-to-roi 1 --roi-border 10";
-String meshing_type = "poissonrecon";
+String meshingExtraFlags = Defaults.meshingExtraFlags;
+String meshing_type = Defaults.meshingType;
 String currentVersionTag = "v1.1.6";
 
 void main() async {
@@ -41,6 +43,8 @@ void main() async {
 
     gpu_cpu_type = normalizeGpuType(prefs.getString("gpu_cpu_type"), fallback: "cuda");
   }
+
+  await loadSettings();
 
   final model = ScanningScreenModel();
 
