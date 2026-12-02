@@ -6,6 +6,7 @@ import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
+import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 
 // Shell scripts standing in for the helper programs. Each one logs its call to
@@ -54,6 +55,10 @@ while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
 ''',
   'OpenMVS/DensifyPointCloud': r'''
 echo "DensifyPointCloud" >> "$bin/calls.log"
+echo "Selecting images for dense reconstruction completed: 3 images (5ms)"
+echo "Depth-map for image  2 estimated via Metal: 10x10 (1ms)"
+echo "Depth-map for image  0 estimated via Metal: 10x10 (1ms)"
+echo "Depth-map for image  1 estimated via Metal: 10x10 (1ms)"
 while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
 ''',
   'OpenMVS/ReconstructMesh': r'''
@@ -103,8 +108,19 @@ class _FakeView {
   bool alignmentLimited = false;
   Object? splatProgress;
   int? splatCount;
+  DenseProgress? denseProgress;
+  List<String> stepTimes = [];
+  int denseDone = 0;
+  int denseTotal = 0;
 
-  void setState(void Function() update) => update();
+  void setState(void Function() update) {
+    update();
+    final progress = denseProgress;
+    if (progress != null && progress.done >= denseDone) {
+      denseDone = progress.done;
+      denseTotal = progress.total;
+    }
+  }
 }
 
 void main() {
@@ -173,7 +189,10 @@ void main() {
     test('a photogrammetry job runs every step and ends Done', () async {
       final view = await run();
 
-      expect(view.status, 'Done', reason: view.logs);
+      expect(view.status, startsWith('Done · '), reason: view.logs);
+      expect(view.stepTimes.join('\n'), contains('Densifying Point Cloud'));
+      expect(view.denseDone, 3);
+      expect(view.denseTotal, 3);
       expect(view.alignmentNote, '1 of 1 photos aligned, 2,000 points');
       expect(view.logs, contains('1 of 1 photos aligned, 2,000 points'));
       final log = jobLog();
@@ -261,7 +280,7 @@ void main() {
 
       final view = await run();
 
-      expect(view.status, 'Done', reason: view.logs);
+      expect(view.status, startsWith('Done · '), reason: view.logs);
       expect(view.alignmentLimited, isTrue);
       expect(
         view.alignmentNote,
@@ -309,7 +328,7 @@ void main() {
     test('splat training keeps only the result in the output folder', () async {
       final view = await run(splat: true);
 
-      expect(view.status, 'Done', reason: view.logs);
+      expect(view.status, startsWith('Done · '), reason: view.logs);
       final log = jobLog();
       expect(log, contains(path.join(bin.path, 'brush', 'brush_app')));
       expect(log, contains('--export-every $splat_training_steps'));

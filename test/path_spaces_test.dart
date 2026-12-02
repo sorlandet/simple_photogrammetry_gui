@@ -116,6 +116,9 @@ class _StoppingView {
   String logs = '';
   String alignmentNote = '';
   bool alignmentLimited = false;
+  Object? denseProgress;
+  List<String> stepTimes = [];
+  Object? splatProgress;
 
   void setState(void Function() update) {
     update();

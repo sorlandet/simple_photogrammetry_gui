@@ -10,7 +10,9 @@ import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/alignment_quality.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
+import 'package:simple_photogrammetry_gui/utils/step_times.dart';
 import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
@@ -31,6 +33,9 @@ class ScanningScreenModel {
 
   /// Log of the job in progress, in its output folder. Null when no job is running.
   JobLog? _jobLog;
+
+  StepClock _steps = StepClock();
+  DenseReader _dense = DenseReader();
 
   var view;
 
@@ -126,6 +131,9 @@ class ScanningScreenModel {
       _jobLog = JobLog(File(path.join(outputPath, jobLogFileName)));
       _jobLog!.write("job started");
       _jobLog!.flush();
+      _steps = StepClock();
+      view.stepTimes = <String>[];
+      view.denseProgress = null;
       try {
         view.alignmentNote = "";
         view.alignmentLimited = false;
@@ -197,8 +205,7 @@ class ScanningScreenModel {
         await Directory(resizedImagePath).create(recursive: true);
 
         if (maximagesizes[qualityLevel] != -1) {
-          view.status = "0/$totalStepNumber Copy & Resize Images";
-          view.setState(() {});
+          _setStatus("0/$totalStepNumber Copy & Resize Images");
 
           int threads = max(1, Platform.numberOfProcessors - 1);
 
@@ -211,8 +218,7 @@ class ScanningScreenModel {
             return;
           }
         } else {
-          view.status = "0/$totalStepNumber Copy Images";
-          view.setState(() {});
+          _setStatus("0/$totalStepNumber Copy Images");
 
           await copyImageFolder(imagesPath, resizedImagePath, () {
             return view.stop;
@@ -237,8 +243,7 @@ class ScanningScreenModel {
         );
 
         if (!(await modelColmapFile.exists())) {
-          view.status = "1/$totalStepNumber Sift Extraction";
-          view.setState(() {});
+          _setStatus("1/$totalStepNumber Sift Extraction");
 
           String featureExtractorThreads = global_max_cpu_threads;
 
@@ -267,8 +272,7 @@ class ScanningScreenModel {
             return;
           }
 
-          view.status = "2/$totalStepNumber SiftMatching";
-          view.setState(() {});
+          _setStatus("2/$totalStepNumber SiftMatching");
 
           if (!await _runStep("feature matching", colmapPath, [
             feature_matching_type,
@@ -286,8 +290,7 @@ class ScanningScreenModel {
             return;
           }
 
-          view.status = "3/$totalStepNumber Aligning Cameras with Glomap";
-          view.setState(() {});
+          _setStatus("3/$totalStepNumber Aligning Cameras with Glomap");
 
           final sourceFile = File(databasePath);
 
@@ -331,8 +334,7 @@ class ScanningScreenModel {
             return;
           }
 
-          view.status = "4/$totalStepNumber Training Splat";
-          view.setState(() {});
+          _setStatus("4/$totalStepNumber Training Splat");
 
           // Brush saves a snapshot every 5,000 steps unless told otherwise; only
           // the result is wanted. It also keeps a GPU kernel tuning cache
@@ -386,8 +388,7 @@ class ScanningScreenModel {
             return;
           }
 
-          view.status = "Done";
-          view.setState(() {});
+          _succeed();
           return;
         } else {
           if (!(await modelColmapFile.exists())) {
@@ -417,8 +418,7 @@ class ScanningScreenModel {
               return;
             }
 
-            view.status = "4/$totalStepNumber Undistorting Images";
-            view.setState(() {});
+            _setStatus("4/$totalStepNumber Undistorting Images");
 
             if (!await _runStep(
               "undistorting images",
@@ -441,8 +441,7 @@ class ScanningScreenModel {
               return;
             }
 
-            view.status = "5.1/$totalStepNumber Converting Project";
-            view.setState(() {});
+            _setStatus("5.1/$totalStepNumber Converting Project");
 
             if (!await _runStep(
               "converting the project",
@@ -463,8 +462,7 @@ class ScanningScreenModel {
               return;
             }
 
-            view.status = "5.2/$totalStepNumber Converting Project";
-            view.setState(() {});
+            _setStatus("5.2/$totalStepNumber Converting Project");
 
             if (!await _runStep(
               "converting the project",
@@ -483,8 +481,7 @@ class ScanningScreenModel {
               return;
             }
 
-            view.status = "6/$totalStepNumber Converting Project to OpenMVS";
-            view.setState(() {});
+            _setStatus("6/$totalStepNumber Converting Project to OpenMVS");
 
             if (!await _runStep(
               "converting the project",
@@ -513,13 +510,12 @@ class ScanningScreenModel {
           path.join(outputPath, "temp", "model_dense.mvs"),
         ).existsSync()) {
           if (denseRetrys == 1) {
-            view.status = "7/$totalStepNumber Densifying Point Cloud";
-            view.setState(() {});
+            _setStatus("7/$totalStepNumber Densifying Point Cloud");
           } else {
-            view.status =
-                "7/$totalStepNumber Densifying Point Cloud failed, retrying with a max image resolution of $maxImgResolution";
+            _setStatus(
+              "7/$totalStepNumber Densifying Point Cloud failed, retrying with a max image resolution of $maxImgResolution",
+            );
           }
-          view.setState(() {});
 
           if (Platform.isWindows) {
             final tempDirectory = Directory(path.join(outputPath, "temp"));
@@ -530,14 +526,30 @@ class ScanningScreenModel {
             }
           }
 
-          await runCommand(path.join(openMvsPath, "DensifyPointCloud"), [
-            "--input-file", path.join(outputPath, "temp", "model_colmap.mvs"),
-            "--working-folder", path.join(outputPath, "temp"),
-            "--output-file", path.join(outputPath, "temp", "model_dense.mvs"),
-            "--max-resolution", maxImgResolution.toString(),
-            //  "--crop-to-roi", "0",
-            "--roi-border", "10",
-          ]);
+          _dense = DenseReader();
+          await runCommand(
+            path.join(openMvsPath, "DensifyPointCloud"),
+            [
+              "--input-file",
+              path.join(outputPath, "temp", "model_colmap.mvs"),
+              "--working-folder",
+              path.join(outputPath, "temp"),
+              "--output-file",
+              path.join(outputPath, "temp", "model_dense.mvs"),
+              "--max-resolution",
+              maxImgResolution.toString(),
+              //  "--crop-to-roi", "0",
+              "--roi-border",
+              "10",
+            ],
+            logLine: (line) {
+              final progress = _dense.read(line);
+              if (progress == null) return line;
+              view.denseProgress = progress;
+              view.setState(() {});
+              return line;
+            },
+          );
 
           if (denseRetrys == 5 &&
               !File(
@@ -565,12 +577,11 @@ class ScanningScreenModel {
               path.join(outputPath, "temp", "model_surface.ply"),
             ).existsSync()) {
           if (decimationFactorMeshRecon == 1.0) {
-            view.status = "9/$totalStepNumber Reconstructing Mesh";
-            view.setState(() {});
+            _setStatus("9/$totalStepNumber Reconstructing Mesh");
           } else {
-            view.status =
-                "9/$totalStepNumber Reconstructing Mesh failed, retrying with decimation factor $meshReconRetrys";
-            view.setState(() {});
+            _setStatus(
+              "9/$totalStepNumber Reconstructing Mesh failed, retrying with decimation factor $meshReconRetrys",
+            );
           }
 
           if (meshing_type == "poissonrecon") {
@@ -618,8 +629,7 @@ class ScanningScreenModel {
           meshReconRetrys++;
         }
 
-        view.status = "9/$totalStepNumber Reconstructing Mesh";
-        view.setState(() {});
+        _setStatus("9/$totalStepNumber Reconstructing Mesh");
 
         if (meshing_type == "poissonrecon") {
           List<String> surfaceTrimerArguments = [
@@ -666,8 +676,7 @@ class ScanningScreenModel {
           }
         }
 
-        view.status = "10/$totalStepNumber Texturing Mesh";
-        view.setState(() {});
+        _setStatus("10/$totalStepNumber Texturing Mesh");
 
         if (!await _runStep(
           "texturing",
@@ -688,8 +697,7 @@ class ScanningScreenModel {
           return;
         }
 
-        view.status = "Done";
-        view.setState(() {});
+        _succeed();
       } finally {
         _jobLog?.flush();
         _jobLog = null;
@@ -796,8 +804,42 @@ class ScanningScreenModel {
     return true;
   }
 
+  /// Shows [status] and starts timing it. The same text again does not start over.
+  void _setStatus(String status) {
+    if (_steps.label == status) {
+      view.status = status;
+      view.setState(() {});
+      return;
+    }
+    _recordStep();
+    _steps.start(status);
+    view.status = status;
+    view.denseProgress = null;
+    view.setState(() {});
+  }
+
+  /// Writes the open step's duration into the list under the status, and the job log.
+  void _recordStep() {
+    final line = _steps.finish();
+    if (line == null || view == null) return;
+    view.stepTimes = List<String>.from(_steps.lines);
+    _jobLog?.write(line);
+  }
+
+  void _succeed() {
+    _recordStep();
+    view.denseProgress = null;
+    view.splatProgress = null;
+    view.splatCount = null;
+    view.status = "Done · ${formatElapsed(_steps.elapsed)}";
+    _jobLog?.write(view.status);
+    view.setState(() {});
+  }
+
   /// Ends the job with a status naming the step that failed.
   void _fail(String step, String reason) {
+    _recordStep();
+    view.denseProgress = null;
     final message = "Failed at $step: $reason";
     view.status = message;
     // The status line is gone once the window closes, so the file keeps it too.
@@ -875,6 +917,8 @@ class ScanningScreenModel {
 
   stop(var view) {
     killRunningProcesses();
+    _recordStep();
+    view.denseProgress = null;
     view.splatProgress = null;
     view.alignmentNote = "";
     view.alignmentLimited = false;

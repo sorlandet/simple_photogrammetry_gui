@@ -18,6 +18,7 @@ import 'package:simple_photogrammetry_gui/settings/settings_dialog.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
@@ -61,6 +62,12 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   BrushProgress? splatProgress;
   int? splatCount;
+
+  /// Depth-map progress while OpenMVS densifies. Null outside that step.
+  DenseProgress? denseProgress;
+
+  /// "7/10 Densifying Point Cloud · 4 min 5 s", one line per finished step.
+  List<String> stepTimes = [];
 
   String hardwareInfo = "";
 
@@ -695,12 +702,22 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                     running
                                         ? Center(
                                             child: SizedBox(
-                                              width: splatProgress == null
+                                              width:
+                                                  splatProgress == null &&
+                                                      denseProgress == null
                                                   ? 150
                                                   : 400,
                                               child: LinearProgressIndicator(
-                                                // Indeterminate until Brush reports its step count.
-                                                value: splatProgress?.fraction,
+                                                // Indeterminate until Brush or OpenMVS reports a count.
+                                                value:
+                                                    splatProgress?.fraction ??
+                                                    (denseProgress != null &&
+                                                            denseProgress!
+                                                                    .total >
+                                                                0
+                                                        ? denseProgress!
+                                                              .fraction
+                                                        : null),
                                                 backgroundColor: HexColor(
                                                   "#458588",
                                                 ),
@@ -722,6 +739,36 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                           style: TextStyle(
                                             color: HexColor("#ebdbb2"),
                                           ),
+                                        ),
+                                      ),
+                                    if (running &&
+                                        splatProgress == null &&
+                                        denseProgress != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 8.0,
+                                        ),
+                                        child: Text(
+                                          describeDenseProgress(denseProgress!),
+                                          style: TextStyle(
+                                            color: HexColor("#ebdbb2"),
+                                          ),
+                                        ),
+                                      ),
+                                    if (stepTimes.isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 12),
+                                        child: Column(
+                                          children: [
+                                            for (final line in stepTimes)
+                                              Text(
+                                                line,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: HexColor("#bdae93"),
+                                                ),
+                                              ),
+                                          ],
                                         ),
                                       ),
                                   ],
