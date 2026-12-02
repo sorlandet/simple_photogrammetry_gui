@@ -52,6 +52,34 @@ this should work on pretty much all Linux distros as we create an Ubuntu 22.04 d
     cp *.AppImage simple_photogrammetry_gui/
     ```
 
+### macOS:
+
+Requires the full Xcode app (the Command Line Tools alone are not enough),
+[Homebrew](https://brew.sh), and CocoaPods (`brew install cocoapods`).
+
+1. Build the helper programs. This installs Homebrew packages (including COLMAP),
+   compiles OpenMVS (its libraries come from vcpkg, so the first run takes a
+   while), mvs-texturing, PoissonRecon and fast_downscaler, and links them into
+   `~/Library/Application Support/simple_photogrammetry_gui/bin`:
+
+    ```sh
+    bash macos_compilation_scripts/build_tools.sh
+    ```
+
+2. Run the app:
+
+    ```sh
+    flutter pub get
+    flutter run -d macos
+    ```
+
+The pipeline runs on the CPU on macOS. Gaussian splatting also needs Brush: save
+the macOS build from its [releases](https://github.com/ArthurBrussee/brush/releases)
+as `~/Library/Application Support/simple_photogrammetry_gui/bin/brush/brush_app`.
+
+The app sandbox is turned off in `macos/Runner/*.entitlements`, because the app
+runs these helper programs from outside its own bundle.
+
 ### Nix
 
 The Nix build supports x86-64 Linux and provides two variants. Both include the

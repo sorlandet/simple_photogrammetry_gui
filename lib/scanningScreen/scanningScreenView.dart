@@ -321,7 +321,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
                                       const Padding(padding: EdgeInsets.all(10.0)),
                                       TextButton(
                                         onPressed: () async {
-                                          if (Platform.isWindows || await checkZenity()) {
+                                          if (Platform.isWindows || Platform.isMacOS || await checkZenity()) {
                                             final String? directoryPath = await getDirectoryPath();
                                             if (directoryPath == null) {
                                               // Operation was canceled by the user.
@@ -388,7 +388,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView> {
                                       const Padding(padding: EdgeInsets.all(10.0)),
                                       TextButton(
                                         onPressed: () async {
-                                          if (Platform.isWindows || await checkZenity()) {
+                                          if (Platform.isWindows || Platform.isMacOS || await checkZenity()) {
                                             final String? directoryPath = await getDirectoryPath();
                                             if (directoryPath == null) {
                                               // Operation was canceled by the user.

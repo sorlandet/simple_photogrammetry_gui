@@ -27,6 +27,20 @@ class ScanningScreenModel {
 
   var view;
 
+  // Helper programs the photogrammetry pipeline runs on macOS, relative to
+  // _getAppDir(). Brush is left out because only Gaussian splatting uses it.
+  static const _macOSTools = [
+    "colmap",
+    "OpenMVS/InterfaceCOLMAP",
+    "OpenMVS/DensifyPointCloud",
+    "OpenMVS/ReconstructMesh",
+    "PoissonRecon",
+    "SurfaceTrimmer",
+    "texrecon",
+    "fast_downscaler",
+    "decimateMesh",
+  ];
+
   String _getAppDir() {
     final configuredExecutableDirectory = executableDirectory;
     if (configuredExecutableDirectory != null) {
@@ -35,6 +49,15 @@ class ScanningScreenModel {
     final appDir = Platform.environment['APPDIR'];
     if (appDir != null) {
       return "$appDir/usr/bin";
+    } else if (Platform.isMacOS) {
+      // macos_compilation_scripts/build_tools.sh installs the helper programs here.
+      return path.join(
+        Platform.environment['HOME']!,
+        "Library",
+        "Application Support",
+        "simple_photogrammetry_gui",
+        "bin",
+      );
     } else {
       return '/workspace/install/bin';
     }
@@ -618,6 +641,7 @@ class ScanningScreenModel {
     print("Directory: $directory");
 
     bool hasAllDependencies = false;
+    List<String> missingMacOSTools = [];
     if (Platform.isWindows) {
       bool hasColmap = await Directory(path.join(directory, "colmap")).exists();
       bool hasOpenMVS = await Directory(path.join(directory, "openMVS")).exists();
@@ -645,6 +669,15 @@ class ScanningScreenModel {
           fastDownscaler;
     } else if (Platform.isLinux) {
       hasAllDependencies = true;
+    } else if (Platform.isMacOS) {
+      // There is no download for macOS; the helper programs are built locally.
+      final toolDirectory = _getAppDir();
+      for (final tool in _macOSTools) {
+        if (!(await File(path.join(toolDirectory, tool)).exists())) {
+          missingMacOSTools.add(tool);
+        }
+      }
+      hasAllDependencies = missingMacOSTools.isEmpty;
     }
 
     if ((await SharedPreferences.getInstance()).getString("did_download") == "V1") {
@@ -652,9 +685,31 @@ class ScanningScreenModel {
     }
 
     if (!hasAllDependencies) {
-      dependencyAlert(view,"Some dependencies are missing, download them now?");
+      if (Platform.isMacOS) {
+        missingToolsAlert(view, missingMacOSTools);
+      } else {
+        dependencyAlert(view,"Some dependencies are missing, download them now?");
+      }
     }
     return hasAllDependencies;
+  }
+
+  missingToolsAlert(var view, List<String> missingTools) {
+    showAlert(
+      view.colorScheme,
+      view.context,
+      "Some helper programs are missing",
+      [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(view.context);
+          },
+          child: Text("Ok", style: TextStyle(color: HexColor("#ebdbb2"))),
+        ),
+      ],
+      desc:
+          "Not found in ${_getAppDir()}:\n\n${missingTools.join("\n")}\n\nBuild them with: bash macos_compilation_scripts/build_tools.sh",
+    );
   }
 
   downloadDependencies(var view, String computeType) async {

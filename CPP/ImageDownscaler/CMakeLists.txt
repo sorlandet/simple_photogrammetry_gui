@@ -15,9 +15,14 @@ add_executable(fast_downscaler main.cpp)
 # Apply aggressive, compiler-specific speed optimizations
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     # -O3: Maximum speed optimizations
-    # -march=native: Allows compiler to use your specific 16-core CPU's advanced vector instructions
     # -ffast-math: Speeds up floating point math (great for image resizing)
-    target_compile_options(fast_downscaler PRIVATE -O3 -march=x86-64-v2 -ffast-math)
+    target_compile_options(fast_downscaler PRIVATE -O3 -ffast-math)
+
+    # -march=x86-64-v2: Enables SSE4.2-era vector instructions. The flag only
+    # exists for Intel/AMD CPUs, so ARM builds (e.g. Apple Silicon) skip it.
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+        target_compile_options(fast_downscaler PRIVATE -march=x86-64-v2)
+    endif()
 elseif(MSVC)
     # Windows/Visual Studio equivalent flags
     # /O2: Maximize speed
