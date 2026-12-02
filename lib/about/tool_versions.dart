@@ -26,10 +26,17 @@ String? parseBrushVersion(String output) =>
 /// Runs the helper programs in [toolDirectory] and returns the versions found,
 /// keyed by tool name. A program that is missing or fails is left out.
 Future<Map<String, String>> detectToolVersions(String toolDirectory) async {
+  // OpenMVS writes a log file into its working folder on every start, --help
+  // included, so the programs run in a folder that is deleted afterwards.
+  final workingFolder = await Directory.systemTemp.createTemp('spg-versions-');
+
   Future<String?> version(String program, List<String> arguments, String? Function(String) parse) async {
     try {
-      final result = await Process.run(path.join(toolDirectory, program), arguments)
-          .timeout(const Duration(seconds: 10));
+      final result = await Process.run(
+        path.join(toolDirectory, program),
+        arguments,
+        workingDirectory: workingFolder.path,
+      ).timeout(const Duration(seconds: 10));
       return parse("${result.stdout}${result.stderr}");
     } catch (_) {
       return null;
@@ -41,6 +48,11 @@ Future<Map<String, String>> detectToolVersions(String toolDirectory) async {
     version(path.join('OpenMVS', 'InterfaceCOLMAP'), ['--help'], parseOpenMvsVersion),
     version(path.join('brush', 'brush_app'), ['--version'], parseBrushVersion),
   ]);
+  try {
+    await workingFolder.delete(recursive: true);
+  } catch (_) {
+    // A program that timed out may still hold a file open; the system cleans its temporary folder.
+  }
   return {
     if (found[0] != null) 'COLMAP': found[0]!,
     if (found[1] != null) 'OpenMVS': found[1]!,

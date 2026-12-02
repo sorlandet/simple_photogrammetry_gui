@@ -178,14 +178,14 @@ class ScanningScreenModel {
 
         int threads = max(1, Platform.numberOfProcessors - 1);
 
-        await runCommand(fastDownscaler, [
+        if (!await _runStep("preparing photos", fastDownscaler, [
           imagesPath,
           resizedImagePath,
           maximagesizes[qualityLevel].toString(),
           threads.toString(),
-        ]);
-
-        
+        ])) {
+          return;
+        }
       }else{
 
         view.status = "0/$totalStepNumber Copy Images";
@@ -200,6 +200,11 @@ class ScanningScreenModel {
       removeSpacesFromFileNames(resizedImagePath,() {
           return view.stop;
       });
+
+      if (!Directory(resizedImagePath).listSync().any((entry) => entry is File)) {
+        _fail("preparing photos", "no photos found in $imagesPath");
+        return;
+      }
 
       imagesPath = resizedImagePath;
 
@@ -222,7 +227,7 @@ class ScanningScreenModel {
 
         }
 
-        await runCommand(colmapPath, [
+        if (!await _runStep("feature extraction", colmapPath, [
           "feature_extractor",
           "--database_path",
           databasePath,
@@ -232,12 +237,14 @@ class ScanningScreenModel {
           "${view.useGpu ? 1 : 0}",
           "--FeatureExtraction.num_threads",
           featureExtractorThreads,
-        ]);
+        ])) {
+          return;
+        }
 
         view.status = "2/$totalStepNumber SiftMatching";
         view.setState(() {});
 
-        await runCommand(colmapPath, [
+        if (!await _runStep("feature matching", colmapPath, [
           feature_matching_type,
           "--FeatureMatching.use_gpu",
           "${view.useGpu ? 1 : 0}",
@@ -249,7 +256,9 @@ class ScanningScreenModel {
             "--SequentialMatching.overlap",
             sequential_matcher_overlap,
           ],
-        ]);
+        ])) {
+          return;
+        }
 
         view.status = "3/$totalStepNumber Aligning Cameras with Glomap";
         view.setState(() {});
@@ -260,15 +269,21 @@ class ScanningScreenModel {
           await sourceFile.copy(glomapDatabasePath);
         }
 
-        await runCommand(colmapPath, [
+        if (!await _runStep("camera alignment", colmapPath, [
           "view_graph_calibrator",
           "--database_path",
           glomapDatabasePath,
-        ]);
+        ])) {
+          return;
+        }
       }
 
+      // global_mapper writes the cameras it could place as model 0, and exits
+      // with an error, or writes nothing, when it can place too few.
+      const noModel = "COLMAP could not align the photos, so no camera model was built";
+
       if (photogrammetry_or_splat) {
-        await runCommand(colmapPath, [
+        if (!await _runStep("camera alignment", colmapPath, [
           "global_mapper",
           "--database_path",
           glomapDatabasePath,
@@ -276,10 +291,20 @@ class ScanningScreenModel {
           imagesPath,
           "--output_path",
           imagesPath,
-        ]);
+        ], outputs: [path.join(imagesPath, "0", "images.bin")], failure: noModel)) {
+          return;
+        }
 
         view.status = "4/$totalStepNumber Training Splat";
         view.setState(() {});
+
+        // Brush saves a snapshot every 5,000 steps unless told otherwise; only
+        // the result is wanted. It also keeps a GPU kernel tuning cache
+        // (target/autotune) in its working folder, so it runs from the cache
+        // folder, where later runs reuse it.
+        final brushWorkingFolder = path.join((await getApplicationCacheDirectory()).path, "brush");
+        await Directory(brushWorkingFolder).create(recursive: true);
+        final steps = int.tryParse(splat_training_steps);
 
         final (brushCommand, brushArguments) = withTerminal(brushPath, [
           imagesPath,
@@ -287,9 +312,14 @@ class ScanningScreenModel {
           outputPath,
           "--total-steps",
           splat_training_steps,
+          "--export-every",
+          splat_training_steps,
         ]);
         String lastBrushMessage = "";
-        await runCommand(brushCommand, brushArguments, workingFolder: outputPath, logLine: (line) {
+        final trained = await _runStep("splat training", brushCommand, brushArguments,
+            tool: "Brush",
+            outputs: [if (steps != null) path.join(outputPath, "export_$steps.ply")],
+            workingFolder: brushWorkingFolder, logLine: (line) {
           final progress = parseBrushProgress(line);
           if (progress != null) {
             view.splatProgress = progress;
@@ -305,13 +335,17 @@ class ScanningScreenModel {
         });
         view.splatProgress = null;
         view.splatCount = null;
+        if (!trained) {
+          view.setState(() {});
+          return;
+        }
 
         view.status = "Done";
         view.setState(() {});
         return;
       } else {
         if (!(await modelColmapFile.exists())) {
-          await runCommand(colmapPath, [
+          if (!await _runStep("camera alignment", colmapPath, [
             "global_mapper",
             "--database_path",
             glomapDatabasePath,
@@ -319,12 +353,14 @@ class ScanningScreenModel {
             imagesPath,
             "--output_path",
             path.join(outputPath, "temp", "sparse"),
-          ]);
+          ], outputs: [path.join(outputPath, "temp", "sparse", "0", "images.bin")], failure: noModel)) {
+            return;
+          }
 
           view.status = "4/$totalStepNumber Undistorting Images";
           view.setState(() {});
 
-          await runCommand(colmapPath, [
+          if (!await _runStep("undistorting images", colmapPath, [
             "image_undistorter",
             "--image_path",
             imagesPath,
@@ -334,12 +370,14 @@ class ScanningScreenModel {
             path.join(outputPath, "temp", "dense"),
             "--output_type",
             "COLMAP",
-          ]);
+          ], outputs: [path.join(outputPath, "temp", "dense", "sparse", "images.bin")])) {
+            return;
+          }
 
           view.status = "5.1/$totalStepNumber Converting Project";
           view.setState(() {});
 
-          await runCommand(colmapPath, [
+          if (!await _runStep("converting the project", colmapPath, [
             "model_converter",
             "--input_path",
             path.join(outputPath, "temp", "dense", "sparse"),
@@ -347,12 +385,14 @@ class ScanningScreenModel {
             path.join(outputPath, "temp", "dense", "sparse"),
             "--output_type",
             "TXT",
-          ]);
+          ], outputs: [path.join(outputPath, "temp", "dense", "sparse", "images.txt")])) {
+            return;
+          }
 
           view.status = "5.2/$totalStepNumber Converting Project";
           view.setState(() {});
 
-          await runCommand(colmapPath, [
+          if (!await _runStep("converting the project", colmapPath, [
             "model_converter",
             "--input_path",
             path.join(outputPath, "temp", "dense", "sparse"),
@@ -360,19 +400,23 @@ class ScanningScreenModel {
             path.join(imagesPath, "project.nvm"),
             "--output_type",
             "NVM",
-          ]);
+          ], outputs: [path.join(imagesPath, "project.nvm")])) {
+            return;
+          }
 
           view.status = "6/$totalStepNumber Converting Project to OpenMVS";
           view.setState(() {});
 
-          await runCommand(path.join(openMvsPath, "InterfaceCOLMAP"), [
+          if (!await _runStep("converting the project", path.join(openMvsPath, "InterfaceCOLMAP"), [
             "--working-folder",
             path.join(outputPath, "temp", "dense"),
             "--input-file",
             path.join(outputPath, "temp", "dense"),
             "--output-file",
             path.join(outputPath, "temp", "model_colmap.mvs"),
-          ]);
+          ], outputs: [path.join(outputPath, "temp", "model_colmap.mvs")])) {
+            return;
+          }
         }
       }
 
@@ -409,10 +453,8 @@ class ScanningScreenModel {
           "--roi-border", "10",
         ]);
 
-        if (denseRetrys == 5) {
-          view.status = "Failed, went wrong at DensifyPointCloud";
-          //view.running = false;
-          view.setState(() {});
+        if (denseRetrys == 5 && !File(path.join(outputPath, "temp", "model_dense.mvs")).existsSync()) {
+          _fail("dense point cloud", "DensifyPointCloud built no point cloud in 5 attempts");
           return;
         }
         denseRetrys++;
@@ -463,9 +505,10 @@ class ScanningScreenModel {
           );
         }
 
-        if (meshReconRetrys == 10) {
-          view.status = "Failed, went wrong at Mesh Reconstruction";
-          view.setState(() {});
+        if (meshReconRetrys == 10 &&
+            !File(path.join(outputPath, "temp", "model_surface.mvs")).existsSync() &&
+            !File(path.join(outputPath, "temp", "model_surface.ply")).existsSync()) {
+          _fail("mesh", "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts");
           return;
         }
         meshReconRetrys++;
@@ -485,7 +528,10 @@ class ScanningScreenModel {
           "--ascii",
         ]..addAll(surfaceTrimmerExtraFlags.split(" "));
 
-        await runCommand(surfaceTrimmer, surfaceTrimerArguments);
+        if (!await _runStep("mesh", surfaceTrimmer, surfaceTrimerArguments,
+            outputs: [path.join(outputPath, "temp", "model_surface_cleaned.ply")])) {
+          return;
+        }
 
         List decimationLevels = [0.01, 0.03, 0.1];
 
@@ -498,29 +544,26 @@ class ScanningScreenModel {
           decimationLevels[qualityLevel].toString(),
         ];
 
-        await runCommand(decimateMeshPath, decimateMeshArgs);
+        if (!await _runStep("mesh", decimateMeshPath, decimateMeshArgs,
+            outputs: [path.join(outputPath, "temp", "model_surface_decimated.ply")])) {
+          return;
+        }
       }
 
       view.status = "10/$totalStepNumber Texturing Mesh";
       view.setState(() {});
 
-      try {
-        await runCommand(mvsTexturing, [
-          "--keep_unseen_faces",
-          path.join(imagesPath, "project.nvm"),
-          path.join(
-            outputPath,
-            "temp",
-            "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
-          ),
-          path.join(outputPath, "textured"),
-        ], workingFolder: path.join(outputPath, "temp", "dense", "images"));
-      } catch (_) {}
-
-      if (!File(path.join(outputPath, "textured.obj")).existsSync()) {
-        view.status = "Failed, went wrong at texturing mesh";
-        //view.running = false;
-        view.setState(() {});
+      if (!await _runStep("texturing", mvsTexturing, [
+        "--keep_unseen_faces",
+        path.join(imagesPath, "project.nvm"),
+        path.join(
+          outputPath,
+          "temp",
+          "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
+        ),
+        path.join(outputPath, "textured"),
+      ], workingFolder: path.join(outputPath, "temp", "dense", "images"),
+          outputs: [path.join(outputPath, "textured.obj")])) {
         return;
       }
 
@@ -529,17 +572,29 @@ class ScanningScreenModel {
     }
   }
 
-  // logLine returns the text to log for an output line, or null to leave it out.
-  runCommand(String command, List<String> attr, {String? workingFolder, String? Function(String line)? logLine}) async {
+  /// Runs a helper program and returns its exit code, or null when it could not
+  /// be started. logLine returns the text to log for an output line, or null to
+  /// leave it out.
+  Future<int?> runCommand(
+    String command,
+    List<String> attr, {
+    String? workingFolder,
+    String? Function(String line)? logLine,
+  }) async {
     if (view.stop) {
       view.status = "";
       view.setState(() {});
       throw "User Stopped Scanning Process";
     }
 
-    try{
-
-    var process = await Process.start(command, attr, workingDirectory: workingFolder);
+    final Process process;
+    try {
+      process = await Process.start(command, attr, workingDirectory: workingFolder);
+    } catch (e) {
+      view.logs = "Flutter Error: $e\n${view.logs}";
+      view.setState(() {});
+      return null;
+    }
     runningProcesses.add(process);
 
     void log(String line) {
@@ -550,19 +605,72 @@ class ScanningScreenModel {
       }
     }
 
-    process.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(log);
-
-    process.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(log);
-
-    final exitCode = await process.exitCode;
+    // Wait for the output as well as the exit, so the last lines are logged
+    // before the caller looks at the result. A child the program left running
+    // can keep the output open, so the wait is limited.
+    final output = Future.wait([
+      process.stdout.transform(utf8.decoder).transform(const LineSplitter()).forEach(log),
+      process.stderr.transform(utf8.decoder).transform(const LineSplitter()).forEach(log),
+    ]);
+    final code = await process.exitCode;
+    await output.timeout(const Duration(seconds: 5), onTimeout: () => const []);
 
     runningProcesses.remove(process);
+    return code;
+  }
 
-    }catch(e) {
-      view.logs = "Flutter Error: $e\n${view.logs}";
+  /// Ends the job with a status naming the step that failed.
+  void _fail(String step, String reason) {
+    view.status = "Failed at $step: $reason";
+    view.setState(() {});
+  }
+
+  /// Runs one program of the pipeline, then checks that it exited cleanly and
+  /// wrote every file in [outputs]. Returns false when it did not, after
+  /// showing what failed, or when the user pressed Stop meanwhile. [failure]
+  /// says in plain words what an error exit or a missing file means for this
+  /// step; the exit code is added to it.
+  Future<bool> _runStep(
+    String step,
+    String command,
+    List<String> arguments, {
+    String? tool,
+    List<String> outputs = const [],
+    String? failure,
+    String? workingFolder,
+    String? Function(String line)? logLine,
+  }) async {
+    final name = tool ?? _toolName(command, arguments);
+    final code = await runCommand(command, arguments, workingFolder: workingFolder, logLine: logLine);
+    if (view.stop) return false;
+
+    if (code == null) {
+      _fail(step, "$name could not be started");
+      return false;
     }
+    // Dart reports a program killed by a signal as minus the signal number.
+    if (code < 0 && !Platform.isWindows) {
+      _fail(step, "$name crashed (signal ${-code})");
+      return false;
+    }
+    if (code != 0) {
+      final exited = "$name exited with code $code";
+      _fail(step, failure == null ? exited : "$failure ($exited)");
+      return false;
+    }
+    for (final output in outputs) {
+      if (FileSystemEntity.typeSync(output) == FileSystemEntityType.notFound) {
+        _fail(step, failure ?? "$name did not write ${path.basename(output)}");
+        return false;
+      }
+    }
+    return true;
+  }
 
-    return exitCode;
+  // "COLMAP global_mapper", "DensifyPointCloud", "texrecon".
+  static String _toolName(String command, List<String> arguments) {
+    final name = path.basenameWithoutExtension(command);
+    return name.toLowerCase() == "colmap" && arguments.isNotEmpty ? "COLMAP ${arguments.first}" : name;
   }
 
   // Also called when the window closes or the app is terminated: helper

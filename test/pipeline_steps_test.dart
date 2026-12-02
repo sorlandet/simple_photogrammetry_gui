@@ -1,0 +1,237 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as path;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:simple_photogrammetry_gui/main.dart';
+import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
+
+// Shell scripts standing in for the helper programs. Each one logs its call to
+// calls.log and writes the files the next step reads. A file named
+// fail-<program or COLMAP command> next to them makes that program exit with
+// code 1; a file named no-model makes global_mapper place no cameras.
+// OpenMVS and Brush live one folder below the others, so $bin is found by
+// looking for calls.log.
+const _prelude = r'''#!/bin/sh
+bin=$(cd "$(dirname "$0")/.." && pwd)
+[ -e "$bin/calls.log" ] || bin=$(cd "$(dirname "$0")" && pwd)
+''';
+
+const _fakeTools = {
+  'colmap': r'''
+cmd=$1; shift
+echo "colmap $cmd" >> "$bin/calls.log"
+[ -e "$bin/fail-$cmd" ] && exit 1
+out=""
+while [ $# -gt 0 ]; do [ "$1" = "--output_path" ] && out=$2; shift; done
+case "$cmd" in
+  global_mapper) [ -e "$bin/no-model" ] || { mkdir -p "$out/0"; : > "$out/0/images.bin"; } ;;
+  image_undistorter) mkdir -p "$out/sparse" "$out/images"; : > "$out/sparse/images.bin" ;;
+  model_converter) case "$out" in *.nvm) : > "$out" ;; *) : > "$out/images.txt" ;; esac ;;
+esac
+''',
+  // Like the real program, succeeds on an empty folder.
+  'fast_downscaler': r'''
+echo "fast_downscaler" >> "$bin/calls.log"
+for photo in "$1"/*; do [ -f "$photo" ] && cp "$photo" "$2"/; done
+exit 0
+''',
+  'OpenMVS/InterfaceCOLMAP': r'''
+echo "InterfaceCOLMAP" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
+''',
+  'OpenMVS/DensifyPointCloud': r'''
+echo "DensifyPointCloud" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
+''',
+  'OpenMVS/ReconstructMesh': r'''
+echo "ReconstructMesh" >> "$bin/calls.log"
+''',
+  'PoissonRecon': r'''
+echo "PoissonRecon" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do [ "$1" = "--out" ] && : > "$2"; shift; done
+''',
+  'SurfaceTrimmer': r'''
+echo "SurfaceTrimmer" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do [ "$1" = "--out" ] && : > "$2"; shift; done
+''',
+  'decimateMesh': r'''
+echo "decimateMesh" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do [ "$1" = "-o" ] && : > "$2/model_surface_decimated.ply"; shift; done
+''',
+  'texrecon': r'''
+echo "texrecon" >> "$bin/calls.log"
+[ -e "$bin/fail-texrecon" ] && exit 1
+for last in "$@"; do :; done
+: > "$last.obj"
+''',
+  'brush/brush_app': r'''
+echo "brush $*" >> "$bin/calls.log"
+mkdir -p target/autotune
+out=""; steps=""
+while [ $# -gt 0 ]; do
+  [ "$1" = "--export-path" ] && out=$2
+  [ "$1" = "--export-every" ] && steps=$2
+  shift
+done
+: > "$out/export_$steps.ply"
+''',
+};
+
+class _FakeView {
+  bool stop = false;
+  bool useGpu = false;
+  String status = '';
+  String logs = '';
+  Object? splatProgress;
+  int? splatCount;
+
+  void setState(void Function() update) => update();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory root;
+  late Directory bin;
+  late Directory cache;
+  late Directory images;
+  late Directory output;
+
+  List<String> calls() => File(path.join(bin.path, 'calls.log')).readAsLinesSync();
+
+  Future<_FakeView> run({bool splat = false}) async {
+    final view = _FakeView();
+    // Low quality, so the photos go through fast_downscaler.
+    await ScanningScreenModel(executableDirectory: bin.path).scanningProcess(view, images.path, output.path, 2, splat);
+    return view;
+  }
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('spg-steps-');
+    bin = await Directory(path.join(root.path, 'bin')).create();
+    cache = await Directory(path.join(root.path, 'cache')).create();
+    images = await Directory(path.join(root.path, 'images')).create();
+    output = await Directory(path.join(root.path, 'output')).create();
+    await File(path.join(images.path, 'photo.jpg')).writeAsString('not really a photo');
+    await File(path.join(bin.path, 'calls.log')).create();
+
+    for (final MapEntry(key: program, value: body) in _fakeTools.entries) {
+      final file = File(path.join(bin.path, program));
+      await file.parent.create(recursive: true);
+      await file.writeAsString(_prelude + body);
+      final chmod = await Process.run('chmod', ['+x', file.path]);
+      expect(chmod.exitCode, 0, reason: chmod.stderr.toString());
+    }
+
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => call.method == 'getApplicationCacheDirectory' ? cache.path : root.path,
+    );
+  });
+
+  tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      null,
+    );
+    await root.delete(recursive: true);
+  });
+
+  group('pipeline steps', () {
+    test('a photogrammetry job runs every step and ends Done', () async {
+      final view = await run();
+
+      expect(view.status, 'Done', reason: view.logs);
+      expect(calls(), [
+        'fast_downscaler',
+        'colmap feature_extractor',
+        'colmap exhaustive_matcher',
+        'colmap view_graph_calibrator',
+        'colmap global_mapper',
+        'colmap image_undistorter',
+        'colmap model_converter',
+        'colmap model_converter',
+        'InterfaceCOLMAP',
+        'DensifyPointCloud',
+        'PoissonRecon',
+        'SurfaceTrimmer',
+        'decimateMesh',
+        'texrecon',
+      ]);
+    });
+
+    test('a program that fails stops the job at its step', () async {
+      await File(path.join(bin.path, 'fail-feature_extractor')).create();
+
+      final view = await run();
+
+      expect(view.status, 'Failed at feature extraction: COLMAP feature_extractor exited with code 1');
+      expect(calls(), isNot(contains('colmap exhaustive_matcher')));
+    });
+
+    test('alignment without a model stops before dense reconstruction', () async {
+      await File(path.join(bin.path, 'no-model')).create();
+
+      final view = await run();
+
+      expect(view.status, 'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built');
+      expect(calls(), isNot(contains('colmap image_undistorter')));
+      expect(calls(), isNot(contains('DensifyPointCloud')));
+    });
+
+    // What COLMAP 4.2.1 does with photos it cannot align: "Global mapping
+    // failed", exit code 1.
+    test('alignment that exits with an error is explained the same way', () async {
+      await File(path.join(bin.path, 'fail-global_mapper')).create();
+
+      final view = await run();
+
+      expect(
+        view.status,
+        'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built '
+        '(COLMAP global_mapper exited with code 1)',
+      );
+      expect(calls(), isNot(contains('DensifyPointCloud')));
+    });
+
+    test('a failure in the last step is reported at that step', () async {
+      await File(path.join(bin.path, 'fail-texrecon')).create();
+
+      final view = await run();
+
+      expect(view.status, 'Failed at texturing: texrecon exited with code 1');
+    });
+
+    test('an empty image folder stops at preparing photos', () async {
+      await File(path.join(images.path, 'photo.jpg')).delete();
+
+      final view = await run();
+
+      expect(view.status, 'Failed at preparing photos: no photos found in ${images.path}');
+      expect(calls(), ['fast_downscaler']);
+    });
+
+    test('splat training keeps only the result in the output folder', () async {
+      final view = await run(splat: true);
+
+      expect(view.status, 'Done', reason: view.logs);
+      final brushCall = calls().singleWhere((call) => call.startsWith('brush '));
+      expect(brushCall, contains('--total-steps $splat_training_steps --export-every $splat_training_steps'));
+      expect(File(path.join(output.path, 'export_$splat_training_steps.ply')).existsSync(), isTrue);
+      expect(Directory(path.join(output.path, 'target')).existsSync(), isFalse);
+      expect(Directory(path.join(cache.path, 'brush', 'target', 'autotune')).existsSync(), isTrue);
+    });
+
+    test('alignment without a model stops splat training too', () async {
+      await File(path.join(bin.path, 'no-model')).create();
+
+      final view = await run(splat: true);
+
+      expect(view.status, startsWith('Failed at camera alignment:'));
+      expect(calls().where((call) => call.startsWith('brush ')), isEmpty);
+    });
+  }, skip: Platform.isWindows ? 'uses POSIX shell scripts' : false);
+}
