@@ -26,7 +26,17 @@ echo "colmap $cmd" >> "$bin/calls.log"
 out=""
 while [ $# -gt 0 ]; do [ "$1" = "--output_path" ] && out=$2; shift; done
 case "$cmd" in
-  global_mapper) [ -e "$bin/no-model" ] || { mkdir -p "$out/0"; : > "$out/0/images.bin"; } ;;
+  global_mapper)
+    [ -e "$bin/no-model" ] || {
+      mkdir -p "$out/0"
+      if [ -e "$bin/poor-alignment" ]; then reg=0; pts=8
+      elif [ -e "$bin/limited-alignment" ]; then reg=1; pts=500
+      else reg=1; pts=2000
+      fi
+      python3 -c 'import struct,sys; open(sys.argv[1],"wb").write(struct.pack("<Q", int(sys.argv[2])))' "$out/0/images.bin" "$reg"
+      python3 -c 'import struct,sys; open(sys.argv[1],"wb").write(struct.pack("<Q", int(sys.argv[2])))' "$out/0/points3D.bin" "$pts"
+    }
+    ;;
   image_undistorter) mkdir -p "$out/sparse" "$out/images"; : > "$out/sparse/images.bin" ;;
   model_converter) case "$out" in *.nvm) : > "$out" ;; *) : > "$out/images.txt" ;; esac ;;
 esac
@@ -84,6 +94,8 @@ class _FakeView {
   bool useGpu = false;
   String status = '';
   String logs = '';
+  String alignmentNote = '';
+  bool alignmentLimited = false;
   Object? splatProgress;
   int? splatCount;
 
@@ -99,12 +111,15 @@ void main() {
   late Directory images;
   late Directory output;
 
-  List<String> calls() => File(path.join(bin.path, 'calls.log')).readAsLinesSync();
+  List<String> calls() =>
+      File(path.join(bin.path, 'calls.log')).readAsLinesSync();
 
   Future<_FakeView> run({bool splat = false}) async {
     final view = _FakeView();
     // Low quality, so the photos go through fast_downscaler.
-    await ScanningScreenModel(executableDirectory: bin.path).scanningProcess(view, images.path, output.path, 2, splat);
+    await ScanningScreenModel(
+      executableDirectory: bin.path,
+    ).scanningProcess(view, images.path, output.path, 2, splat);
     return view;
   }
 
@@ -114,7 +129,9 @@ void main() {
     cache = await Directory(path.join(root.path, 'cache')).create();
     images = await Directory(path.join(root.path, 'images')).create();
     output = await Directory(path.join(root.path, 'output')).create();
-    await File(path.join(images.path, 'photo.jpg')).writeAsString('not really a photo');
+    await File(
+      path.join(images.path, 'photo.jpg'),
+    ).writeAsString('not really a photo');
     await File(path.join(bin.path, 'calls.log')).create();
 
     for (final MapEntry(key: program, value: body) in _fakeTools.entries) {
@@ -126,17 +143,21 @@ void main() {
     }
 
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) async => call.method == 'getApplicationCacheDirectory' ? cache.path : root.path,
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => call.method == 'getApplicationCacheDirectory'
+              ? cache.path
+              : root.path,
+        );
   });
 
   tearDown(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      null,
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
     await root.delete(recursive: true);
   });
 
@@ -145,6 +166,8 @@ void main() {
       final view = await run();
 
       expect(view.status, 'Done', reason: view.logs);
+      expect(view.alignmentNote, '1 of 1 photos aligned, 2,000 points');
+      expect(view.logs, contains('1 of 1 photos aligned, 2,000 points'));
       expect(calls(), [
         'fast_downscaler',
         'colmap feature_extractor',
@@ -168,7 +191,10 @@ void main() {
 
       final view = await run();
 
-      expect(view.status, 'Failed at feature extraction: COLMAP feature_extractor exited with code 1');
+      expect(
+        view.status,
+        'Failed at feature extraction: COLMAP feature_extractor exited with code 1',
+      );
       expect(calls(), isNot(contains('colmap exhaustive_matcher')));
     });
 
@@ -177,25 +203,65 @@ void main() {
 
       final view = await run();
 
-      expect(view.status, 'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built');
+      expect(
+        view.status,
+        'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built',
+      );
       expect(calls(), isNot(contains('colmap image_undistorter')));
       expect(calls(), isNot(contains('DensifyPointCloud')));
     });
 
     // What COLMAP 4.2.1 does with photos it cannot align: "Global mapping
     // failed", exit code 1.
-    test('alignment that exits with an error is explained the same way', () async {
-      await File(path.join(bin.path, 'fail-global_mapper')).create();
+    test(
+      'a poor alignment stops before dense reconstruction and says how to reshoot',
+      () async {
+        await File(path.join(bin.path, 'poor-alignment')).create();
+
+        final view = await run();
+
+        expect(
+          view.status,
+          startsWith(
+            'Failed at camera alignment: 0 of 1 photos aligned, 8 points.',
+          ),
+        );
+        expect(view.status, contains('Reshoot with more overlap'));
+        expect(view.alignmentNote, isEmpty);
+        expect(calls(), isNot(contains('colmap image_undistorter')));
+        expect(calls(), isNot(contains('DensifyPointCloud')));
+      },
+    );
+
+    test('a limited alignment warns and continues', () async {
+      await File(path.join(bin.path, 'limited-alignment')).create();
 
       final view = await run();
 
+      expect(view.status, 'Done', reason: view.logs);
+      expect(view.alignmentLimited, isTrue);
       expect(
-        view.status,
-        'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built '
-        '(COLMAP global_mapper exited with code 1)',
+        view.alignmentNote,
+        contains('Limited alignment: 1 of 1 photos aligned, 500 points'),
       );
-      expect(calls(), isNot(contains('DensifyPointCloud')));
+      expect(calls(), contains('DensifyPointCloud'));
     });
+
+    test(
+      'alignment that exits with an error is explained the same way',
+      () async {
+        await File(path.join(bin.path, 'fail-global_mapper')).create();
+
+        final view = await run();
+
+        expect(
+          view.status,
+          'Failed at camera alignment: COLMAP could not align the photos, so no camera model was built '
+          '(COLMAP global_mapper exited with code 1)',
+        );
+        expect(calls(), isNot(contains('DensifyPointCloud')));
+      },
+    );
 
     test('a failure in the last step is reported at that step', () async {
       await File(path.join(bin.path, 'fail-texrecon')).create();
@@ -210,7 +276,10 @@ void main() {
 
       final view = await run();
 
-      expect(view.status, 'Failed at preparing photos: no photos found in ${images.path}');
+      expect(
+        view.status,
+        'Failed at preparing photos: no photos found in ${images.path}',
+      );
       expect(calls(), ['fast_downscaler']);
     });
 
@@ -218,11 +287,37 @@ void main() {
       final view = await run(splat: true);
 
       expect(view.status, 'Done', reason: view.logs);
-      final brushCall = calls().singleWhere((call) => call.startsWith('brush '));
-      expect(brushCall, contains('--total-steps $splat_training_steps --export-every $splat_training_steps'));
-      expect(File(path.join(output.path, 'export_$splat_training_steps.ply')).existsSync(), isTrue);
+      final brushCall = calls().singleWhere(
+        (call) => call.startsWith('brush '),
+      );
+      expect(
+        brushCall,
+        contains(
+          '--total-steps $splat_training_steps --export-every $splat_training_steps',
+        ),
+      );
+      expect(
+        File(
+          path.join(output.path, 'export_$splat_training_steps.ply'),
+        ).existsSync(),
+        isTrue,
+      );
       expect(Directory(path.join(output.path, 'target')).existsSync(), isFalse);
-      expect(Directory(path.join(cache.path, 'brush', 'target', 'autotune')).existsSync(), isTrue);
+      expect(
+        Directory(
+          path.join(cache.path, 'brush', 'target', 'autotune'),
+        ).existsSync(),
+        isTrue,
+      );
+    });
+
+    test('a poor alignment stops splat training too', () async {
+      await File(path.join(bin.path, 'poor-alignment')).create();
+
+      final view = await run(splat: true);
+
+      expect(view.status, startsWith('Failed at camera alignment:'));
+      expect(calls().where((call) => call.startsWith('brush ')), isEmpty);
     });
 
     test('alignment without a model stops splat training too', () async {

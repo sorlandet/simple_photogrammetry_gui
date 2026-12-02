@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/alignment_quality.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
@@ -78,13 +79,22 @@ class ScanningScreenModel {
   }) {
     var alert = AlertDialog(
       backgroundColor: HexColor("#282828"),
-      title: ConstrainedBox(child: Text(title, style: TextStyle(color: HexColor("#ebdbb2")),textAlign: TextAlign.center,),constraints: BoxConstraints(maxWidth: 600),),
+      title: ConstrainedBox(
+        child: Text(
+          title,
+          style: TextStyle(color: HexColor("#ebdbb2")),
+          textAlign: TextAlign.center,
+        ),
+        constraints: BoxConstraints(maxWidth: 600),
+      ),
       titlePadding: EdgeInsets.all(16),
       content: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          desc != null ? Text(desc, style: TextStyle(color: HexColor("#ebdbb2"))) : Container(),
+          desc != null
+              ? Text(desc, style: TextStyle(color: HexColor("#ebdbb2")))
+              : Container(),
           content ?? Container(),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: buttons),
         ],
@@ -94,9 +104,15 @@ class ScanningScreenModel {
   }
 
   _prepFolders(String outputPath) async {
-    await Directory(path.join(outputPath, "temp", "sparse")).create(recursive: true);
-    await Directory(path.join(outputPath, "temp", "dense", "sparse")).create(recursive: true);
-    await File(path.join(outputPath, "temp", "database.db")).create(recursive: true);
+    await Directory(
+      path.join(outputPath, "temp", "sparse"),
+    ).create(recursive: true);
+    await Directory(
+      path.join(outputPath, "temp", "dense", "sparse"),
+    ).create(recursive: true);
+    await File(
+      path.join(outputPath, "temp", "database.db"),
+    ).create(recursive: true);
   }
 
   scanningProcess(
@@ -106,12 +122,13 @@ class ScanningScreenModel {
     int qualityLevel,
     bool photogrammetry_or_splat,
   ) async {
-
     this.view = view;
 
     final directory = (await getApplicationSupportDirectory()).path;
 
     if ((await checkDependencies(view))) {
+      view.alignmentNote = "";
+      view.alignmentLimited = false;
       String appDir = _getAppDir();
 
       // Get Dependency Folders on Windows & Linux
@@ -149,14 +166,21 @@ class ScanningScreenModel {
 
       // The macOS dependency check covers photogrammetry only, so splat mode
       // checks for Brush before COLMAP spends minutes on the images.
-      if (photogrammetry_or_splat && Platform.isMacOS && !File(brushPath).existsSync()) {
-        view.status = "Failed: Brush is missing - run bash macos_compilation_scripts/build_tools.sh";
+      if (photogrammetry_or_splat &&
+          Platform.isMacOS &&
+          !File(brushPath).existsSync()) {
+        view.status =
+            "Failed: Brush is missing - run bash macos_compilation_scripts/build_tools.sh";
         view.setState(() {});
         return;
       }
 
       String databasePath = path.join(outputPath, 'temp', 'database.db');
-      String glomapDatabasePath = path.join(outputPath, 'temp', 'global_database.db');
+      String glomapDatabasePath = path.join(
+        outputPath,
+        'temp',
+        'global_database.db',
+      );
 
       int totalStepNumber = 10;
 
@@ -186,29 +210,31 @@ class ScanningScreenModel {
         ])) {
           return;
         }
-      }else{
-
+      } else {
         view.status = "0/$totalStepNumber Copy Images";
         view.setState(() {});
 
         await copyImageFolder(imagesPath, resizedImagePath, () {
           return view.stop;
         });
-
       }
 
-      removeSpacesFromFileNames(resizedImagePath,() {
-          return view.stop;
+      removeSpacesFromFileNames(resizedImagePath, () {
+        return view.stop;
       });
 
-      if (!Directory(resizedImagePath).listSync().any((entry) => entry is File)) {
+      if (!Directory(
+        resizedImagePath,
+      ).listSync().any((entry) => entry is File)) {
         _fail("preparing photos", "no photos found in $imagesPath");
         return;
       }
 
       imagesPath = resizedImagePath;
 
-      final modelColmapFile = File(path.join(outputPath, "temp", "model_colmap.mvs"));
+      final modelColmapFile = File(
+        path.join(outputPath, "temp", "model_colmap.mvs"),
+      );
 
       if (!(await modelColmapFile.exists())) {
         view.status = "1/$totalStepNumber Sift Extraction";
@@ -216,15 +242,15 @@ class ScanningScreenModel {
 
         String featureExtractorThreads = global_max_cpu_threads;
 
-        if(gpu_cpu_type == "cpu" && global_max_cpu_threads == "-1") {
-          featureExtractorThreads = (await calculateRamIntensiveCoreCount()).toString();
+        if (gpu_cpu_type == "cpu" && global_max_cpu_threads == "-1") {
+          featureExtractorThreads = (await calculateRamIntensiveCoreCount())
+              .toString();
         }
 
-        if(gpu_cpu_type == "cpu") {
-
-          view.logs = "Using $featureExtractorThreads threads for Feature Extraction (-1 = All)\n${view.logs}";
+        if (gpu_cpu_type == "cpu") {
+          view.logs =
+              "Using $featureExtractorThreads threads for Feature Extraction (-1 = All)\n${view.logs}";
           view.setState(() {});
-
         }
 
         if (!await _runStep("feature extraction", colmapPath, [
@@ -280,18 +306,28 @@ class ScanningScreenModel {
 
       // global_mapper writes the cameras it could place as model 0, and exits
       // with an error, or writes nothing, when it can place too few.
-      const noModel = "COLMAP could not align the photos, so no camera model was built";
+      const noModel =
+          "COLMAP could not align the photos, so no camera model was built";
 
       if (photogrammetry_or_splat) {
-        if (!await _runStep("camera alignment", colmapPath, [
-          "global_mapper",
-          "--database_path",
-          glomapDatabasePath,
-          "--image_path",
-          imagesPath,
-          "--output_path",
-          imagesPath,
-        ], outputs: [path.join(imagesPath, "0", "images.bin")], failure: noModel)) {
+        if (!await _runStep(
+          "camera alignment",
+          colmapPath,
+          [
+            "global_mapper",
+            "--database_path",
+            glomapDatabasePath,
+            "--image_path",
+            imagesPath,
+            "--output_path",
+            imagesPath,
+          ],
+          outputs: [path.join(imagesPath, "0", "images.bin")],
+          failure: noModel,
+        )) {
+          return;
+        }
+        if (!await _rateAlignment(path.join(imagesPath, "0"), imagesPath)) {
           return;
         }
 
@@ -302,7 +338,10 @@ class ScanningScreenModel {
         // the result is wanted. It also keeps a GPU kernel tuning cache
         // (target/autotune) in its working folder, so it runs from the cache
         // folder, where later runs reuse it.
-        final brushWorkingFolder = path.join((await getApplicationCacheDirectory()).path, "brush");
+        final brushWorkingFolder = path.join(
+          (await getApplicationCacheDirectory()).path,
+          "brush",
+        );
         await Directory(brushWorkingFolder).create(recursive: true);
         final steps = int.tryParse(splat_training_steps);
 
@@ -316,23 +355,30 @@ class ScanningScreenModel {
           splat_training_steps,
         ]);
         String lastBrushMessage = "";
-        final trained = await _runStep("splat training", brushCommand, brushArguments,
-            tool: "Brush",
-            outputs: [if (steps != null) path.join(outputPath, "export_$steps.ply")],
-            workingFolder: brushWorkingFolder, logLine: (line) {
-          final progress = parseBrushProgress(line);
-          if (progress != null) {
-            view.splatProgress = progress;
-            view.setState(() {});
-            return null;
-          }
-          // Spinners redraw the same message several times a second; log it once.
-          final message = brushMessage(line);
-          if (message.isEmpty || message == lastBrushMessage) return null;
-          lastBrushMessage = message;
-          view.splatCount = parseSplatCount(message) ?? view.splatCount;
-          return message;
-        });
+        final trained = await _runStep(
+          "splat training",
+          brushCommand,
+          brushArguments,
+          tool: "Brush",
+          outputs: [
+            if (steps != null) path.join(outputPath, "export_$steps.ply"),
+          ],
+          workingFolder: brushWorkingFolder,
+          logLine: (line) {
+            final progress = parseBrushProgress(line);
+            if (progress != null) {
+              view.splatProgress = progress;
+              view.setState(() {});
+              return null;
+            }
+            // Spinners redraw the same message several times a second; log it once.
+            final message = brushMessage(line);
+            if (message.isEmpty || message == lastBrushMessage) return null;
+            lastBrushMessage = message;
+            view.splatCount = parseSplatCount(message) ?? view.splatCount;
+            return message;
+          },
+        );
         view.splatProgress = null;
         view.splatCount = null;
         if (!trained) {
@@ -345,76 +391,114 @@ class ScanningScreenModel {
         return;
       } else {
         if (!(await modelColmapFile.exists())) {
-          if (!await _runStep("camera alignment", colmapPath, [
-            "global_mapper",
-            "--database_path",
-            glomapDatabasePath,
-            "--image_path",
+          if (!await _runStep(
+            "camera alignment",
+            colmapPath,
+            [
+              "global_mapper",
+              "--database_path",
+              glomapDatabasePath,
+              "--image_path",
+              imagesPath,
+              "--output_path",
+              path.join(outputPath, "temp", "sparse"),
+            ],
+            outputs: [
+              path.join(outputPath, "temp", "sparse", "0", "images.bin"),
+            ],
+            failure: noModel,
+          )) {
+            return;
+          }
+          if (!await _rateAlignment(
+            path.join(outputPath, "temp", "sparse", "0"),
             imagesPath,
-            "--output_path",
-            path.join(outputPath, "temp", "sparse"),
-          ], outputs: [path.join(outputPath, "temp", "sparse", "0", "images.bin")], failure: noModel)) {
+          )) {
             return;
           }
 
           view.status = "4/$totalStepNumber Undistorting Images";
           view.setState(() {});
 
-          if (!await _runStep("undistorting images", colmapPath, [
-            "image_undistorter",
-            "--image_path",
-            imagesPath,
-            "--input_path",
-            path.join(outputPath, "temp", "sparse", "0"),
-            "--output_path",
-            path.join(outputPath, "temp", "dense"),
-            "--output_type",
-            "COLMAP",
-          ], outputs: [path.join(outputPath, "temp", "dense", "sparse", "images.bin")])) {
+          if (!await _runStep(
+            "undistorting images",
+            colmapPath,
+            [
+              "image_undistorter",
+              "--image_path",
+              imagesPath,
+              "--input_path",
+              path.join(outputPath, "temp", "sparse", "0"),
+              "--output_path",
+              path.join(outputPath, "temp", "dense"),
+              "--output_type",
+              "COLMAP",
+            ],
+            outputs: [
+              path.join(outputPath, "temp", "dense", "sparse", "images.bin"),
+            ],
+          )) {
             return;
           }
 
           view.status = "5.1/$totalStepNumber Converting Project";
           view.setState(() {});
 
-          if (!await _runStep("converting the project", colmapPath, [
-            "model_converter",
-            "--input_path",
-            path.join(outputPath, "temp", "dense", "sparse"),
-            "--output_path",
-            path.join(outputPath, "temp", "dense", "sparse"),
-            "--output_type",
-            "TXT",
-          ], outputs: [path.join(outputPath, "temp", "dense", "sparse", "images.txt")])) {
+          if (!await _runStep(
+            "converting the project",
+            colmapPath,
+            [
+              "model_converter",
+              "--input_path",
+              path.join(outputPath, "temp", "dense", "sparse"),
+              "--output_path",
+              path.join(outputPath, "temp", "dense", "sparse"),
+              "--output_type",
+              "TXT",
+            ],
+            outputs: [
+              path.join(outputPath, "temp", "dense", "sparse", "images.txt"),
+            ],
+          )) {
             return;
           }
 
           view.status = "5.2/$totalStepNumber Converting Project";
           view.setState(() {});
 
-          if (!await _runStep("converting the project", colmapPath, [
-            "model_converter",
-            "--input_path",
-            path.join(outputPath, "temp", "dense", "sparse"),
-            "--output_path",
-            path.join(imagesPath, "project.nvm"),
-            "--output_type",
-            "NVM",
-          ], outputs: [path.join(imagesPath, "project.nvm")])) {
+          if (!await _runStep(
+            "converting the project",
+            colmapPath,
+            [
+              "model_converter",
+              "--input_path",
+              path.join(outputPath, "temp", "dense", "sparse"),
+              "--output_path",
+              path.join(imagesPath, "project.nvm"),
+              "--output_type",
+              "NVM",
+            ],
+            outputs: [path.join(imagesPath, "project.nvm")],
+          )) {
             return;
           }
 
           view.status = "6/$totalStepNumber Converting Project to OpenMVS";
           view.setState(() {});
 
-          if (!await _runStep("converting the project", path.join(openMvsPath, "InterfaceCOLMAP"), [
-            "--working-folder",
-            path.join(outputPath, "temp", "dense"),
-            "--input-file",
-            path.join(outputPath, "temp", "dense"),
-            "--output-file",
-            path.join(outputPath, "temp", "model_colmap.mvs"),
-          ], outputs: [path.join(outputPath, "temp", "model_colmap.mvs")])) {
+          if (!await _runStep(
+            "converting the project",
+            path.join(openMvsPath, "InterfaceCOLMAP"),
+            [
+              "--working-folder",
+              path.join(outputPath, "temp", "dense"),
+              "--input-file",
+              path.join(outputPath, "temp", "dense"),
+              "--output-file",
+              path.join(outputPath, "temp", "model_colmap.mvs"),
+            ],
+            outputs: [path.join(outputPath, "temp", "model_colmap.mvs")],
+          )) {
             return;
           }
         }
@@ -425,7 +509,9 @@ class ScanningScreenModel {
       int maxImgResolution = denseQualityLevels[qualityLevel];
       int denseRetrys = 1;
 
-      while (!File(path.join(outputPath, "temp", "model_dense.mvs")).existsSync()) {
+      while (!File(
+        path.join(outputPath, "temp", "model_dense.mvs"),
+      ).existsSync()) {
         if (denseRetrys == 1) {
           view.status = "7/$totalStepNumber Densifying Point Cloud";
           view.setState(() {});
@@ -453,8 +539,14 @@ class ScanningScreenModel {
           "--roi-border", "10",
         ]);
 
-        if (denseRetrys == 5 && !File(path.join(outputPath, "temp", "model_dense.mvs")).existsSync()) {
-          _fail("dense point cloud", "DensifyPointCloud built no point cloud in 5 attempts");
+        if (denseRetrys == 5 &&
+            !File(
+              path.join(outputPath, "temp", "model_dense.mvs"),
+            ).existsSync()) {
+          _fail(
+            "dense point cloud",
+            "DensifyPointCloud built no point cloud in 5 attempts",
+          );
           return;
         }
         denseRetrys++;
@@ -466,8 +558,12 @@ class ScanningScreenModel {
       double decimationFactorMeshRecon = 1;
       int meshReconRetrys = 1;
 
-      while (!File(path.join(outputPath, "temp", "model_surface.mvs")).existsSync() &&
-          !File(path.join(outputPath, "temp", "model_surface.ply")).existsSync()) {
+      while (!File(
+            path.join(outputPath, "temp", "model_surface.mvs"),
+          ).existsSync() &&
+          !File(
+            path.join(outputPath, "temp", "model_surface.ply"),
+          ).existsSync()) {
         if (decimationFactorMeshRecon == 1.0) {
           view.status = "9/$totalStepNumber Reconstructing Mesh";
           view.setState(() {});
@@ -506,9 +602,16 @@ class ScanningScreenModel {
         }
 
         if (meshReconRetrys == 10 &&
-            !File(path.join(outputPath, "temp", "model_surface.mvs")).existsSync() &&
-            !File(path.join(outputPath, "temp", "model_surface.ply")).existsSync()) {
-          _fail("mesh", "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts");
+            !File(
+              path.join(outputPath, "temp", "model_surface.mvs"),
+            ).existsSync() &&
+            !File(
+              path.join(outputPath, "temp", "model_surface.ply"),
+            ).existsSync()) {
+          _fail(
+            "mesh",
+            "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts",
+          );
           return;
         }
         meshReconRetrys++;
@@ -528,8 +631,12 @@ class ScanningScreenModel {
           "--ascii",
         ]..addAll(surfaceTrimmerExtraFlags.split(" "));
 
-        if (!await _runStep("mesh", surfaceTrimmer, surfaceTrimerArguments,
-            outputs: [path.join(outputPath, "temp", "model_surface_cleaned.ply")])) {
+        if (!await _runStep(
+          "mesh",
+          surfaceTrimmer,
+          surfaceTrimerArguments,
+          outputs: [path.join(outputPath, "temp", "model_surface_cleaned.ply")],
+        )) {
           return;
         }
 
@@ -544,8 +651,14 @@ class ScanningScreenModel {
           decimationLevels[qualityLevel].toString(),
         ];
 
-        if (!await _runStep("mesh", decimateMeshPath, decimateMeshArgs,
-            outputs: [path.join(outputPath, "temp", "model_surface_decimated.ply")])) {
+        if (!await _runStep(
+          "mesh",
+          decimateMeshPath,
+          decimateMeshArgs,
+          outputs: [
+            path.join(outputPath, "temp", "model_surface_decimated.ply"),
+          ],
+        )) {
           return;
         }
       }
@@ -553,17 +666,22 @@ class ScanningScreenModel {
       view.status = "10/$totalStepNumber Texturing Mesh";
       view.setState(() {});
 
-      if (!await _runStep("texturing", mvsTexturing, [
-        "--keep_unseen_faces",
-        path.join(imagesPath, "project.nvm"),
-        path.join(
-          outputPath,
-          "temp",
-          "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
-        ),
-        path.join(outputPath, "textured"),
-      ], workingFolder: path.join(outputPath, "temp", "dense", "images"),
-          outputs: [path.join(outputPath, "textured.obj")])) {
+      if (!await _runStep(
+        "texturing",
+        mvsTexturing,
+        [
+          "--keep_unseen_faces",
+          path.join(imagesPath, "project.nvm"),
+          path.join(
+            outputPath,
+            "temp",
+            "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
+          ),
+          path.join(outputPath, "textured"),
+        ],
+        workingFolder: path.join(outputPath, "temp", "dense", "images"),
+        outputs: [path.join(outputPath, "textured.obj")],
+      )) {
         return;
       }
 
@@ -589,7 +707,11 @@ class ScanningScreenModel {
 
     final Process process;
     try {
-      process = await Process.start(command, attr, workingDirectory: workingFolder);
+      process = await Process.start(
+        command,
+        attr,
+        workingDirectory: workingFolder,
+      );
     } catch (e) {
       view.logs = "Flutter Error: $e\n${view.logs}";
       view.setState(() {});
@@ -609,14 +731,47 @@ class ScanningScreenModel {
     // before the caller looks at the result. A child the program left running
     // can keep the output open, so the wait is limited.
     final output = Future.wait([
-      process.stdout.transform(utf8.decoder).transform(const LineSplitter()).forEach(log),
-      process.stderr.transform(utf8.decoder).transform(const LineSplitter()).forEach(log),
+      process.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .forEach(log),
+      process.stderr
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .forEach(log),
     ]);
     final code = await process.exitCode;
     await output.timeout(const Duration(seconds: 5), onTimeout: () => const []);
 
     runningProcesses.remove(process);
     return code;
+  }
+
+  /// Rates the sparse model against the photos COLMAP was given. A poor
+  /// alignment stops the job here, before dense reconstruction or splat
+  /// training. A result that cannot be read does not stop the job.
+  Future<bool> _rateAlignment(
+    String modelDirectory,
+    String imagesDirectory,
+  ) async {
+    final quality = readAlignmentQuality(
+      modelDirectory,
+      countPhotos(imagesDirectory),
+    );
+    if (quality == null) return true;
+
+    final report = alignmentReport(quality);
+    view.logs = "$report\n${view.logs}";
+    if (quality.level == AlignmentLevel.poor) {
+      view.alignmentNote = "";
+      view.alignmentLimited = false;
+      _fail("camera alignment", report);
+      return false;
+    }
+    view.alignmentNote = report;
+    view.alignmentLimited = quality.level == AlignmentLevel.limited;
+    view.setState(() {});
+    return true;
   }
 
   /// Ends the job with a status naming the step that failed.
@@ -641,7 +796,12 @@ class ScanningScreenModel {
     String? Function(String line)? logLine,
   }) async {
     final name = tool ?? _toolName(command, arguments);
-    final code = await runCommand(command, arguments, workingFolder: workingFolder, logLine: logLine);
+    final code = await runCommand(
+      command,
+      arguments,
+      workingFolder: workingFolder,
+      logLine: logLine,
+    );
     if (view.stop) return false;
 
     if (code == null) {
@@ -670,7 +830,9 @@ class ScanningScreenModel {
   // "COLMAP global_mapper", "DensifyPointCloud", "texrecon".
   static String _toolName(String command, List<String> arguments) {
     final name = path.basenameWithoutExtension(command);
-    return name.toLowerCase() == "colmap" && arguments.isNotEmpty ? "COLMAP ${arguments.first}" : name;
+    return name.toLowerCase() == "colmap" && arguments.isNotEmpty
+        ? "COLMAP ${arguments.first}"
+        : name;
   }
 
   // Also called when the window closes or the app is terminated: helper
@@ -685,101 +847,106 @@ class ScanningScreenModel {
   stop(var view) {
     killRunningProcesses();
     view.splatProgress = null;
+    view.alignmentNote = "";
+    view.alignmentLimited = false;
     view.stop = true;
     view.status = "";
     view.setState(() {});
   }
 
-  downloadWrapper(var view,String computeType) async {
+  downloadWrapper(var view, String computeType) async {
     Navigator.pop(view.context);
 
-            view.isDownloadingDependencies = true;
-            view.setState(() {});
+    view.isDownloadingDependencies = true;
+    view.setState(() {});
 
-            String status = await downloadDependencies(view, computeType);
+    String status = await downloadDependencies(view, computeType);
 
-            if(status != "") {
+    if (status != "") {
+      showAlert(
+        view.colorScheme,
+        view.context,
+        "Dependecy Download Failed:\n $status",
+        [
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(view.context);
+              downloadWrapper(view, computeType);
+            },
+            child: Text(
+              "Retry",
+              style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
+            ),
+          ),
+        ],
+      );
+    }
 
-              showAlert(view.colorScheme, view.context, "Dependecy Download Failed:\n $status",[
-                  TextButton(
-                    onPressed: () async {
-                      Navigator.pop(view.context);
-                      downloadWrapper(view,computeType);
-                    },
-                    child: Text(
-                      "Retry",
-                      style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
-                    ),
-                  ),
-              ]);
+    gpu_cpu_type = computeType;
+    if (computeType == "cpu") {
+      view.useGpu = false;
+      view.setState(() {});
+    }
 
-            }
+    if (Platform.isWindows) {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-            gpu_cpu_type = computeType;
-            if(computeType == "cpu") {
-              view.useGpu = false;
-              view.setState(() {});
-            }
+      prefs.setString("gpu_cpu_type", computeType);
+    }
 
-            if (Platform.isWindows) {
-              final SharedPreferences prefs = await SharedPreferences.getInstance();
-
-              prefs.setString("gpu_cpu_type", computeType);
-            }
-
-            view.isDownloadingDependencies = false;
-            view.setState(() {});
+    view.isDownloadingDependencies = false;
+    view.setState(() {});
   }
 
-  dependencyAlert(var view,String title) {
+  dependencyAlert(var view, String title) {
     showAlert(view.colorScheme, view.context, title, [
-        Platform.isLinux
-            ? Container()
-            : TextButton(
+      Platform.isLinux
+          ? Container()
+          : TextButton(
+              onPressed: () {
+                downloadWrapper(view, "cuda");
+              },
+              child: Text(
+                "Yes (CUDA / NVIDIA)",
+                style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
+              ),
+            ),
+      TextButton(
+        onPressed: () {
+          downloadWrapper(view, "cpu");
+        },
+        child: Text(
+          "Yes${Platform.isLinux ? "" : " (CPU Only)"}",
+          style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
+        ),
+      ),
+      TextButton(
+        onPressed: () async {
+          showAlert(
+            view.colorScheme,
+            view.context,
+            "AMD GPU Support is Beta, if something does not work, please don't hesitate to open an issue on Github",
+            [
+              TextButton(
                 onPressed: () {
-                  downloadWrapper(view,"cuda");
+                  Navigator.pop(view.context);
+
+                  downloadWrapper(view, "amd");
                 },
                 child: Text(
-                  "Yes (CUDA / NVIDIA)",
+                  "Understood",
                   style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
                 ),
               ),
-        TextButton(
-          onPressed: () {
-            downloadWrapper(view,"cpu");
-          },
-          child: Text(
-            "Yes${Platform.isLinux ? "" : " (CPU Only)"}",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
-          ),
+            ],
+          );
+        },
+        child: Text(
+          "Yes${Platform.isLinux ? "" : " (HIP / AMD)"}",
+          style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
         ),
-        TextButton(
-          onPressed: () async {
-            showAlert(
-              view.colorScheme,
-              view.context,
-              "AMD GPU Support is Beta, if something does not work, please don't hesitate to open an issue on Github",
-              [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(view.context);
-
-                    downloadWrapper(view,"amd");
-                  },
-                  child: Text(
-                    "Understood",
-                    style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
-                  ),
-                ),
-              ],
-            );
-          },
-          child: Text(
-            "Yes${Platform.isLinux ? "" : " (HIP / AMD)"}",
-            style: TextStyle(color: HexColor("#ebdbb2"), fontSize: 18),
-          ),
-        ),
-      ]);
+      ),
+    ]);
   }
 
   checkDependencies(var view) async {
@@ -791,17 +958,33 @@ class ScanningScreenModel {
     List<String> missingMacOSTools = [];
     if (Platform.isWindows) {
       bool hasColmap = await Directory(path.join(directory, "colmap")).exists();
-      bool hasOpenMVS = await Directory(path.join(directory, "openMVS")).exists();
-      bool hasTexRecon = await File(path.join(directory, "texrecon", "texrecon.exe")).exists();
-      bool hasResizeImages = await File(path.join(directory, "resizeImages.exe")).exists();
-      bool hasDecimateMesh = await File(path.join(directory, "decimateMesh.exe")).exists();
-      bool hasTextureMesh = await File(path.join(directory, "textureMesh.exe")).exists();
-      bool hasPoissonRecon = await File(path.join(directory, "PoissonRecon.exe")).exists();
-      bool hasSurfaceTrimmer = await File(path.join(directory, "SurfaceTrimmer.exe")).exists();
+      bool hasOpenMVS = await Directory(
+        path.join(directory, "openMVS"),
+      ).exists();
+      bool hasTexRecon = await File(
+        path.join(directory, "texrecon", "texrecon.exe"),
+      ).exists();
+      bool hasResizeImages = await File(
+        path.join(directory, "resizeImages.exe"),
+      ).exists();
+      bool hasDecimateMesh = await File(
+        path.join(directory, "decimateMesh.exe"),
+      ).exists();
+      bool hasTextureMesh = await File(
+        path.join(directory, "textureMesh.exe"),
+      ).exists();
+      bool hasPoissonRecon = await File(
+        path.join(directory, "PoissonRecon.exe"),
+      ).exists();
+      bool hasSurfaceTrimmer = await File(
+        path.join(directory, "SurfaceTrimmer.exe"),
+      ).exists();
       bool fastDownscaler = await File(
         path.join(directory, "fast_downscaler", "fast_downscaler.exe"),
       ).exists();
-      bool hasBrush = await File(path.join(directory, "brush", "brush_app.exe")).exists();
+      bool hasBrush = await File(
+        path.join(directory, "brush", "brush_app.exe"),
+      ).exists();
 
       hasAllDependencies =
           hasColmap &&
@@ -827,7 +1010,8 @@ class ScanningScreenModel {
       hasAllDependencies = missingMacOSTools.isEmpty;
     }
 
-    if ((await SharedPreferences.getInstance()).getString("did_download") == "V1") {
+    if ((await SharedPreferences.getInstance()).getString("did_download") ==
+        "V1") {
       hasAllDependencies = true;
     }
 
@@ -835,7 +1019,10 @@ class ScanningScreenModel {
       if (Platform.isMacOS) {
         missingToolsAlert(view, missingMacOSTools);
       } else {
-        dependencyAlert(view,"Some dependencies are missing, download them now?");
+        dependencyAlert(
+          view,
+          "Some dependencies are missing, download them now?",
+        );
       }
     }
     return hasAllDependencies;
@@ -871,9 +1058,9 @@ class ScanningScreenModel {
         final Directory _directory = Directory(directory);
 
         if (await _directory.exists()) {
-          try{
+          try {
             await _directory.delete(recursive: true);
-          }catch(e) {
+          } catch (e) {
             return e.toString();
           }
         }
@@ -881,72 +1068,74 @@ class ScanningScreenModel {
         await _directory.create(recursive: true);
       }
 
-      try{
+      try {
+        if (computeType != "amd") {
+          await downloadResource(
+            "https://github.com/colmap/colmap/releases/download/4.0.4/${computeType == "cuda" ? "colmap-x64-windows-cuda.zip" : "colmap-x64-windows-nocuda.zip"}",
+            "colmap.zip",
+            (line) {
+              view.logs = "Colmap $line\n${view.logs}";
+              view.setState(() {});
+            },
+          );
+        }
 
-      if (computeType != "amd") {
         await downloadResource(
-          "https://github.com/colmap/colmap/releases/download/4.0.4/${computeType == "cuda" ? "colmap-x64-windows-cuda.zip" : "colmap-x64-windows-nocuda.zip"}",
-          "colmap.zip",
+          "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-x86_64-pc-windows-msvc.zip",
+          "brush.zip",
           (line) {
-            view.logs = "Colmap $line\n${view.logs}";
-            view.setState(() {});
-          }
-        );
-      }
-
-      await downloadResource(
-        "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-x86_64-pc-windows-msvc.zip",
-        "brush.zip",
-        (line) {
             view.logs = "Brush $line\n${view.logs}";
             view.setState(() {});
-        }
-      );
-
-      view.logs = "Extracting...\n${view.logs}";
-      view.setState(() {});
-
-      if (computeType != "amd") {
-        await extractZip("colmap.zip", path.join(directory, "colmap"));
-      } else {
-        await extractZip("colmap_amd.zip", path.join(directory, "colmap"));
-      }
-
-      await extractZip("brush.zip", path.join(directory, "brush"));
-
-      await extractZip("decimateMesh.zip", directory);
-
-      await extractZip("resizeImages.zip", directory);
-
-      await extractZip("textureMesh.zip", directory);
-
-      await extractZip("texrecon.zip", directory);
-
-      await extractZip("PoissonRecon.zip", directory);
-
-      await extractZip("fast_downscaler.zip", directory);
-
-      if (computeType != "amd") {
-        await renameDirectory(
-          path.join(
-            directory,
-            "colmap",
-            computeType == "cuda" ? 'colmap-x64-windows-cuda' : 'colmap-x64-windows-nocuda',
-          ),
-          path.join(directory, "colmap", "colmap"),
+          },
         );
-      }
 
-      await renameFile(
-        computeType == "cuda"
-            ? 'openmvs_cuda.zip'
-            : (computeType == "amd" ? "openmvs_amd.zip" : 'openmvs_no_cuda.zip'),
-        "openmvs.zip",
-      );
+        view.logs = "Extracting...\n${view.logs}";
+        view.setState(() {});
 
-      await extractZip("openmvs.zip", path.join(directory, "openMVS"));
+        if (computeType != "amd") {
+          await extractZip("colmap.zip", path.join(directory, "colmap"));
+        } else {
+          await extractZip("colmap_amd.zip", path.join(directory, "colmap"));
+        }
 
-      }catch(e, stackTrace) {
+        await extractZip("brush.zip", path.join(directory, "brush"));
+
+        await extractZip("decimateMesh.zip", directory);
+
+        await extractZip("resizeImages.zip", directory);
+
+        await extractZip("textureMesh.zip", directory);
+
+        await extractZip("texrecon.zip", directory);
+
+        await extractZip("PoissonRecon.zip", directory);
+
+        await extractZip("fast_downscaler.zip", directory);
+
+        if (computeType != "amd") {
+          await renameDirectory(
+            path.join(
+              directory,
+              "colmap",
+              computeType == "cuda"
+                  ? 'colmap-x64-windows-cuda'
+                  : 'colmap-x64-windows-nocuda',
+            ),
+            path.join(directory, "colmap", "colmap"),
+          );
+        }
+
+        await renameFile(
+          computeType == "cuda"
+              ? 'openmvs_cuda.zip'
+              : (computeType == "amd"
+                    ? "openmvs_amd.zip"
+                    : 'openmvs_no_cuda.zip'),
+          "openmvs.zip",
+        );
+
+        await extractZip("openmvs.zip", path.join(directory, "openMVS"));
+      } catch (e, stackTrace) {
         view.logs = "Error Donwloading: $e\n$stackTrace\n${view.logs}";
         view.setState(() {});
         dev.log("Error Donwloading: $e\n$stackTrace");
@@ -959,13 +1148,18 @@ class ScanningScreenModel {
   }
 
   permissionErrorAlert(var view) {
-    showAlert(view.colorScheme, view.context, "Permission Error - Permission Denied", [
-      TextButton(
-        onPressed: () {
-          Navigator.pop(view.context);
-        },
-        child: Text("Ok", style: TextStyle(color: HexColor("#ebdbb2"))),
-      ),
-    ]);
+    showAlert(
+      view.colorScheme,
+      view.context,
+      "Permission Error - Permission Denied",
+      [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(view.context);
+          },
+          child: Text("Ok", style: TextStyle(color: HexColor("#ebdbb2"))),
+        ),
+      ],
+    );
   }
 }
