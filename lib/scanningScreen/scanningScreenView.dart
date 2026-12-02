@@ -12,6 +12,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
+import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
 import 'package:simple_photogrammetry_gui/about/about_dialog.dart';
 import 'package:simple_photogrammetry_gui/about/tool_versions.dart';
 import 'package:simple_photogrammetry_gui/settings/settings_dialog.dart';
@@ -19,6 +20,7 @@ import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/result_files.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
@@ -161,7 +163,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   @override
   Widget build(BuildContext context) {
     bool running =
-        status != "" && status != "Done" && !status.contains("Failed");
+        status != "" && !jobIsDone(status) && !status.contains("Failed");
 
     return _withMenu(
       DynamicColorBuilder(
@@ -679,6 +681,35 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                         color: HexColor("#ebdbb2"),
                                       ),
                                     ),
+                                    if (jobIsDone(status))
+                                      JobResultBar(
+                                        outputFolder: outputFolder,
+                                        splat: photogrammetry_or_splat,
+                                        splatSteps: splat_training_steps,
+                                        operatingSystem:
+                                            Platform.operatingSystem,
+                                        onError: (error) {
+                                          widget.model.showAlert(
+                                            colorScheme,
+                                            context,
+                                            "Could not use the result",
+                                            [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                child: Text(
+                                                  "Ok",
+                                                  style: TextStyle(
+                                                    color: HexColor("#ebdbb2"),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                            desc: error.toString(),
+                                          );
+                                        },
+                                      ),
                                     if (alignmentNote.isNotEmpty)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 8),
