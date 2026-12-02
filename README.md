@@ -78,6 +78,12 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
    empties `~/Library/Caches`, the app reports the programs as missing. Running
    the script again rebuilds only what is gone.
 
+   The app uses the first of these folders that contains the helper programs:
+   the directory in `SIMPLE_PHOTOGRAMMETRY_EXECUTABLE_DIRECTORY`, then
+   `Contents/Resources/photogrammetry/bin` inside the `.app`, then the
+   Application Support folder above. This script fills that last folder.
+   Copying the programs into the `.app` is a separate step.
+
 2. Run the app:
 
     ```sh

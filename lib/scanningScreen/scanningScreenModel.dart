@@ -11,6 +11,7 @@ import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/alignment_quality.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
+import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
 
@@ -34,7 +35,7 @@ class ScanningScreenModel {
   var view;
 
   // Helper programs the photogrammetry pipeline runs on macOS, relative to
-  // _getAppDir(). Brush is left out because only Gaussian splatting uses it.
+  // the tools folder. Brush is left out because only Gaussian splatting uses it.
   static const _macOSTools = [
     "colmap",
     "OpenMVS/InterfaceCOLMAP",
@@ -50,27 +51,18 @@ class ScanningScreenModel {
   /// Where the helper programs live on macOS and Linux.
   String get toolDirectory => _getAppDir();
 
-  String _getAppDir() {
-    final configuredExecutableDirectory = executableDirectory;
-    if (configuredExecutableDirectory != null) {
-      return configuredExecutableDirectory;
-    }
-    final appDir = Platform.environment['APPDIR'];
-    if (appDir != null) {
-      return "$appDir/usr/bin";
-    } else if (Platform.isMacOS) {
-      // macos_compilation_scripts/build_tools.sh installs the helper programs here.
-      return path.join(
-        Platform.environment['HOME']!,
-        "Library",
-        "Application Support",
-        "simple_photogrammetry_gui",
-        "bin",
-      );
-    } else {
-      return '/workspace/install/bin';
-    }
-  }
+  List<ToolLocation> _toolLocations() => toolLocations(
+    macOS: Platform.isMacOS,
+    configuredDirectory: executableDirectory,
+    environment: Platform.environment,
+    resolvedExecutable: Platform.resolvedExecutable,
+  );
+
+  String _getAppDir() => selectToolDirectory(
+    _toolLocations(),
+    requiredTools: Platform.isMacOS ? _macOSTools : const [],
+    exists: pathExists,
+  );
 
   showAlert(
     ColorScheme colorScheme,
@@ -992,7 +984,7 @@ class ScanningScreenModel {
     print("Directory: $directory");
 
     bool hasAllDependencies = false;
-    List<String> missingMacOSTools = [];
+    String? macOSMissingTools;
     if (Platform.isWindows) {
       bool hasColmap = await Directory(path.join(directory, "colmap")).exists();
       bool hasOpenMVS = await Directory(
@@ -1038,13 +1030,22 @@ class ScanningScreenModel {
       hasAllDependencies = true;
     } else if (Platform.isMacOS) {
       // There is no download for macOS; the helper programs are built locally.
-      final toolDirectory = _getAppDir();
-      for (final tool in _macOSTools) {
-        if (!(await File(path.join(toolDirectory, tool)).exists())) {
-          missingMacOSTools.add(tool);
-        }
+      final locations = _toolLocations();
+      final directory = selectToolDirectory(
+        locations,
+        requiredTools: _macOSTools,
+        exists: pathExists,
+      );
+      hasAllDependencies = _macOSTools.every(
+        (tool) => pathExists(path.join(directory, tool)),
+      );
+      if (!hasAllDependencies) {
+        macOSMissingTools = describeMissingTools(
+          locations: locations,
+          tools: _macOSTools,
+          exists: pathExists,
+        );
       }
-      hasAllDependencies = missingMacOSTools.isEmpty;
     }
 
     if ((await SharedPreferences.getInstance()).getString("did_download") ==
@@ -1054,7 +1055,7 @@ class ScanningScreenModel {
 
     if (!hasAllDependencies) {
       if (Platform.isMacOS) {
-        missingToolsAlert(view, missingMacOSTools);
+        missingToolsAlert(view, macOSMissingTools!);
       } else {
         dependencyAlert(
           view,
@@ -1065,7 +1066,7 @@ class ScanningScreenModel {
     return hasAllDependencies;
   }
 
-  missingToolsAlert(var view, List<String> missingTools) {
+  missingToolsAlert(var view, String message) {
     showAlert(
       view.colorScheme,
       view.context,
@@ -1078,8 +1079,7 @@ class ScanningScreenModel {
           child: Text("Ok", style: TextStyle(color: HexColor("#ebdbb2"))),
         ),
       ],
-      desc:
-          "Not found in ${_getAppDir()}:\n\n${missingTools.join("\n")}\n\nBuild them with: bash macos_compilation_scripts/build_tools.sh",
+      desc: message,
     );
   }
 

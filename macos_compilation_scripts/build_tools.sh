@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the helper programs simple_photogrammetry_gui runs on macOS and links
-# them into the folder the app reads (see _getAppDir in
-# lib/scanningScreen/scanningScreenModel.dart). The layout matches the Linux
+# them into ~/Library/Application Support/simple_photogrammetry_gui/bin, the
+# last place the app looks (see lib/utils/tool_directory.dart). The layout matches the Linux
 # packages in nix/package.nix: OpenMVS programs in OpenMVS/, Brush in brush/.
 #
 # Usage: bash macos_compilation_scripts/build_tools.sh
