@@ -10,6 +10,7 @@ import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/alignment_quality.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
+import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
 
@@ -26,6 +27,9 @@ class ScanningScreenModel {
   final String? executableDirectory;
 
   List runningProcesses = [];
+
+  /// Log of the job in progress, in its output folder. Null when no job is running.
+  JobLog? _jobLog;
 
   var view;
 
@@ -127,270 +131,193 @@ class ScanningScreenModel {
     final directory = (await getApplicationSupportDirectory()).path;
 
     if ((await checkDependencies(view))) {
-      view.alignmentNote = "";
-      view.alignmentLimited = false;
-      String appDir = _getAppDir();
+      _jobLog = JobLog(File(path.join(outputPath, jobLogFileName)));
+      _jobLog!.write("job started");
+      _jobLog!.flush();
+      try {
+        view.alignmentNote = "";
+        view.alignmentLimited = false;
+        String appDir = _getAppDir();
 
-      // Get Dependency Folders on Windows & Linux
-      String colmapPath = Platform.isWindows
-          ? path.join(directory, "colmap", "bin", "colmap.exe")
-          : path.join(appDir, "colmap");
+        // Get Dependency Folders on Windows & Linux
+        String colmapPath = Platform.isWindows
+            ? path.join(directory, "colmap", "bin", "colmap.exe")
+            : path.join(appDir, "colmap");
 
-      String brushPath = Platform.isWindows
-          ? path.join(directory, "brush", "brush_app.exe")
-          : path.join(appDir, "brush", "brush_app");
+        String brushPath = Platform.isWindows
+            ? path.join(directory, "brush", "brush_app.exe")
+            : path.join(appDir, "brush", "brush_app");
 
-      String openMvsPath = Platform.isWindows
-          ? path.join(directory, 'openMVS')
-          : path.join(appDir, 'OpenMVS');
+        String openMvsPath = Platform.isWindows
+            ? path.join(directory, 'openMVS')
+            : path.join(appDir, 'OpenMVS');
 
-      String decimateMeshPath = Platform.isWindows
-          ? path.join(directory, 'decimateMesh.exe')
-          : path.join(appDir, 'decimateMesh');
+        String decimateMeshPath = Platform.isWindows
+            ? path.join(directory, 'decimateMesh.exe')
+            : path.join(appDir, 'decimateMesh');
 
-      String poissonRecon = Platform.isWindows
-          ? path.join(directory, 'PoissonRecon.exe')
-          : path.join(appDir, 'PoissonRecon');
+        String poissonRecon = Platform.isWindows
+            ? path.join(directory, 'PoissonRecon.exe')
+            : path.join(appDir, 'PoissonRecon');
 
-      String surfaceTrimmer = Platform.isWindows
-          ? path.join(directory, 'SurfaceTrimmer.exe')
-          : path.join(appDir, 'SurfaceTrimmer');
+        String surfaceTrimmer = Platform.isWindows
+            ? path.join(directory, 'SurfaceTrimmer.exe')
+            : path.join(appDir, 'SurfaceTrimmer');
 
-      String mvsTexturing = Platform.isWindows
-          ? path.join(directory, 'texrecon', 'texrecon.exe')
-          : path.join(appDir, 'texrecon');
+        String mvsTexturing = Platform.isWindows
+            ? path.join(directory, 'texrecon', 'texrecon.exe')
+            : path.join(appDir, 'texrecon');
 
-      String fastDownscaler = Platform.isWindows
-          ? path.join(directory, 'fast_downscaler', 'fast_downscaler.exe')
-          : path.join(appDir, 'fast_downscaler');
+        String fastDownscaler = Platform.isWindows
+            ? path.join(directory, 'fast_downscaler', 'fast_downscaler.exe')
+            : path.join(appDir, 'fast_downscaler');
 
-      // The macOS dependency check covers photogrammetry only, so splat mode
-      // checks for Brush before COLMAP spends minutes on the images.
-      if (photogrammetry_or_splat &&
-          Platform.isMacOS &&
-          !File(brushPath).existsSync()) {
-        view.status =
-            "Failed: Brush is missing - run bash macos_compilation_scripts/build_tools.sh";
-        view.setState(() {});
-        return;
-      }
-
-      String databasePath = path.join(outputPath, 'temp', 'database.db');
-      String glomapDatabasePath = path.join(
-        outputPath,
-        'temp',
-        'global_database.db',
-      );
-
-      int totalStepNumber = 10;
-
-      if (photogrammetry_or_splat) {
-        totalStepNumber = 4;
-      }
-
-      await _prepFolders(outputPath);
-
-      List maximagesizes = [-1, 3000, 2000];
-
-      final resizedImagePath = path.join(outputPath, "temp", "images_scaled");
-
-      await Directory(resizedImagePath).create(recursive: true);
-
-      if (maximagesizes[qualityLevel] != -1) {
-        view.status = "0/$totalStepNumber Copy & Resize Images";
-        view.setState(() {});
-
-        int threads = max(1, Platform.numberOfProcessors - 1);
-
-        if (!await _runStep("preparing photos", fastDownscaler, [
-          imagesPath,
-          resizedImagePath,
-          maximagesizes[qualityLevel].toString(),
-          threads.toString(),
-        ])) {
+        // The macOS dependency check covers photogrammetry only, so splat mode
+        // checks for Brush before COLMAP spends minutes on the images.
+        if (photogrammetry_or_splat &&
+            Platform.isMacOS &&
+            !File(brushPath).existsSync()) {
+          view.status =
+              "Failed: Brush is missing - run bash macos_compilation_scripts/build_tools.sh";
+          view.setState(() {});
           return;
         }
-      } else {
-        view.status = "0/$totalStepNumber Copy Images";
-        view.setState(() {});
 
-        await copyImageFolder(imagesPath, resizedImagePath, () {
+        String databasePath = path.join(outputPath, 'temp', 'database.db');
+        String glomapDatabasePath = path.join(
+          outputPath,
+          'temp',
+          'global_database.db',
+        );
+
+        int totalStepNumber = 10;
+
+        if (photogrammetry_or_splat) {
+          totalStepNumber = 4;
+        }
+
+        await _prepFolders(outputPath);
+
+        List maximagesizes = [-1, 3000, 2000];
+
+        final resizedImagePath = path.join(outputPath, "temp", "images_scaled");
+
+        await Directory(resizedImagePath).create(recursive: true);
+
+        if (maximagesizes[qualityLevel] != -1) {
+          view.status = "0/$totalStepNumber Copy & Resize Images";
+          view.setState(() {});
+
+          int threads = max(1, Platform.numberOfProcessors - 1);
+
+          if (!await _runStep("preparing photos", fastDownscaler, [
+            imagesPath,
+            resizedImagePath,
+            maximagesizes[qualityLevel].toString(),
+            threads.toString(),
+          ])) {
+            return;
+          }
+        } else {
+          view.status = "0/$totalStepNumber Copy Images";
+          view.setState(() {});
+
+          await copyImageFolder(imagesPath, resizedImagePath, () {
+            return view.stop;
+          });
+        }
+
+        removeSpacesFromFileNames(resizedImagePath, () {
           return view.stop;
         });
-      }
 
-      removeSpacesFromFileNames(resizedImagePath, () {
-        return view.stop;
-      });
-
-      if (!Directory(
-        resizedImagePath,
-      ).listSync().any((entry) => entry is File)) {
-        _fail("preparing photos", "no photos found in $imagesPath");
-        return;
-      }
-
-      imagesPath = resizedImagePath;
-
-      final modelColmapFile = File(
-        path.join(outputPath, "temp", "model_colmap.mvs"),
-      );
-
-      if (!(await modelColmapFile.exists())) {
-        view.status = "1/$totalStepNumber Sift Extraction";
-        view.setState(() {});
-
-        String featureExtractorThreads = global_max_cpu_threads;
-
-        if (gpu_cpu_type == "cpu" && global_max_cpu_threads == "-1") {
-          featureExtractorThreads = (await calculateRamIntensiveCoreCount())
-              .toString();
+        if (!Directory(
+          resizedImagePath,
+        ).listSync().any((entry) => entry is File)) {
+          _fail("preparing photos", "no photos found in $imagesPath");
+          return;
         }
 
-        if (gpu_cpu_type == "cpu") {
-          view.logs =
-              "Using $featureExtractorThreads threads for Feature Extraction (-1 = All)\n${view.logs}";
+        imagesPath = resizedImagePath;
+
+        final modelColmapFile = File(
+          path.join(outputPath, "temp", "model_colmap.mvs"),
+        );
+
+        if (!(await modelColmapFile.exists())) {
+          view.status = "1/$totalStepNumber Sift Extraction";
           view.setState(() {});
-        }
 
-        if (!await _runStep("feature extraction", colmapPath, [
-          "feature_extractor",
-          "--database_path",
-          databasePath,
-          "--image_path",
-          imagesPath,
-          "--FeatureExtraction.use_gpu",
-          "${view.useGpu ? 1 : 0}",
-          "--FeatureExtraction.num_threads",
-          featureExtractorThreads,
-        ])) {
-          return;
-        }
+          String featureExtractorThreads = global_max_cpu_threads;
 
-        view.status = "2/$totalStepNumber SiftMatching";
-        view.setState(() {});
+          if (gpu_cpu_type == "cpu" && global_max_cpu_threads == "-1") {
+            featureExtractorThreads = (await calculateRamIntensiveCoreCount())
+                .toString();
+          }
 
-        if (!await _runStep("feature matching", colmapPath, [
-          feature_matching_type,
-          "--FeatureMatching.use_gpu",
-          "${view.useGpu ? 1 : 0}",
-          "--database_path",
-          databasePath,
-          "--FeatureMatching.num_threads",
-          global_max_cpu_threads,
-          if (feature_matching_type == "sequential_matcher") ...[
-            "--SequentialMatching.overlap",
-            sequential_matcher_overlap,
-          ],
-        ])) {
-          return;
-        }
+          if (gpu_cpu_type == "cpu") {
+            _log(
+              "Using $featureExtractorThreads threads for Feature Extraction (-1 = All)",
+            );
+          }
 
-        view.status = "3/$totalStepNumber Aligning Cameras with Glomap";
-        view.setState(() {});
-
-        final sourceFile = File(databasePath);
-
-        if (await sourceFile.exists()) {
-          await sourceFile.copy(glomapDatabasePath);
-        }
-
-        if (!await _runStep("camera alignment", colmapPath, [
-          "view_graph_calibrator",
-          "--database_path",
-          glomapDatabasePath,
-        ])) {
-          return;
-        }
-      }
-
-      // global_mapper writes the cameras it could place as model 0, and exits
-      // with an error, or writes nothing, when it can place too few.
-      const noModel =
-          "COLMAP could not align the photos, so no camera model was built";
-
-      if (photogrammetry_or_splat) {
-        if (!await _runStep(
-          "camera alignment",
-          colmapPath,
-          [
-            "global_mapper",
+          if (!await _runStep("feature extraction", colmapPath, [
+            "feature_extractor",
             "--database_path",
-            glomapDatabasePath,
+            databasePath,
             "--image_path",
             imagesPath,
-            "--output_path",
-            imagesPath,
-          ],
-          outputs: [path.join(imagesPath, "0", "images.bin")],
-          failure: noModel,
-        )) {
-          return;
-        }
-        if (!await _rateAlignment(path.join(imagesPath, "0"), imagesPath)) {
-          return;
-        }
+            "--FeatureExtraction.use_gpu",
+            "${view.useGpu ? 1 : 0}",
+            "--FeatureExtraction.num_threads",
+            featureExtractorThreads,
+          ])) {
+            return;
+          }
 
-        view.status = "4/$totalStepNumber Training Splat";
-        view.setState(() {});
-
-        // Brush saves a snapshot every 5,000 steps unless told otherwise; only
-        // the result is wanted. It also keeps a GPU kernel tuning cache
-        // (target/autotune) in its working folder, so it runs from the cache
-        // folder, where later runs reuse it.
-        final brushWorkingFolder = path.join(
-          (await getApplicationCacheDirectory()).path,
-          "brush",
-        );
-        await Directory(brushWorkingFolder).create(recursive: true);
-        final steps = int.tryParse(splat_training_steps);
-
-        final (brushCommand, brushArguments) = withTerminal(brushPath, [
-          imagesPath,
-          "--export-path",
-          outputPath,
-          "--total-steps",
-          splat_training_steps,
-          "--export-every",
-          splat_training_steps,
-        ]);
-        String lastBrushMessage = "";
-        final trained = await _runStep(
-          "splat training",
-          brushCommand,
-          brushArguments,
-          tool: "Brush",
-          outputs: [
-            if (steps != null) path.join(outputPath, "export_$steps.ply"),
-          ],
-          workingFolder: brushWorkingFolder,
-          logLine: (line) {
-            final progress = parseBrushProgress(line);
-            if (progress != null) {
-              view.splatProgress = progress;
-              view.setState(() {});
-              return null;
-            }
-            // Spinners redraw the same message several times a second; log it once.
-            final message = brushMessage(line);
-            if (message.isEmpty || message == lastBrushMessage) return null;
-            lastBrushMessage = message;
-            view.splatCount = parseSplatCount(message) ?? view.splatCount;
-            return message;
-          },
-        );
-        view.splatProgress = null;
-        view.splatCount = null;
-        if (!trained) {
+          view.status = "2/$totalStepNumber SiftMatching";
           view.setState(() {});
-          return;
+
+          if (!await _runStep("feature matching", colmapPath, [
+            feature_matching_type,
+            "--FeatureMatching.use_gpu",
+            "${view.useGpu ? 1 : 0}",
+            "--database_path",
+            databasePath,
+            "--FeatureMatching.num_threads",
+            global_max_cpu_threads,
+            if (feature_matching_type == "sequential_matcher") ...[
+              "--SequentialMatching.overlap",
+              sequential_matcher_overlap,
+            ],
+          ])) {
+            return;
+          }
+
+          view.status = "3/$totalStepNumber Aligning Cameras with Glomap";
+          view.setState(() {});
+
+          final sourceFile = File(databasePath);
+
+          if (await sourceFile.exists()) {
+            await sourceFile.copy(glomapDatabasePath);
+          }
+
+          if (!await _runStep("camera alignment", colmapPath, [
+            "view_graph_calibrator",
+            "--database_path",
+            glomapDatabasePath,
+          ])) {
+            return;
+          }
         }
 
-        view.status = "Done";
-        view.setState(() {});
-        return;
-      } else {
-        if (!(await modelColmapFile.exists())) {
+        // global_mapper writes the cameras it could place as model 0, and exits
+        // with an error, or writes nothing, when it can place too few.
+        const noModel =
+            "COLMAP could not align the photos, so no camera model was built";
+
+        if (photogrammetry_or_splat) {
           if (!await _runStep(
             "camera alignment",
             colmapPath,
@@ -401,293 +328,388 @@ class ScanningScreenModel {
               "--image_path",
               imagesPath,
               "--output_path",
-              path.join(outputPath, "temp", "sparse"),
+              imagesPath,
             ],
-            outputs: [
-              path.join(outputPath, "temp", "sparse", "0", "images.bin"),
-            ],
+            outputs: [path.join(imagesPath, "0", "images.bin")],
             failure: noModel,
           )) {
             return;
           }
-          if (!await _rateAlignment(
-            path.join(outputPath, "temp", "sparse", "0"),
+          if (!await _rateAlignment(path.join(imagesPath, "0"), imagesPath)) {
+            return;
+          }
+
+          view.status = "4/$totalStepNumber Training Splat";
+          view.setState(() {});
+
+          // Brush saves a snapshot every 5,000 steps unless told otherwise; only
+          // the result is wanted. It also keeps a GPU kernel tuning cache
+          // (target/autotune) in its working folder, so it runs from the cache
+          // folder, where later runs reuse it.
+          final brushWorkingFolder = path.join(
+            (await getApplicationCacheDirectory()).path,
+            "brush",
+          );
+          await Directory(brushWorkingFolder).create(recursive: true);
+          final steps = int.tryParse(splat_training_steps);
+
+          final (brushCommand, brushArguments) = withTerminal(brushPath, [
             imagesPath,
-          )) {
-            return;
-          }
-
-          view.status = "4/$totalStepNumber Undistorting Images";
-          view.setState(() {});
-
-          if (!await _runStep(
-            "undistorting images",
-            colmapPath,
-            [
-              "image_undistorter",
-              "--image_path",
-              imagesPath,
-              "--input_path",
-              path.join(outputPath, "temp", "sparse", "0"),
-              "--output_path",
-              path.join(outputPath, "temp", "dense"),
-              "--output_type",
-              "COLMAP",
-            ],
+            "--export-path",
+            outputPath,
+            "--total-steps",
+            splat_training_steps,
+            "--export-every",
+            splat_training_steps,
+          ]);
+          String lastBrushMessage = "";
+          final trained = await _runStep(
+            "splat training",
+            brushCommand,
+            brushArguments,
+            tool: "Brush",
             outputs: [
-              path.join(outputPath, "temp", "dense", "sparse", "images.bin"),
+              if (steps != null) path.join(outputPath, "export_$steps.ply"),
             ],
-          )) {
+            workingFolder: brushWorkingFolder,
+            logLine: (line) {
+              final progress = parseBrushProgress(line);
+              if (progress != null) {
+                view.splatProgress = progress;
+                view.setState(() {});
+                return null;
+              }
+              // Spinners redraw the same message several times a second; log it once.
+              final message = brushMessage(line);
+              if (message.isEmpty || message == lastBrushMessage) return null;
+              lastBrushMessage = message;
+              view.splatCount = parseSplatCount(message) ?? view.splatCount;
+              return message;
+            },
+          );
+          view.splatProgress = null;
+          view.splatCount = null;
+          if (!trained) {
+            view.setState(() {});
             return;
           }
 
-          view.status = "5.1/$totalStepNumber Converting Project";
+          view.status = "Done";
           view.setState(() {});
-
-          if (!await _runStep(
-            "converting the project",
-            colmapPath,
-            [
-              "model_converter",
-              "--input_path",
-              path.join(outputPath, "temp", "dense", "sparse"),
-              "--output_path",
-              path.join(outputPath, "temp", "dense", "sparse"),
-              "--output_type",
-              "TXT",
-            ],
-            outputs: [
-              path.join(outputPath, "temp", "dense", "sparse", "images.txt"),
-            ],
-          )) {
-            return;
-          }
-
-          view.status = "5.2/$totalStepNumber Converting Project";
-          view.setState(() {});
-
-          if (!await _runStep(
-            "converting the project",
-            colmapPath,
-            [
-              "model_converter",
-              "--input_path",
-              path.join(outputPath, "temp", "dense", "sparse"),
-              "--output_path",
-              path.join(imagesPath, "project.nvm"),
-              "--output_type",
-              "NVM",
-            ],
-            outputs: [path.join(imagesPath, "project.nvm")],
-          )) {
-            return;
-          }
-
-          view.status = "6/$totalStepNumber Converting Project to OpenMVS";
-          view.setState(() {});
-
-          if (!await _runStep(
-            "converting the project",
-            path.join(openMvsPath, "InterfaceCOLMAP"),
-            [
-              "--working-folder",
-              path.join(outputPath, "temp", "dense"),
-              "--input-file",
-              path.join(outputPath, "temp", "dense"),
-              "--output-file",
-              path.join(outputPath, "temp", "model_colmap.mvs"),
-            ],
-            outputs: [path.join(outputPath, "temp", "model_colmap.mvs")],
-          )) {
-            return;
-          }
-        }
-      }
-
-      List denseQualityLevels = [2560, 1920, 1024];
-
-      int maxImgResolution = denseQualityLevels[qualityLevel];
-      int denseRetrys = 1;
-
-      while (!File(
-        path.join(outputPath, "temp", "model_dense.mvs"),
-      ).existsSync()) {
-        if (denseRetrys == 1) {
-          view.status = "7/$totalStepNumber Densifying Point Cloud";
-          view.setState(() {});
+          return;
         } else {
-          view.status =
-              "7/$totalStepNumber Densifying Point Cloud failed, retrying with a max image resolution of $maxImgResolution";
-        }
-        view.setState(() {});
+          if (!(await modelColmapFile.exists())) {
+            if (!await _runStep(
+              "camera alignment",
+              colmapPath,
+              [
+                "global_mapper",
+                "--database_path",
+                glomapDatabasePath,
+                "--image_path",
+                imagesPath,
+                "--output_path",
+                path.join(outputPath, "temp", "sparse"),
+              ],
+              outputs: [
+                path.join(outputPath, "temp", "sparse", "0", "images.bin"),
+              ],
+              failure: noModel,
+            )) {
+              return;
+            }
+            if (!await _rateAlignment(
+              path.join(outputPath, "temp", "sparse", "0"),
+              imagesPath,
+            )) {
+              return;
+            }
 
-        if (Platform.isWindows) {
-          final tempDirectory = Directory(path.join(outputPath, "temp"));
-          await for (final entry in tempDirectory.list()) {
-            if (entry is File && path.extension(entry.path) == ".dmap") {
-              await entry.delete();
+            view.status = "4/$totalStepNumber Undistorting Images";
+            view.setState(() {});
+
+            if (!await _runStep(
+              "undistorting images",
+              colmapPath,
+              [
+                "image_undistorter",
+                "--image_path",
+                imagesPath,
+                "--input_path",
+                path.join(outputPath, "temp", "sparse", "0"),
+                "--output_path",
+                path.join(outputPath, "temp", "dense"),
+                "--output_type",
+                "COLMAP",
+              ],
+              outputs: [
+                path.join(outputPath, "temp", "dense", "sparse", "images.bin"),
+              ],
+            )) {
+              return;
+            }
+
+            view.status = "5.1/$totalStepNumber Converting Project";
+            view.setState(() {});
+
+            if (!await _runStep(
+              "converting the project",
+              colmapPath,
+              [
+                "model_converter",
+                "--input_path",
+                path.join(outputPath, "temp", "dense", "sparse"),
+                "--output_path",
+                path.join(outputPath, "temp", "dense", "sparse"),
+                "--output_type",
+                "TXT",
+              ],
+              outputs: [
+                path.join(outputPath, "temp", "dense", "sparse", "images.txt"),
+              ],
+            )) {
+              return;
+            }
+
+            view.status = "5.2/$totalStepNumber Converting Project";
+            view.setState(() {});
+
+            if (!await _runStep(
+              "converting the project",
+              colmapPath,
+              [
+                "model_converter",
+                "--input_path",
+                path.join(outputPath, "temp", "dense", "sparse"),
+                "--output_path",
+                path.join(imagesPath, "project.nvm"),
+                "--output_type",
+                "NVM",
+              ],
+              outputs: [path.join(imagesPath, "project.nvm")],
+            )) {
+              return;
+            }
+
+            view.status = "6/$totalStepNumber Converting Project to OpenMVS";
+            view.setState(() {});
+
+            if (!await _runStep(
+              "converting the project",
+              path.join(openMvsPath, "InterfaceCOLMAP"),
+              [
+                "--working-folder",
+                path.join(outputPath, "temp", "dense"),
+                "--input-file",
+                path.join(outputPath, "temp", "dense"),
+                "--output-file",
+                path.join(outputPath, "temp", "model_colmap.mvs"),
+              ],
+              outputs: [path.join(outputPath, "temp", "model_colmap.mvs")],
+            )) {
+              return;
             }
           }
         }
 
-        await runCommand(path.join(openMvsPath, "DensifyPointCloud"), [
-          "--input-file", path.join(outputPath, "temp", "model_colmap.mvs"),
-          "--working-folder", path.join(outputPath, "temp"),
-          "--output-file", path.join(outputPath, "temp", "model_dense.mvs"),
-          "--max-resolution", maxImgResolution.toString(),
-          //  "--crop-to-roi", "0",
-          "--roi-border", "10",
-        ]);
+        List denseQualityLevels = [2560, 1920, 1024];
 
-        if (denseRetrys == 5 &&
-            !File(
-              path.join(outputPath, "temp", "model_dense.mvs"),
-            ).existsSync()) {
-          _fail(
-            "dense point cloud",
-            "DensifyPointCloud built no point cloud in 5 attempts",
-          );
-          return;
-        }
-        denseRetrys++;
-        maxImgResolution = (maxImgResolution * 0.7).floor();
-      }
+        int maxImgResolution = denseQualityLevels[qualityLevel];
+        int denseRetrys = 1;
 
-      List mesh_recon_quality_levels = [12, 11, 10];
-
-      double decimationFactorMeshRecon = 1;
-      int meshReconRetrys = 1;
-
-      while (!File(
-            path.join(outputPath, "temp", "model_surface.mvs"),
-          ).existsSync() &&
-          !File(
-            path.join(outputPath, "temp", "model_surface.ply"),
-          ).existsSync()) {
-        if (decimationFactorMeshRecon == 1.0) {
-          view.status = "9/$totalStepNumber Reconstructing Mesh";
+        while (!File(
+          path.join(outputPath, "temp", "model_dense.mvs"),
+        ).existsSync()) {
+          if (denseRetrys == 1) {
+            view.status = "7/$totalStepNumber Densifying Point Cloud";
+            view.setState(() {});
+          } else {
+            view.status =
+                "7/$totalStepNumber Densifying Point Cloud failed, retrying with a max image resolution of $maxImgResolution";
+          }
           view.setState(() {});
-        } else {
-          view.status =
-              "9/$totalStepNumber Reconstructing Mesh failed, retrying with decimation factor $meshReconRetrys";
-          view.setState(() {});
+
+          if (Platform.isWindows) {
+            final tempDirectory = Directory(path.join(outputPath, "temp"));
+            await for (final entry in tempDirectory.list()) {
+              if (entry is File && path.extension(entry.path) == ".dmap") {
+                await entry.delete();
+              }
+            }
+          }
+
+          await runCommand(path.join(openMvsPath, "DensifyPointCloud"), [
+            "--input-file", path.join(outputPath, "temp", "model_colmap.mvs"),
+            "--working-folder", path.join(outputPath, "temp"),
+            "--output-file", path.join(outputPath, "temp", "model_dense.mvs"),
+            "--max-resolution", maxImgResolution.toString(),
+            //  "--crop-to-roi", "0",
+            "--roi-border", "10",
+          ]);
+
+          if (denseRetrys == 5 &&
+              !File(
+                path.join(outputPath, "temp", "model_dense.mvs"),
+              ).existsSync()) {
+            _fail(
+              "dense point cloud",
+              "DensifyPointCloud built no point cloud in 5 attempts",
+            );
+            return;
+          }
+          denseRetrys++;
+          maxImgResolution = (maxImgResolution * 0.7).floor();
         }
 
-        if (meshing_type == "poissonrecon") {
-          List<String> poissonReconArguments = [
-            "--in",
-            path.join(outputPath, "temp", "model_dense.ply"),
-            "--out",
-            path.join(outputPath, "temp", "model_surface.ply"),
-            "--depth",
-            "${mesh_recon_quality_levels[qualityLevel]}",
-            "--density",
-          ]..addAll(poissonExtraFlags.split(" "));
+        List mesh_recon_quality_levels = [12, 11, 10];
 
-          await runCommand(poissonRecon, poissonReconArguments);
-        } else {
-          await runCommand(
-            path.join(openMvsPath, "ReconstructMesh"),
-            [
-              "--input-file",
-              path.join(outputPath, "temp", "model_dense.mvs"),
-              "--working-folder",
-              path.join(outputPath, "temp"),
-              "--output-file",
-              "model_surface.mvs",
-              "-d",
-              (2.0 + (double.parse(meshReconRetrys.toString()) / 2)).toString(),
-            ]..addAll(meshingExtraFlags.split(" ")),
-          );
-        }
+        double decimationFactorMeshRecon = 1;
+        int meshReconRetrys = 1;
 
-        if (meshReconRetrys == 10 &&
-            !File(
+        while (!File(
               path.join(outputPath, "temp", "model_surface.mvs"),
             ).existsSync() &&
             !File(
               path.join(outputPath, "temp", "model_surface.ply"),
             ).existsSync()) {
-          _fail(
+          if (decimationFactorMeshRecon == 1.0) {
+            view.status = "9/$totalStepNumber Reconstructing Mesh";
+            view.setState(() {});
+          } else {
+            view.status =
+                "9/$totalStepNumber Reconstructing Mesh failed, retrying with decimation factor $meshReconRetrys";
+            view.setState(() {});
+          }
+
+          if (meshing_type == "poissonrecon") {
+            List<String> poissonReconArguments = [
+              "--in",
+              path.join(outputPath, "temp", "model_dense.ply"),
+              "--out",
+              path.join(outputPath, "temp", "model_surface.ply"),
+              "--depth",
+              "${mesh_recon_quality_levels[qualityLevel]}",
+              "--density",
+            ]..addAll(poissonExtraFlags.split(" "));
+
+            await runCommand(poissonRecon, poissonReconArguments);
+          } else {
+            await runCommand(
+              path.join(openMvsPath, "ReconstructMesh"),
+              [
+                "--input-file",
+                path.join(outputPath, "temp", "model_dense.mvs"),
+                "--working-folder",
+                path.join(outputPath, "temp"),
+                "--output-file",
+                "model_surface.mvs",
+                "-d",
+                (2.0 + (double.parse(meshReconRetrys.toString()) / 2))
+                    .toString(),
+              ]..addAll(meshingExtraFlags.split(" ")),
+            );
+          }
+
+          if (meshReconRetrys == 10 &&
+              !File(
+                path.join(outputPath, "temp", "model_surface.mvs"),
+              ).existsSync() &&
+              !File(
+                path.join(outputPath, "temp", "model_surface.ply"),
+              ).existsSync()) {
+            _fail(
+              "mesh",
+              "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts",
+            );
+            return;
+          }
+          meshReconRetrys++;
+        }
+
+        view.status = "9/$totalStepNumber Reconstructing Mesh";
+        view.setState(() {});
+
+        if (meshing_type == "poissonrecon") {
+          List<String> surfaceTrimerArguments = [
+            "--in",
+            path.join(outputPath, "temp", "model_surface.ply"),
+            "--out",
+            path.join(outputPath, "temp", "model_surface_cleaned.ply"),
+            "--trim",
+            "4",
+            "--ascii",
+          ]..addAll(surfaceTrimmerExtraFlags.split(" "));
+
+          if (!await _runStep(
             "mesh",
-            "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts",
-          );
-          return;
+            surfaceTrimmer,
+            surfaceTrimerArguments,
+            outputs: [
+              path.join(outputPath, "temp", "model_surface_cleaned.ply"),
+            ],
+          )) {
+            return;
+          }
+
+          List decimationLevels = [0.01, 0.03, 0.1];
+
+          List<String> decimateMeshArgs = [
+            "-m",
+            path.join(outputPath, "temp", "model_surface_cleaned.ply"),
+            "-o",
+            path.join(outputPath, "temp"),
+            "-t",
+            decimationLevels[qualityLevel].toString(),
+          ];
+
+          if (!await _runStep(
+            "mesh",
+            decimateMeshPath,
+            decimateMeshArgs,
+            outputs: [
+              path.join(outputPath, "temp", "model_surface_decimated.ply"),
+            ],
+          )) {
+            return;
+          }
         }
-        meshReconRetrys++;
-      }
 
-      view.status = "9/$totalStepNumber Reconstructing Mesh";
-      view.setState(() {});
-
-      if (meshing_type == "poissonrecon") {
-        List<String> surfaceTrimerArguments = [
-          "--in",
-          path.join(outputPath, "temp", "model_surface.ply"),
-          "--out",
-          path.join(outputPath, "temp", "model_surface_cleaned.ply"),
-          "--trim",
-          "4",
-          "--ascii",
-        ]..addAll(surfaceTrimmerExtraFlags.split(" "));
+        view.status = "10/$totalStepNumber Texturing Mesh";
+        view.setState(() {});
 
         if (!await _runStep(
-          "mesh",
-          surfaceTrimmer,
-          surfaceTrimerArguments,
-          outputs: [path.join(outputPath, "temp", "model_surface_cleaned.ply")],
-        )) {
-          return;
-        }
-
-        List decimationLevels = [0.01, 0.03, 0.1];
-
-        List<String> decimateMeshArgs = [
-          "-m",
-          path.join(outputPath, "temp", "model_surface_cleaned.ply"),
-          "-o",
-          path.join(outputPath, "temp"),
-          "-t",
-          decimationLevels[qualityLevel].toString(),
-        ];
-
-        if (!await _runStep(
-          "mesh",
-          decimateMeshPath,
-          decimateMeshArgs,
-          outputs: [
-            path.join(outputPath, "temp", "model_surface_decimated.ply"),
+          "texturing",
+          mvsTexturing,
+          [
+            "--keep_unseen_faces",
+            path.join(imagesPath, "project.nvm"),
+            path.join(
+              outputPath,
+              "temp",
+              "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
+            ),
+            path.join(outputPath, "textured"),
           ],
+          workingFolder: path.join(outputPath, "temp", "dense", "images"),
+          outputs: [path.join(outputPath, "textured.obj")],
         )) {
           return;
         }
+
+        view.status = "Done";
+        view.setState(() {});
+      } finally {
+        _jobLog?.flush();
+        _jobLog = null;
       }
-
-      view.status = "10/$totalStepNumber Texturing Mesh";
-      view.setState(() {});
-
-      if (!await _runStep(
-        "texturing",
-        mvsTexturing,
-        [
-          "--keep_unseen_faces",
-          path.join(imagesPath, "project.nvm"),
-          path.join(
-            outputPath,
-            "temp",
-            "${meshing_type == "poissonrecon" ? "model_surface_decimated" : "model_surface"}.ply",
-          ),
-          path.join(outputPath, "textured"),
-        ],
-        workingFolder: path.join(outputPath, "temp", "dense", "images"),
-        outputs: [path.join(outputPath, "textured.obj")],
-      )) {
-        return;
-      }
-
-      view.status = "Done";
-      view.setState(() {});
     }
+  }
+
+  /// Adds a line to the window log and to the job's log file.
+  void _log(String text) {
+    view.logs = "$text\n${view.logs}";
+    view.setState(() {});
+    _jobLog?.write(text);
   }
 
   /// Runs a helper program and returns its exit code, or null when it could not
@@ -705,6 +727,9 @@ class ScanningScreenModel {
       throw "User Stopped Scanning Process";
     }
 
+    // On disk before the program starts, so a crash still shows what was run.
+    _jobLog?.command(command, attr);
+
     final Process process;
     try {
       process = await Process.start(
@@ -713,38 +738,43 @@ class ScanningScreenModel {
         workingDirectory: workingFolder,
       );
     } catch (e) {
-      view.logs = "Flutter Error: $e\n${view.logs}";
-      view.setState(() {});
+      _log("Flutter Error: $e");
+      _jobLog?.flush();
       return null;
     }
     runningProcesses.add(process);
 
     void log(String line) {
       final text = logLine == null ? line : logLine(line);
-      if (text != null && view != null) {
-        view.logs = "$text\n${view.logs}";
-        view.setState(() {});
-      }
+      // Null leaves the line out of the window and the file. Brush uses that
+      // for progress it redraws several times a second, and for a repeated line.
+      if (text != null) _log(text);
     }
 
     // Wait for the output as well as the exit, so the last lines are logged
     // before the caller looks at the result. A child the program left running
     // can keep the output open, so the wait is limited.
-    final output = Future.wait([
-      process.stdout
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .forEach(log),
-      process.stderr
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .forEach(log),
-    ]);
-    final code = await process.exitCode;
-    await output.timeout(const Duration(seconds: 5), onTimeout: () => const []);
-
-    runningProcesses.remove(process);
-    return code;
+    try {
+      final output = Future.wait([
+        process.stdout
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())
+            .forEach(log),
+        process.stderr
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())
+            .forEach(log),
+      ]);
+      final code = await process.exitCode;
+      await output.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => const [],
+      );
+      return code;
+    } finally {
+      runningProcesses.remove(process);
+      _jobLog?.flush();
+    }
   }
 
   /// Rates the sparse model against the photos COLMAP was given. A poor
@@ -761,7 +791,7 @@ class ScanningScreenModel {
     if (quality == null) return true;
 
     final report = alignmentReport(quality);
-    view.logs = "$report\n${view.logs}";
+    _log(report);
     if (quality.level == AlignmentLevel.poor) {
       view.alignmentNote = "";
       view.alignmentLimited = false;
@@ -776,7 +806,11 @@ class ScanningScreenModel {
 
   /// Ends the job with a status naming the step that failed.
   void _fail(String step, String reason) {
-    view.status = "Failed at $step: $reason";
+    final message = "Failed at $step: $reason";
+    view.status = message;
+    // The status line is gone once the window closes, so the file keeps it too.
+    _jobLog?.write(message);
+    _jobLog?.flush();
     view.setState(() {});
   }
 
@@ -838,6 +872,9 @@ class ScanningScreenModel {
   // Also called when the window closes or the app is terminated: helper
   // programs keep running after the app is gone unless they are killed here.
   void killRunningProcesses() {
+    // A quit kills the process from here and then exits, so the buffer has to
+    // be on disk before that, not only when the pipeline's finally runs.
+    _jobLog?.flush();
     for (final process in runningProcesses) {
       process.kill(ProcessSignal.sigkill);
     }

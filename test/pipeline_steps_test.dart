@@ -6,6 +6,7 @@ import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
+import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 
 // Shell scripts standing in for the helper programs. Each one logs its call to
 // calls.log and writes the files the next step reads. A file named
@@ -78,6 +79,10 @@ for last in "$@"; do :; done
 ''',
   'brush/brush_app': r'''
 echo "brush $*" >> "$bin/calls.log"
+echo "160/300 Steps (8.0/s, 17s remaining)"
+echo "160/300 Steps (8.0/s, 17s remaining)"
+echo "Loading dataset with 11 training, 0 eval views"
+echo "Loading dataset with 11 training, 0 eval views"
 mkdir -p target/autotune
 out=""; steps=""
 while [ $# -gt 0 ]; do
@@ -113,6 +118,9 @@ void main() {
 
   List<String> calls() =>
       File(path.join(bin.path, 'calls.log')).readAsLinesSync();
+
+  String jobLog() =>
+      File(path.join(output.path, jobLogFileName)).readAsStringSync();
 
   Future<_FakeView> run({bool splat = false}) async {
     final view = _FakeView();
@@ -168,6 +176,17 @@ void main() {
       expect(view.status, 'Done', reason: view.logs);
       expect(view.alignmentNote, '1 of 1 photos aligned, 2,000 points');
       expect(view.logs, contains('1 of 1 photos aligned, 2,000 points'));
+      final log = jobLog();
+      expect(log, contains('job started'));
+      expect(log, matches(RegExp(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}')));
+      expect(log, contains(path.join(bin.path, 'colmap')));
+      expect(
+        log,
+        contains(
+          'feature_extractor --database_path ${path.join(output.path, 'temp', 'database.db')}',
+        ),
+      );
+      expect(log, contains('1 of 1 photos aligned, 2,000 points'));
       expect(calls(), [
         'fast_downscaler',
         'colmap feature_extractor',
@@ -196,6 +215,10 @@ void main() {
         'Failed at feature extraction: COLMAP feature_extractor exited with code 1',
       );
       expect(calls(), isNot(contains('colmap exhaustive_matcher')));
+      final log = jobLog();
+      expect(log, contains('feature_extractor'));
+      expect(log, contains('exited with code 1'));
+      expect(log, isNot(contains('exhaustive_matcher')));
     });
 
     test('alignment without a model stops before dense reconstruction', () async {
@@ -287,6 +310,13 @@ void main() {
       final view = await run(splat: true);
 
       expect(view.status, 'Done', reason: view.logs);
+      final log = jobLog();
+      expect(log, contains(path.join(bin.path, 'brush', 'brush_app')));
+      expect(log, contains('--export-every $splat_training_steps'));
+      expect(log, isNot(contains('160/300')));
+      expect('Loading dataset'.allMatches(log).length, 1);
+      expect(view.logs, isNot(contains('160/300')));
+      expect('Loading dataset'.allMatches(view.logs).length, 1);
       final brushCall = calls().singleWhere(
         (call) => call.startsWith('brush '),
       );
