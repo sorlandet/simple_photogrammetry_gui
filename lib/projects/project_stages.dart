@@ -1,0 +1,180 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+
+/// One pane of a project's detail, in pipeline order. These are the files a
+/// person looks at, not the individual commands that produce them.
+enum ProjectStage { sources, cameras, dense, mesh, texture, splat, scene }
+
+const photogrammetryStages = [
+  ProjectStage.sources,
+  ProjectStage.cameras,
+  ProjectStage.dense,
+  ProjectStage.mesh,
+  ProjectStage.texture,
+  ProjectStage.scene,
+];
+
+const splatStages = [
+  ProjectStage.sources,
+  ProjectStage.cameras,
+  ProjectStage.splat,
+  ProjectStage.scene,
+];
+
+List<ProjectStage> stagesFor({required bool splat}) =>
+    splat ? splatStages : photogrammetryStages;
+
+String stageLabel(ProjectStage stage) {
+  switch (stage) {
+    case ProjectStage.sources:
+      return 'Sources';
+    case ProjectStage.cameras:
+      return 'Cameras';
+    case ProjectStage.dense:
+      return 'Dense';
+    case ProjectStage.mesh:
+      return 'Mesh';
+    case ProjectStage.texture:
+      return 'Texture';
+    case ProjectStage.splat:
+      return 'Splat';
+    case ProjectStage.scene:
+      return 'Scene';
+  }
+}
+
+/// The pane that shows the result of a pipeline step.
+ProjectStage stageForStep(String step) {
+  switch (step) {
+    case jobPrepare:
+      return ProjectStage.sources;
+    case jobDense:
+      return ProjectStage.dense;
+    case jobMesh:
+    case jobTrim:
+    case jobDecimate:
+      return ProjectStage.mesh;
+    case jobTexture:
+      return ProjectStage.texture;
+    case jobTrain:
+      return ProjectStage.splat;
+    default:
+      return ProjectStage.cameras;
+  }
+}
+
+int stageIndexForStep({required bool splat, required String step}) {
+  final stages = stagesFor(splat: splat);
+  final index = stages.indexOf(stageForStep(step));
+  return index < 0 ? 0 : index;
+}
+
+/// The pane to show while the user has not picked one. A finished job stays
+/// on its last result. Scene is a preview, not a pipeline step.
+int followedStageIndex({
+  required bool splat,
+  JobRecord? record,
+  String? nextStep,
+}) {
+  final step = nextStep ?? record?.completed;
+  if (step == null) return 0;
+  return stageIndexForStep(splat: splat, step: step);
+}
+
+class StageDescription {
+  const StageDescription({required this.message, this.entries = const []});
+
+  final String message;
+  final List<String> entries;
+}
+
+/// What a stage pane says. A missing file says the stage has not run, or
+/// names the failure when this is the step that failed.
+StageDescription describeStage({
+  required ProjectStage stage,
+  required String outputPath,
+  JobRecord? record,
+  String imageFolder = '',
+}) {
+  if (stage == ProjectStage.scene) {
+    return const StageDescription(
+      message: 'The scene preview will show the finished model here.',
+    );
+  }
+
+  if (stage == ProjectStage.sources) {
+    final folder = record?.images ?? imageFolder;
+    if (folder.isEmpty) {
+      return const StageDescription(message: 'No photos selected.');
+    }
+    final names = photoNamesIn(folder);
+    if (names.isEmpty) {
+      return StageDescription(
+        message: 'No photos in ${path.basename(folder)}.',
+      );
+    }
+    final count = names.length;
+    final noun = count == 1 ? 'photo' : 'photos';
+    return StageDescription(
+      message: '$count $noun in ${path.basename(folder)}.',
+      entries: names,
+    );
+  }
+
+  if (record == null) {
+    return const StageDescription(
+      message: 'This project has not been started.',
+    );
+  }
+
+  final ready = _readyFile(stage, outputPath, record);
+  if (ready != null) {
+    return StageDescription(message: 'Ready · ${path.basename(ready)}');
+  }
+  if (record.failed != null && stageForStep(record.failed!) == stage) {
+    return StageDescription(
+      message: 'It failed during ${stepTitle(record.failed!)}.',
+    );
+  }
+  return const StageDescription(message: 'This stage has not run.');
+}
+
+String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
+  final relative = switch (stage) {
+    ProjectStage.cameras =>
+      record.splat
+          ? 'temp/images_scaled/0/images.bin'
+          : 'temp/sparse/0/images.bin',
+    ProjectStage.dense => 'temp/model_dense.mvs',
+    ProjectStage.mesh =>
+      record.meshing == 'poissonrecon'
+          ? 'temp/model_surface.ply'
+          : 'temp/model_surface.mvs',
+    ProjectStage.texture => 'textured.obj',
+    ProjectStage.splat => 'export_${record.splatSteps}.ply',
+    ProjectStage.sources || ProjectStage.scene => null,
+  };
+  if (relative == null) return null;
+  final file = File(path.join(outputPath, relative));
+  return file.existsSync() ? file.path : null;
+}
+
+/// The second line of a project row.
+String projectSubtitle(
+  String outputPath, {
+  JobRecord? record,
+  String? liveStatus,
+}) {
+  if (liveStatus != null && liveStatus.isNotEmpty) return liveStatus;
+  final saved = record ?? readJobFile(File(path.join(outputPath, jobFileName)));
+  if (saved == null) return 'Not started';
+  final mode = saved.splat ? 'Gaussian splatting' : 'Photogrammetry';
+  final next = nextJobStep(outputPath, saved);
+  if (next == null) return '$mode · Done';
+  if (saved.failed != null) {
+    return '$mode · Failed during ${stepTitle(saved.failed!)}';
+  }
+  return '$mode · Stopped during ${stepTitle(next)}';
+}

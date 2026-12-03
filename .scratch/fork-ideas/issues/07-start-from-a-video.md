@@ -8,7 +8,7 @@
 
 - [ ] Works with `.mp4` and `.mov` from an iPhone
 - [ ] Frames chosen by frames per second or by a target count; progress shown; Stop works
-- [ ] The extracted folder is selected automatically, and that job uses sequential matching with one shared camera
+- [ ] The frames are written into the project from card 18, that project is selected, and the job uses sequential matching with one shared camera
 - [ ] A missing extraction tool is reported clearly; on macOS it is found even when the app is started from Finder, whose PATH lacks `/opt/homebrew/bin`
 - [ ] The camera-movement hint appears in the video dialog
 
