@@ -293,7 +293,11 @@ bool jobOutputReady(String outputPath, JobRecord record, String step) {
     case jobOpenmvs:
       return has('temp/model_colmap.mvs');
     case jobDense:
-      return has('temp/model_dense.mvs');
+      if (!has('temp/model_dense.mvs')) return false;
+      if (record.meshing != 'poissonrecon') return true;
+      final cloud = File(path.join(outputPath, 'temp', 'model_dense.ply'))
+          .statSync();
+      return cloud.type == FileSystemEntityType.file && cloud.size > 0;
     case jobMesh:
       return record.meshing == 'poissonrecon'
           ? has('temp/model_surface.ply')

@@ -76,7 +76,9 @@ echo "Depth-map for image  1 estimated via Metal: 10x10 (1ms)"
 while [ $# -gt 0 ]; do
   if [ "$1" = "--output-file" ]; then
     : > "$2"
-    : > "$(dirname "$2")/model_dense.ply"
+    if [ ! -e "$bin/no-dense-points" ]; then
+      printf 'dense cloud' > "$(dirname "$2")/model_dense.ply"
+    fi
   fi
   shift
 done
@@ -169,13 +171,14 @@ void main() {
     await file.writeAsString(contents);
   }
 
-  Future<void> writePhotoMask() async {
-    final file = File(
-      path.join(output.path, 'temp', 'image_masks', 'photo.jpg.png'),
-    );
+  Future<void> writePhotoMask({
+    String relative = 'temp/image_masks/photo.jpg.png',
+    bool foreground = true,
+  }) async {
+    final file = File(path.join(output.path, relative));
     await file.create(recursive: true);
-    final mask = raster.Image(width: 2, height: 1)
-      ..setPixelRgb(1, 0, 255, 255, 255);
+    final mask = raster.Image(width: 2, height: 1, numChannels: 1);
+    if (foreground) mask.getPixel(1, 0).r = 255;
     await file.writeAsBytes(raster.encodePng(mask));
   }
 
@@ -573,6 +576,21 @@ void main() {
       },
     );
 
+    test('an OpenMVS scene with no points fails at dense', () async {
+      await File(path.join(bin.path, 'no-dense-points')).create();
+
+      final view = await run();
+
+      expect(
+        view.status,
+        'Failed at dense point cloud: DensifyPointCloud wrote no point cloud',
+      );
+      expect(calls(), isNot(contains('PoissonRecon')));
+      final saved = readJobFile(File(path.join(output.path, jobFileName)));
+      expect(saved?.completed, jobOpenmvs);
+      expect(saved?.failed, jobDense);
+    });
+
     test(
       'a turntable job resumes at dense with its saved text model',
       () async {
@@ -599,10 +617,16 @@ void main() {
         );
         await writeOutput('temp/dense/images/photo.jpg', 'undistorted photo');
         await writePhotoMask();
+        await writePhotoMask(
+          relative: 'temp/openmvs_masks/photo.mask.png',
+          foreground: false,
+        );
         await writeOutput('temp/depth0001.dmap', 'old unmasked depth map');
         await writeOutput('temp/images_scaled/project.nvm', 'NVM_V3');
         await writeOutput('temp/model_colmap.mvs', 'dense scene inputs');
-        saveJob(completed: jobOpenmvs, failed: jobDense, turntable: true);
+        // OpenMVS can write the scene even when it fails to produce any points.
+        await writeOutput('temp/model_dense.mvs', 'old scene without points');
+        saveJob(completed: jobDense, failed: jobMesh, turntable: true);
 
         final view = await run(resume: true);
 

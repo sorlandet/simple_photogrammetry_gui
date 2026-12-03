@@ -795,11 +795,13 @@ class ScanningScreenModel {
           }
         }
 
-        if (_resuming && _go(jobDense) && !_marked(jobDense)) {
-          final leftover = File(
-            path.join(outputPath, "temp", "model_dense.mvs"),
-          );
-          if (leftover.existsSync()) leftover.deleteSync();
+        if (_resuming &&
+            _go(jobDense) &&
+            (!_marked(jobDense) || !jobOutputReady(outputPath, _job!, jobDense))) {
+          for (final name in ["model_dense.mvs", "model_dense.ply"]) {
+            final leftover = File(path.join(outputPath, "temp", name));
+            if (leftover.existsSync()) leftover.deleteSync();
+          }
         }
 
         if (_go(jobDense)) {
@@ -894,6 +896,10 @@ class ScanningScreenModel {
             }
             denseRetrys++;
             maxImgResolution = (maxImgResolution * 0.7).floor();
+          }
+          if (!jobOutputReady(outputPath, _job!, jobDense)) {
+            _fail("dense point cloud", "DensifyPointCloud wrote no point cloud");
+            return;
           }
           _complete(jobDense);
         }
@@ -1215,7 +1221,6 @@ class ScanningScreenModel {
     view.setState(() {});
   }
 
-  /// The real screen asks. A test view without the question continues.
   Future<String?> _prepareOpenMvsMasks(String colmap, String outputPath) async {
     final temp = Directory(path.join(outputPath, "temp"));
     final names = photoNamesIn(path.join(temp.path, "dense", "images"));
@@ -1224,11 +1229,13 @@ class ScanningScreenModel {
       return null;
     }
     final masks = Directory(path.join(temp.path, openMvsMasksFolderName));
-    if (names.every((name) {
-      final stat = File(path.join(masks.path, openMvsMaskName(name)))
-          .statSync();
-      return stat.type == FileSystemEntityType.file && stat.size > 0;
-    })) {
+    const validationFile = '.foreground-checked';
+    if (File(path.join(masks.path, validationFile)).existsSync() &&
+        names.every((name) {
+          final stat = File(path.join(masks.path, openMvsMaskName(name)))
+              .statSync();
+          return stat.type == FileSystemEntityType.file && stat.size > 0;
+        })) {
       return masks.path;
     }
     final staging = await temp.createTemp("openmvs-masks-");
@@ -1272,7 +1279,8 @@ class ScanningScreenModel {
       final destination = prepared.path;
       await Isolate.run(() => writeOpenMvsMasks(source, destination, names));
       if (view.stop) return null;
-      // The first masked run cannot reuse depth maps computed without masks.
+      await File(path.join(destination, validationFile)).create();
+      // Older depth maps may come from an unmasked run or all-black masks.
       await for (final entry in temp.list()) {
         if (entry is File && path.extension(entry.path) == ".dmap") {
           await entry.delete();
@@ -1292,6 +1300,7 @@ class ScanningScreenModel {
     }
   }
 
+  /// The real screen asks. A test view without the question continues.
   Future<bool> _confirmTexture() async {
     try {
       final ask = view.confirmTexture;

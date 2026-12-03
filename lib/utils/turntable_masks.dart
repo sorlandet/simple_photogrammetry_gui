@@ -27,7 +27,12 @@ void writeOpenMvsMasks(String source, String destination, List<String> names) {
     final file = File(path.join(source, name));
     final decoded = raster.decodeImage(file.readAsBytesSync());
     if (decoded == null) throw FormatException('Could not read mask for $name');
-    final binary = raster.luminanceThreshold(decoded).convert(numChannels: 1);
+    // luminanceThreshold reads RGB channels. A grayscale PNG has only one.
+    final rgb = decoded.convert(format: raster.Format.uint8, numChannels: 3);
+    final binary = raster.luminanceThreshold(rgb).convert(numChannels: 1);
+    if (!binary.any((pixel) => pixel.r != 0)) {
+      throw FormatException('The mask for $name has no foreground');
+    }
     File(path.join(destination, openMvsMaskName(name)))
         .writeAsBytesSync(raster.encodePng(binary));
   }

@@ -1,16 +1,19 @@
 # 16: Turntable photogrammetry videos
 
-**What to build:** Select Video offers a turntable clip: the object spins and the camera stays in one place. The app extracts frames the same way as card 07, cuts the background out of every frame with rembg's `bria-rmbg` (BRIA RMBG-2.0), and passes those masks to COLMAP (`ImageReader.mask_path`) with sequential matching and one shared camera. The ordinary video dialog keeps its hint that the camera has to move around a still object.
+**What to build:** Select Video offers Turntable for a spinning object filmed from a fixed camera. OpenCV and SciPy estimate the period and camera tilt from the source frames. The operator picks an angular step for one full revolution. The project keeps the measured angles and uses them for its COLMAP camera poses. BRIA RMBG-2.0 masks the background, and OpenMVS uses the undistorted masks when building the dense cloud. Ordinary video import stays on [card 07](07-start-from-a-video.md).
 
-**Blocked by:** None (research first)
+**Blocked by:** None
 
 **Status:** needs-triage
 
 - [x] Mask model is rembg's `bria-rmbg` (BRIA RMBG-2.0)
 - [x] Select Video offers Turntable as its own choice
-- [x] Frames are extracted as in card 07, then masked with `bria-rmbg`, and COLMAP receives the masks
+- [x] The app estimates the period and tilt, then exports distinct original frames over a single full revolution
+- [x] The angular choices give 120 frames at 3°, 90 at 4°, 72 at 5°, and 36 at the 10° debug step. Incomplete turns and steps with too few source frames are handled.
+- [x] The saved angles drive the camera poses, and OpenMVS ignores the background using masks in the undistorted image coordinates
 - [x] The near-duplicate warning does not treat a continuous turn, or a clip that loops, as one photo to keep
-- [ ] A turntable wheel test reconstructs
+- [x] A wheel clip reconstructs to a recognisable rim and opens in Scene
+- [ ] Verify that the mesh preserves the shape of the face, spokes, and openings on the glossy wheel clip
 
 **Source:** "foreground masking for turntables" in NinjaKristo/simpogramm's SUGGESTIONS.md; no fork implements it. The moving-camera video path is card 07.
 
@@ -31,3 +34,9 @@
 **2026-12-03, mask model.** The cutout is rembg's `bria-rmbg`, BRIA RMBG-2.0. It runs at 1024×1024 and returns a soft gray matte, which the app thresholds so the background is black. COLMAP ignores only black pixels. Each mask is the image name plus `.png` (`frame_0001.jpg.png`) and matches the size of the scaled frame in `temp/images_scaled`. The weights are CC BY-NC 4.0, and this app is GPLv3, so the model file stays out of the repo and out of `build_tools.sh`. rembg itself is MIT and runs on CPU. A gray rim, a looping clip, and an unmarked rim can still fail after the room is removed.
 
 **2026-12-03, rims1 on the ordinary video path.** `1109945093-preview.mp4` became project rims1: 80 frames, 898×506, sequential matching, overlap 30, one shared camera, no frames left out. Alignment kept 0 reconstructions. The pose graph contradicted itself and bundle adjustment deleted every 3D point. An earlier run of the same clip had 40 frames, and the near-duplicate check grouped all of them because the picture repeats about every 8 frames (frame_0006 and frame_0014 were identical). SSR (`IMG_4037.mp4`, 20 frames at 1280×720, 10 registered, 776 points) is a moving-camera clip and stays on the card 07 path. A rim looks almost the same after a small turn, so the wheel test needs a full revolution and a visible mark on the object.
+
+**2026-12-04.** Re-tested `IMG_4037.mp4` as a turntable clip for `da3c95f`. The return of the SSR marking corroborated a period of 7.77 s. The estimated tilt from the rotation axis was 46.2°. All four steps exported the expected number of unique 1280×720 JPEGs. The 10° run used 36 frames and saved their measured angles in `turntable_capture.json`.
+
+The first 10° mesh included extensive background. Of 173,991 dense points, 40,111 fell outside the BRIA mask in every contributing view. With masks enabled, the recognisable wheel rim was visible in the macOS Scene tab of `IMG_4037 — Turntable 10° masked`. The spokes and openings still differ from the video. A separate COLMAP experiment seeded from the measured poses reached a mean reprojection error of 0.88 px after bundle adjustment, with no visible improvement to the face geometry. That experiment remains separate from the app pipeline.
+
+Before pushing `da3c95f`, 185 Flutter tests passed with 4 skipped. `python3 python/turntable_poses.py --check` passed. The tests cover a partial turn with repeated spokes, sampling with too few frames, camera projection, and delivery of the masks to OpenMVS when resuming dense reconstruction.
