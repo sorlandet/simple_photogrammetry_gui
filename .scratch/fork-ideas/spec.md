@@ -41,7 +41,7 @@ unchanged copies. Nothing from the forks was run.
 | 13 | Actions when the job is done | NinjaKristo, sdawka |
 | 14 | View the splat result | sdawka |
 | 15 | Find helper programs inside the app bundle | stoneburner, EveraertJan |
-| 16 | Turntable capture with background masks | NinjaKristo (idea only) |
+| 16 | Turntable photogrammetry videos | NinjaKristo (idea only) |
 | 17 | Project list and pipeline detail | window layout for the next UI pass |
 | 18 | New project from the source | photo folder, or a video once card 07 extracts the frames into that project |
 | 19 | Rename and delete a project | list actions beyond New project and Open folder |
