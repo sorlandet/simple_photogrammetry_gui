@@ -18,6 +18,8 @@
 
 ## Comments
 
+**2026-12-03, app test of wheel4038.** Retriangulation was deleting the turntable model. A turntable mapper now skips it. Retry then reported "Limited alignment: 22 of 22 photos aligned, 155 points. Continuing." Dense fusion still wrote no depth maps, so there is no `model_dense.ply`. The mesh step now stops once with "DensifyPointCloud wrote no point cloud, so there is nothing to mesh" instead of launching PoissonRecon ten times.
+
 **2026-12-03, thin cloud continues.** A turntable that registered its frames is limited, not poor, when the cloud is under 500 points, so the job continues. A turntable that missed the photos is still poor. A walk-around under 500 points is still poor. A turntable project gets a Mask tab after Sources. It shows the files in `temp/image_masks`.
 
 **2026-12-03, turntable path.** Select Video has a Turntable choice. The job stays sequential with one shared camera, and the near-duplicate check keeps every frame. After the photos are scaled, `python/turntable_masks.py` runs rembg's `bria-rmbg`, thresholds the matte at 128, and writes `frame_0001.jpg.png` for COLMAP's `--ImageReader.mask_path`. rembg lives in the tools folder `rembg-venv`, not in `build_tools.sh`. One frame of rims1 (`frame_0001.jpg`, 898×506) produced a mask of the same size, 150400 white pixels and 303988 black. The wheel reconstruction is still open: it needs a full turn and a mark on the object.

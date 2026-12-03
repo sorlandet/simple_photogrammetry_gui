@@ -93,6 +93,24 @@ List<String> featureExtractionArguments({
   if (maskPath != null) ...["--ImageReader.mask_path", maskPath],
 ];
 
+/// A turntable's retriangulation pass deletes the points the first bundle
+/// adjustment kept. Skipping it leaves that model in place.
+List<String> globalMapperArguments({
+  required String databasePath,
+  required String imagesPath,
+  required String outputPath,
+  bool turntable = false,
+}) => [
+  "global_mapper",
+  "--database_path",
+  databasePath,
+  "--image_path",
+  imagesPath,
+  "--output_path",
+  outputPath,
+  if (turntable) ...["--GlobalMapper.skip_retriangulation", "1"],
+];
+
 List<String> featureMatchingArguments({
   required String matchingType,
   required String databasePath,

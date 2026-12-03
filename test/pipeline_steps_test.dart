@@ -63,7 +63,13 @@ echo "Selecting images for dense reconstruction completed: 3 images (5ms)"
 echo "Depth-map for image  2 estimated via Metal: 10x10 (1ms)"
 echo "Depth-map for image  0 estimated via Metal: 10x10 (1ms)"
 echo "Depth-map for image  1 estimated via Metal: 10x10 (1ms)"
-while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--output-file" ]; then
+    : > "$2"
+    : > "$(dirname "$2")/model_dense.ply"
+  fi
+  shift
+done
 ''',
   'OpenMVS/ReconstructMesh': r'''
 echo "ReconstructMesh" >> "$bin/calls.log"

@@ -136,6 +136,34 @@ void main() {
     );
   });
 
+  test('a turntable mapper keeps the first bundle adjustment', () {
+    expect(
+      globalMapperArguments(
+        databasePath: '/db',
+        imagesPath: '/photos',
+        outputPath: '/sparse',
+      ),
+      [
+        'global_mapper',
+        '--database_path',
+        '/db',
+        '--image_path',
+        '/photos',
+        '--output_path',
+        '/sparse',
+      ],
+    );
+    expect(
+      globalMapperArguments(
+        databasePath: '/db',
+        imagesPath: '/photos',
+        outputPath: '/sparse',
+        turntable: true,
+      ),
+      contains('--GlobalMapper.skip_retriangulation'),
+    );
+  });
+
   test('learned models leave the GPU off on macOS', () {
     expect(
       featureGpuEnabled(learned: true, macOS: true, useGpu: true),

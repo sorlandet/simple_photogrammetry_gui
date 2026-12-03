@@ -517,15 +517,12 @@ class ScanningScreenModel {
             if (!await _runStep(
               "camera alignment",
               colmapPath,
-              [
-                "global_mapper",
-                "--database_path",
-                glomapDatabasePath,
-                "--image_path",
-                imagesPath,
-                "--output_path",
-                imagesPath,
-              ],
+              globalMapperArguments(
+                databasePath: glomapDatabasePath,
+                imagesPath: imagesPath,
+                outputPath: imagesPath,
+                turntable: _job?.turntable ?? false,
+              ),
               outputs: [path.join(imagesPath, "0", "images.bin")],
               failure: noModel,
             )) {
@@ -603,15 +600,12 @@ class ScanningScreenModel {
             if (!await _runStep(
               "camera alignment",
               colmapPath,
-              [
-                "global_mapper",
-                "--database_path",
-                glomapDatabasePath,
-                "--image_path",
-                imagesPath,
-                "--output_path",
-                path.join(outputPath, "temp", "sparse"),
-              ],
+              globalMapperArguments(
+                databasePath: glomapDatabasePath,
+                imagesPath: imagesPath,
+                outputPath: path.join(outputPath, "temp", "sparse"),
+                turntable: _job?.turntable ?? false,
+              ),
               outputs: [
                 path.join(outputPath, "temp", "sparse", "0", "images.bin"),
               ],
@@ -810,6 +804,14 @@ class ScanningScreenModel {
 
         if (_go(jobMesh)) {
           _currentStep = jobMesh;
+          final denseCloud = File(path.join(outputPath, "temp", "model_dense.ply"));
+          if (meshing_type == "poissonrecon" && !denseCloud.existsSync()) {
+            _fail(
+              "mesh",
+              "DensifyPointCloud wrote no point cloud, so there is nothing to mesh",
+            );
+            return;
+          }
           List mesh_recon_quality_levels = [12, 11, 10];
 
           double decimationFactorMeshRecon = 1;
