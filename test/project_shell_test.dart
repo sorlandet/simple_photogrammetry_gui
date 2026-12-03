@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
+// The platform store lets the test simulate a change outside the Dart cache.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
@@ -32,6 +35,7 @@ const _tinyJpeg = <int>[
 JobRecord _record({
   required String images,
   bool splat = false,
+  bool turntable = false,
   String? completed,
   String? failed,
   String splatSteps = '30000',
@@ -39,6 +43,7 @@ JobRecord _record({
   return JobRecord(
     images: images,
     splat: splat,
+    turntable: turntable,
     quality: 1,
     matching: 'exhaustive_matcher',
     overlap: '30',
@@ -102,6 +107,44 @@ void main() {
     ]);
   });
 
+  test('reloading projects sees folders added outside the app', () async {
+    SharedPreferences.setMockInitialValues({
+      projectFoldersKey: ['/jobs/wheel'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await SharedPreferencesStorePlatform.instance.setValue(
+      'StringList',
+      'flutter.$projectFoldersKey',
+      ['/jobs/imported', '/jobs/wheel'],
+    );
+
+    expect(prefs.getStringList(projectFoldersKey), ['/jobs/wheel']);
+    expect(await loadProjectFolders(), ['/jobs/imported', '/jobs/wheel']);
+  });
+
+  test('opening projects keeps a folder imported outside the app', () async {
+    SharedPreferences.setMockInitialValues({
+      projectFoldersKey: ['/jobs/wheel'],
+    });
+    await SharedPreferences.getInstance();
+    await SharedPreferencesStorePlatform.instance.setValue(
+      'StringList',
+      'flutter.$projectFoldersKey',
+      ['/jobs/imported', '/jobs/wheel'],
+    );
+
+    await Future.wait([
+      rememberProjectFolder('/jobs/castle'),
+      rememberProjectFolder('/jobs/wheel'),
+    ]);
+
+    expect(await loadProjectFolders(), [
+      '/jobs/wheel',
+      '/jobs/castle',
+      '/jobs/imported',
+    ]);
+  });
+
   test('the tab set stays fixed for the mode', () {
     expect(stagesFor(splat: false).map(stageLabel), [
       'Settings',
@@ -149,6 +192,35 @@ void main() {
       stagesFor(splat: false).indexOf(ProjectStage.cameras),
     );
   });
+
+  test(
+    'the Cameras stage shows the saved turntable model in either format',
+    () async {
+      final root = await Directory.systemTemp.createTemp('spg-stage-');
+      addTearDown(() => root.delete(recursive: true));
+      final sparse = Directory(path.join(root.path, 'temp', 'sparse', '0'))
+        ..createSync(recursive: true);
+      final record = _record(
+        images: '/photos',
+        completed: jobAlign,
+        turntable: true,
+      );
+
+      String cameras() => describeStage(
+        stage: ProjectStage.cameras,
+        outputPath: root.path,
+        record: record,
+      ).message;
+
+      for (final format in ['txt', 'bin']) {
+        for (final table in ['cameras', 'images', 'points3D']) {
+          File(path.join(sparse.path, '$table.$format'))
+              .writeAsStringSync('data');
+        }
+        expect(cameras(), 'Ready · images.$format');
+      }
+    },
+  );
 
   test(
     'a missing stage says it has not run, and a failure names the step',
@@ -311,6 +383,45 @@ void main() {
       '7/10 Densifying Point Cloud',
     );
   });
+
+  testWidgets(
+    'refresh shows an imported folder and keeps the selected project',
+    (tester) async {
+      var folders = ['/jobs/wheel'];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return ProjectList(
+                  folders: folders,
+                  selected: '/jobs/wheel',
+                  subtitleFor: (_) => 'Not started',
+                  onSelect: (_) {},
+                  onNew: () {},
+                  onOpen: () {},
+                  onRefresh: () => setState(
+                    () => folders = ['/jobs/imported', '/jobs/wheel'],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('imported'), findsNothing);
+      await tester.tap(find.byTooltip('Refresh projects'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('imported'), findsOneWidget);
+      expect(
+        tester
+            .widget<ListTile>(find.widgetWithText(ListTile, 'wheel'))
+            .selected,
+        isTrue,
+      );
+    },
+  );
 
   testWidgets('choosing a project updates the detail in place', (tester) async {
     String? selected;

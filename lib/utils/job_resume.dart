@@ -26,14 +26,17 @@ const photoExtensions = {'.png', '.jpg', '.jpeg', '.webp', '.heic', '.bmp'};
 
 /// Steps in the order the pipeline runs them. Poisson meshing trims and
 /// decimates; OpenMVS meshing does not.
-List<String> jobSteps({required bool splat, required String meshing}) {
+List<String> jobSteps({
+  required bool splat,
+  required String meshing,
+  bool turntable = false,
+}) {
   if (splat) {
     return [jobPrepare, jobExtract, jobMatch, jobAlign, jobTrain];
   }
   final steps = [
     jobPrepare,
-    jobExtract,
-    jobMatch,
+    if (!turntable) ...[jobExtract, jobMatch],
     jobAlign,
     jobUndistort,
     jobConvertTxt,
@@ -108,6 +111,11 @@ class JobRecord {
 
   /// The object spins in front of a fixed camera. The job masks the background.
   final bool turntable;
+
+  bool get usesTurntablePoses => turntable && !splat;
+
+  List<String> get steps =>
+      jobSteps(splat: splat, meshing: meshing, turntable: turntable);
 
   /// Last step that finished. Every step before it finished too.
   final String? completed;
@@ -241,6 +249,26 @@ Map<String, int> photoSizesIn(String directory) {
   };
 }
 
+File? cameraModelImagesFile(String outputPath, JobRecord record) {
+  final Directory model = Directory(
+    record.splat
+        ? path.join(outputPath, 'temp', 'images_scaled', '0')
+        : path.join(outputPath, 'temp', 'sparse', '0'),
+  );
+  final binaryImages = File(path.join(model.path, 'images.bin'));
+  if (!record.usesTurntablePoses) {
+    return binaryImages.existsSync() ? binaryImages : null;
+  }
+  for (final extension in ['bin', 'txt']) {
+    final complete = ['cameras', 'images', 'points3D'].every((name) {
+      final stat = File(path.join(model.path, '$name.$extension')).statSync();
+      return stat.type == FileSystemEntityType.file && stat.size > 0;
+    });
+    if (complete) return File(path.join(model.path, 'images.$extension'));
+  }
+  return null;
+}
+
 bool jobOutputReady(String outputPath, JobRecord record, String step) {
   bool has(String relative) =>
       File(path.join(outputPath, relative)).existsSync();
@@ -255,11 +283,7 @@ bool jobOutputReady(String outputPath, JobRecord record, String step) {
     case jobMatch:
       return has('temp/database.db');
     case jobAlign:
-      return has(
-        record.splat
-            ? 'temp/images_scaled/0/images.bin'
-            : 'temp/sparse/0/images.bin',
-      );
+      return cameraModelImagesFile(outputPath, record) != null;
     case jobUndistort:
       return has('temp/dense/sparse/images.bin');
     case jobConvertTxt:
@@ -293,8 +317,12 @@ String? firstStepToRun(
   JobRecord record, {
   required bool Function(String step) outputsComplete,
 }) {
-  final steps = jobSteps(splat: record.splat, meshing: record.meshing);
-  final completed = record.completed;
+  final steps = record.steps;
+  final completed =
+      record.usesTurntablePoses &&
+          (record.completed == jobExtract || record.completed == jobMatch)
+      ? jobPrepare
+      : record.completed;
   final doneIndex = completed == null ? -1 : steps.indexOf(completed);
   for (var i = 0; i < steps.length; i++) {
     final step = steps[i];

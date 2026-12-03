@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:io';
+import 'dart:isolate';
+
 import 'package:hexcolor/hexcolor.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -359,10 +361,10 @@ class ScanningScreenModel {
             macOS: Platform.isMacOS,
             useGpu: view.useGpu,
           );
-          var placedTurntableCameras = false;
+          final placeTurntableCameras = job.usesTurntablePoses && _go(jobAlign);
 
-          if (_go(jobExtract)) {
-            _currentStep = jobExtract;
+          if (_go(jobExtract) || placeTurntableCameras) {
+            _currentStep = placeTurntableCameras ? jobAlign : jobExtract;
             final maskDirectory = path.join(outputPath, "temp", "image_masks");
             if (job.turntable && !masksCoverPhotos(imagesPath, maskDirectory)) {
               _setStatus("1/$totalStepNumber Cutting out the background");
@@ -440,7 +442,7 @@ class ScanningScreenModel {
             } else if (job.turntable) {
               _log("Using the masks already cut out.");
             }
-            if (job.turntable && !photogrammetry_or_splat) {
+            if (placeTurntableCameras) {
               _setStatus("3/$totalStepNumber Placing cameras on the turn");
               final posesScript = findTurntablePosesScript(
                 currentDirectory: Directory.current.path,
@@ -463,27 +465,43 @@ class ScanningScreenModel {
                 _fail("camera alignment", missingRembgMessage(python.looked));
                 return;
               }
-              final poseFolder = path.join(outputPath, "temp", "sparse", "0");
-              await Directory(poseFolder).create(recursive: true);
-              if (!await _runStep(
-                "camera alignment",
-                python.executable!,
-                turntablePoseArguments(
-                  script: posesScript,
-                  images: imagesPath,
-                  masks: maskDirectory,
-                  output: poseFolder,
-                ),
-                outputs: [path.join(poseFolder, "images.txt")],
-                failure:
-                    "the turn of the disk could not be read from the frames",
-              )) {
-                return;
+              final sparse = Directory(path.join(outputPath, "temp", "sparse"));
+              final model = Directory(path.join(sparse.path, "0"));
+              final staged = await sparse.createTemp("turntable-");
+              final capture = File(
+                path.join(outputPath, turntableCaptureFileName),
+              );
+              try {
+                if (!await _runStep(
+                  "camera alignment",
+                  python.executable!,
+                  turntablePoseArguments(
+                    script: posesScript,
+                    images: imagesPath,
+                    masks: maskDirectory,
+                    output: staged.path,
+                    capture: capture.existsSync() ? capture.path : null,
+                  ),
+                  outputs: [
+                    for (final name in [
+                      "cameras.txt",
+                      "images.txt",
+                      "points3D.txt",
+                    ])
+                      path.join(staged.path, name),
+                  ],
+                  failure:
+                      "the turn of the disk could not be read from the frames",
+                )) {
+                  return;
+                }
+                // COLMAP prefers binary files when both formats are present.
+                if (await model.exists()) await model.delete(recursive: true);
+                await staged.rename(model.path);
+              } finally {
+                if (await staged.exists()) await staged.delete(recursive: true);
               }
-              _complete(jobExtract);
-              _complete(jobMatch);
               _complete(jobAlign);
-              placedTurntableCameras = true;
             } else {
               _setStatus(
                 "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
@@ -510,7 +528,7 @@ class ScanningScreenModel {
             }
           }
 
-          if (!placedTurntableCameras && _go(jobMatch)) {
+          if (_go(jobMatch)) {
             _currentStep = jobMatch;
             downloadFailed = false;
             _setStatus(
@@ -535,7 +553,7 @@ class ScanningScreenModel {
             _complete(jobMatch);
           }
 
-          if (!placedTurntableCameras && _go(jobAlign)) {
+          if (!job.usesTurntablePoses && _go(jobAlign)) {
             _currentStep = jobAlign;
             _setStatus("3/$totalStepNumber Aligning Cameras with Glomap");
 
@@ -646,7 +664,7 @@ class ScanningScreenModel {
         } else {
           if (!skipFinishedColmap &&
               _go(jobAlign) &&
-              !(_job?.turntable ?? false)) {
+              !_job!.usesTurntablePoses) {
             _currentStep = jobAlign;
             if (!await _runStep(
               "camera alignment",
@@ -696,6 +714,12 @@ class ScanningScreenModel {
               ],
             )) {
               return;
+            }
+            if (_job!.turntable) {
+              final masks = Directory(
+                path.join(outputPath, "temp", openMvsMasksFolderName),
+              );
+              if (await masks.exists()) await masks.delete(recursive: true);
             }
             _complete(jobUndistort);
           }
@@ -780,6 +804,11 @@ class ScanningScreenModel {
 
         if (_go(jobDense)) {
           _currentStep = jobDense;
+          String? openMvsMasks;
+          if (_job?.turntable ?? false) {
+            openMvsMasks = await _prepareOpenMvsMasks(colmapPath, outputPath);
+            if (openMvsMasks == null) return;
+          }
           List denseQualityLevels = [2560, 1920, 1024];
 
           int maxImgResolution = denseQualityLevels[qualityLevel];
@@ -818,6 +847,12 @@ class ScanningScreenModel {
               //  "--crop-to-roi", "0",
               "--roi-border",
               "10",
+              if (openMvsMasks != null) ...[
+                "--mask-path",
+                openMvsMasks,
+                "--ignore-mask-label",
+                "0",
+              ],
             ];
             if (_job?.turntable ?? false) {
               final scene = File(
@@ -1181,6 +1216,82 @@ class ScanningScreenModel {
   }
 
   /// The real screen asks. A test view without the question continues.
+  Future<String?> _prepareOpenMvsMasks(String colmap, String outputPath) async {
+    final temp = Directory(path.join(outputPath, "temp"));
+    final names = photoNamesIn(path.join(temp.path, "dense", "images"));
+    if (names.isEmpty) {
+      _fail("dense point cloud", "no undistorted photos for the masks");
+      return null;
+    }
+    final masks = Directory(path.join(temp.path, openMvsMasksFolderName));
+    if (names.every((name) {
+      final stat = File(path.join(masks.path, openMvsMaskName(name)))
+          .statSync();
+      return stat.type == FileSystemEntityType.file && stat.size > 0;
+    })) {
+      return masks.path;
+    }
+    final staging = await temp.createTemp("openmvs-masks-");
+    try {
+      final input = await Directory(path.join(staging.path, "input")).create();
+      final undistorted = await Directory(
+        path.join(staging.path, "undistorted"),
+      ).create();
+      final prepared = await Directory(path.join(staging.path, "prepared"))
+          .create();
+      for (final name in names) {
+        final mask = File(
+          path.join(temp.path, "image_masks", colmapMaskName(name)),
+        );
+        if (!await mask.exists() || await mask.length() == 0) {
+          _fail("dense point cloud", "a mask is missing for $name");
+          return null;
+        }
+        // COLMAP looks up each mask by the original image name and reads its bytes.
+        await mask.copy(path.join(input.path, name));
+      }
+      final source = path.join(undistorted.path, "images");
+      if (!await _runStep(
+        "undistorting masks",
+        colmap,
+        [
+          "image_undistorter",
+          "--image_path",
+          input.path,
+          "--input_path",
+          path.join(temp.path, "sparse", "0"),
+          "--output_path",
+          undistorted.path,
+          "--output_type",
+          "COLMAP",
+        ],
+        outputs: [for (final name in names) path.join(source, name)],
+      )) {
+        return null;
+      }
+      final destination = prepared.path;
+      await Isolate.run(() => writeOpenMvsMasks(source, destination, names));
+      if (view.stop) return null;
+      // The first masked run cannot reuse depth maps computed without masks.
+      await for (final entry in temp.list()) {
+        if (entry is File && path.extension(entry.path) == ".dmap") {
+          await entry.delete();
+        }
+      }
+      if (await masks.exists()) await masks.delete(recursive: true);
+      await prepared.rename(masks.path);
+      return masks.path;
+    } on FileSystemException catch (error) {
+      _fail("preparing OpenMVS masks", error.message);
+      return null;
+    } on FormatException catch (error) {
+      _fail("preparing OpenMVS masks", error.message);
+      return null;
+    } finally {
+      if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+
   Future<bool> _confirmTexture() async {
     try {
       final ask = view.confirmTexture;
@@ -1195,7 +1306,7 @@ class ScanningScreenModel {
   /// True when [step] is the resume point or comes after it.
   bool _go(String step) {
     if (_job == null || _resumeFrom == null) return false;
-    final steps = jobSteps(splat: _job!.splat, meshing: _job!.meshing);
+    final steps = _job!.steps;
     final start = steps.indexOf(_resumeFrom!);
     final here = steps.indexOf(step);
     return start >= 0 && here >= start;
@@ -1204,7 +1315,7 @@ class ScanningScreenModel {
   /// True when the job file says [step] already finished.
   bool _marked(String step) {
     if (_job == null) return false;
-    final steps = jobSteps(splat: _job!.splat, meshing: _job!.meshing);
+    final steps = _job!.steps;
     final completed = _job!.completed;
     if (completed == null) return false;
     final done = steps.indexOf(completed);

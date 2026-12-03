@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as raster;
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
@@ -29,7 +30,12 @@ echo "colmap $cmd" >> "$bin/calls.log"
 [ -e "$bin/fail-$cmd" ] && exit 1
 [ "$cmd" = feature_extractor ] && [ -e "$bin/download-fail" ] && echo "Failed to download file" && exit 1
 out=""
-while [ $# -gt 0 ]; do [ "$1" = "--output_path" ] && out=$2; shift; done
+input=""
+while [ $# -gt 0 ]; do
+  [ "$1" = "--output_path" ] && out=$2
+  [ "$1" = "--image_path" ] && input=$2
+  shift
+done
 case "$cmd" in
   global_mapper)
     [ -e "$bin/no-model" ] || {
@@ -42,7 +48,11 @@ case "$cmd" in
       python3 -c 'import struct,sys; open(sys.argv[1],"wb").write(struct.pack("<Q", int(sys.argv[2])))' "$out/0/points3D.bin" "$pts"
     }
     ;;
-  image_undistorter) mkdir -p "$out/sparse" "$out/images"; : > "$out/sparse/images.bin" ;;
+  image_undistorter)
+    mkdir -p "$out/sparse" "$out/images"
+    for photo in "$input"/*.jpg; do [ -f "$photo" ] && cp "$photo" "$out/images/"; done
+    : > "$out/sparse/images.bin"
+    ;;
   model_converter) case "$out" in *.nvm) : > "$out" ;; *) : > "$out/images.txt" ;; esac ;;
 esac
 ''',
@@ -153,6 +163,22 @@ void main() {
   String jobLog() =>
       File(path.join(output.path, jobLogFileName)).readAsStringSync();
 
+  Future<void> writeOutput(String relative, String contents) async {
+    final file = File(path.join(output.path, relative));
+    await file.create(recursive: true);
+    await file.writeAsString(contents);
+  }
+
+  Future<void> writePhotoMask() async {
+    final file = File(
+      path.join(output.path, 'temp', 'image_masks', 'photo.jpg.png'),
+    );
+    await file.create(recursive: true);
+    final mask = raster.Image(width: 2, height: 1)
+      ..setPixelRgb(1, 0, 255, 255, 255);
+    await file.writeAsBytes(raster.encodePng(mask));
+  }
+
   Future<_FakeView> run({
     bool splat = false,
     String? modelCache,
@@ -171,7 +197,7 @@ void main() {
     return view;
   }
 
-  void saveJob({String? completed, String? failed}) {
+  void saveJob({String? completed, String? failed, bool turntable = false}) {
     writeJobFileSync(
       File(path.join(output.path, jobFileName)),
       JobRecord(
@@ -182,6 +208,7 @@ void main() {
         overlap: sequential_matcher_overlap,
         meshing: meshing_type,
         splatSteps: splat_training_steps,
+        turntable: turntable,
         completed: completed,
         failed: failed,
       ),
@@ -543,6 +570,96 @@ void main() {
         expect(againCalls, isNot(contains('colmap exhaustive_matcher')));
         expect(againCalls, isNot(contains('colmap global_mapper')));
         expect(againCalls, contains('DensifyPointCloud'));
+      },
+    );
+
+    test(
+      'a turntable job resumes at dense with its saved text model',
+      () async {
+        await writeOutput('temp/images_scaled/photo.jpg', 'scaled photo');
+        await writeOutput(
+          'temp/sparse/0/cameras.txt',
+          '1 SIMPLE_PINHOLE 64 48 50 32 24\n',
+        );
+        await writeOutput(
+          'temp/sparse/0/images.txt',
+          '1 1 0 0 0 0 0 4 1 photo.jpg\n\n',
+        );
+        await writeOutput(
+          'temp/sparse/0/points3D.txt',
+          '# No sparse points.\n',
+        );
+        await writeOutput(
+          'temp/dense/sparse/images.bin',
+          'undistorted cameras',
+        );
+        await writeOutput(
+          'temp/dense/sparse/images.txt',
+          'undistorted cameras',
+        );
+        await writeOutput('temp/dense/images/photo.jpg', 'undistorted photo');
+        await writePhotoMask();
+        await writeOutput('temp/depth0001.dmap', 'old unmasked depth map');
+        await writeOutput('temp/images_scaled/project.nvm', 'NVM_V3');
+        await writeOutput('temp/model_colmap.mvs', 'dense scene inputs');
+        saveJob(completed: jobOpenmvs, failed: jobDense, turntable: true);
+
+        final view = await run(resume: true);
+
+        expect(view.status, startsWith('Done · '), reason: view.logs);
+        expect(calls().take(2), [
+          'colmap image_undistorter',
+          'DensifyPointCloud',
+        ]);
+        expect(jobLog(), contains('Resuming from dense reconstruction.'));
+        expect(jobLog(), contains('--ignore-mask-label 0'));
+        final mask = File(
+          path.join(output.path, 'temp', 'openmvs_masks', 'photo.mask.png'),
+        );
+        final pixels = raster.decodePng(await mask.readAsBytes())!;
+        expect([pixels.getPixel(0, 0).r, pixels.getPixel(1, 0).r], [0, 255]);
+        expect(
+          File(path.join(output.path, 'temp', 'depth0001.dmap')).existsSync(),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'an older turntable checkpoint rebuilds an incomplete camera model',
+      () async {
+        await writeOutput('temp/images_scaled/photo.jpg', 'scaled photo');
+        await writePhotoMask();
+        await writeOutput('temp/database.db', 'old feature database');
+        await writeOutput('temp/sparse/0/images.bin', 'incomplete old model');
+        await writeOutput('temp/sparse/0/images.txt', 'incomplete text model');
+        saveJob(completed: jobMatch, turntable: true);
+
+        final python = File(path.join(bin.path, 'rembg-venv', 'bin', 'python'));
+        await python.create(recursive: true);
+        await python.writeAsString(r'''#!/bin/sh
+if [ "$1" = -c ]; then exit 0; fi
+printf 'turntable poses\n' >> "$(dirname "$0")/../../calls.log"
+while [ "$1" != --output ]; do shift; done
+out=$2
+printf '1 SIMPLE_PINHOLE 64 48 50 32 24\n' > "$out/cameras.txt"
+printf '1 1 0 0 0 0 0 4 1 photo.jpg\n\n' > "$out/images.txt"
+printf '# No sparse points.\n' > "$out/points3D.txt"
+''');
+        expect((await Process.run('chmod', ['+x', python.path])).exitCode, 0);
+
+        final view = await run(resume: true);
+
+        expect(view.status, startsWith('Done · '), reason: view.logs);
+        expect(jobLog(), contains('Resuming from camera alignment.'));
+        expect(calls().take(2), [
+          'turntable poses',
+          'colmap image_undistorter',
+        ]);
+        expect(
+          File(path.join(output.path, 'temp/sparse/0/images.bin')).existsSync(),
+          isFalse,
+        );
       },
     );
 

@@ -9,7 +9,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-TOOL_DIR="$HOME/Library/Application Support/simple_photogrammetry_gui/bin"
+TOOL_DIR="${SIMPLE_PHOTOGRAMMETRY_EXECUTABLE_DIRECTORY:-$HOME/Library/Application Support/simple_photogrammetry_gui/bin}"
 WORK_DIR="${WORK_DIR:-$HOME/Library/Caches/simple_photogrammetry_gui}"
 JOBS="$(sysctl -n hw.ncpu)"
 
@@ -26,6 +26,8 @@ clone_at() {
 }
 
 mkdir -p "$TOOL_DIR/OpenMVS" "$TOOL_DIR/brush" "$WORK_DIR"
+install -m 644 "$REPO_DIR/python/turntable_masks.py" \
+  "$REPO_DIR/python/turntable_poses.py" "$TOOL_DIR/"
 cd "$WORK_DIR"
 
 echo "=== 1/7 Homebrew packages and COLMAP ==="

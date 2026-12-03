@@ -218,11 +218,10 @@ StageDescription describeStage({
 }
 
 String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
+  if (stage == ProjectStage.cameras) {
+    return cameraModelImagesFile(outputPath, record)?.path;
+  }
   final relative = switch (stage) {
-    ProjectStage.cameras =>
-      record.splat
-          ? 'temp/images_scaled/0/images.bin'
-          : 'temp/sparse/0/images.bin',
     ProjectStage.dense => 'temp/model_dense.mvs',
     ProjectStage.mesh =>
       record.meshing == 'poissonrecon'
@@ -230,6 +229,7 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
           : 'temp/model_surface.mvs',
     ProjectStage.texture => 'textured.obj',
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
+    ProjectStage.cameras ||
     ProjectStage.settings ||
     ProjectStage.sources ||
     ProjectStage.masks ||

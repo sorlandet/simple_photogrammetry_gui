@@ -10,6 +10,22 @@ macOS Users: Build the helper programs first, as described under [macOS](#macos)
 
 Click **New project**, enter a name and a description, and choose the folder of source photos. The app creates the project in Documents and copies the photos into it. **Open folder** opens a project that already exists.
 
+For a fixed camera filming a turntable, choose **Turntable** when importing a
+video. OpenCV tracks the rotation in the original frames and estimates the
+camera tilt from the disk ellipse. The app shows the estimated period and lets
+you save one frame every 3°, 4°, 5°, or 10° over one full revolution. Those
+choices yield 120, 90, 72, or 36 photos. Use 10° for a quick reconstruction
+test. The video must contain a complete revolution and enough distinct frames
+for the chosen spacing.
+
+With the turntable Python dependencies installed, run the video and camera
+checks without opening the app:
+
+```sh
+python3 python/turntable_poses.py --check
+python3 python/turntable_poses.py --video /path/to/video.mp4 --analyze
+```
+
 ![alt text](https://raw.githubusercontent.com/edin45/simple_photogrammetry_gui/master/readme_imgs/scanning_screen_v1.1.2.png)
 
 Lastly, choose **Photogrammetry** or **Gaussian Splatting** and click one of the Start buttons (Low, Medium or High quality). A photogrammetry result will be in the output folder with the name: **textured.obj**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
@@ -70,6 +86,12 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
     bash macos_compilation_scripts/build_tools.sh
     ```
 
+   This also copies the turntable Python scripts into the tools directory.
+   Turntable video needs a Python environment with rembg, NumPy, Pillow,
+   OpenCV, SciPy and ONNX Runtime, plus the BRIA RMBG-2.0 weights for masks.
+   The app looks for `rembg-venv/bin/python` and `bria-rmbg.onnx` in the tools
+   directory before checking the other configured locations.
+
    The sources and builds go to `~/Library/Caches/simple_photogrammetry_gui`
    (about 6 GB, most of it vcpkg); set `WORK_DIR` to use another folder. Most
    programs in `bin` are links into that folder, so keep it: if a cleaning tool
@@ -80,7 +102,9 @@ Requires the full Xcode app (the Command Line Tools alone are not enough),
    the directory in `SIMPLE_PHOTOGRAMMETRY_EXECUTABLE_DIRECTORY`, then
    `Contents/Resources/photogrammetry/bin` inside the `.app`, then the
    Application Support folder above. This script fills that last folder.
-   Copying the programs into the `.app` is a separate step.
+   The build script also accepts `SIMPLE_PHOTOGRAMMETRY_EXECUTABLE_DIRECTORY`
+   as the installation destination. Copying the programs into the `.app` is a
+   separate step.
 
 2. Run the app:
 

@@ -24,18 +24,14 @@ class VideoFrameRequest {
   final bool turntable;
 }
 
-const turntableDegreeSteps = [3, 4, 5];
-
-/// Asks how many degrees of the turn belong in one kept photo.
-/// The buttons show how many photos that choice keeps.
 Future<int?> showTurntableDegreeDialog(
   BuildContext context, {
-  required double turnDegrees,
-  required List<double> degrees,
+  required TurnAnalysis analysis,
 }) {
   final text = HexColor('#ebdbb2');
   final muted = HexColor('#bdae93');
-  final shown = turnDegrees.abs().toStringAsFixed(0);
+  final period = analysis.periodSeconds!.toStringAsFixed(2);
+  final tilt = analysis.tiltDegrees.toStringAsFixed(1);
   return showDialog<int>(
     context: context,
     builder: (context) => AlertDialog(
@@ -45,15 +41,30 @@ Future<int?> showTurntableDegreeDialog(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('The disk turns $shown°.', style: TextStyle(color: text)),
+          Text('One revolution in $period s', style: TextStyle(color: text)),
+          Text(
+            'Camera tilt $tilt° from the rotation axis',
+            style: TextStyle(color: text),
+          ),
           const SizedBox(height: 12),
-          for (final step in turntableDegreeSteps)
+          for (final entry in turntableFrameCounts.entries)
             TextButton(
-              onPressed: () => Navigator.pop(context, step),
+              onPressed: analysis.selections.containsKey(entry.key)
+                  ? () => Navigator.pop(context, entry.key)
+                  : null,
               child: Text(
-                'Every $step° · ${indexesForDegreeStep(degrees, step.toDouble()).length} photos',
-                style: TextStyle(color: text),
+                'Every ${entry.key}° · ${entry.value} photos${entry.key == 10 ? ' (debug)' : ''}',
+                style: TextStyle(
+                  color: analysis.selections.containsKey(entry.key)
+                      ? text
+                      : muted,
+                ),
               ),
+            ),
+          if (analysis.selections.length < turntableFrameCounts.length)
+            Text(
+              'Some steps need more source frames.',
+              style: TextStyle(color: muted),
             ),
         ],
       ),

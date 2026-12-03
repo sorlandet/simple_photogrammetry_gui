@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -95,6 +96,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   /// Output folders shown in the list, most recently opened first.
   List<String> projects = [];
+  bool _refreshingProjects = false;
 
   /// Quality passed to Start. 2 is Low, 1 is Medium, 0 is High.
   int qualityLevel = 1;
@@ -188,11 +190,21 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     super.dispose();
   }
 
-  void _loadProjects() {
-    loadProjectFolders().then((folders) {
-      if (!mounted) return;
-      setState(() => projects = folders);
-    });
+  Future<void> _loadProjects() async {
+    if (_refreshingProjects) return;
+    setState(() => _refreshingProjects = true);
+    try {
+      final folders = await loadProjectFolders();
+      if (mounted) setState(() => projects = folders);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text('Could not refresh projects.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _refreshingProjects = false);
+    }
   }
 
   Future<void> _openProjectFolder() async {
@@ -303,14 +315,15 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     } catch (_) {
       tools = null;
     }
-    final search = findFfmpeg(
-      macOS: Platform.isMacOS,
-      windows: Platform.isWindows,
-      toolDirectory: tools,
-      pathVariable: Platform.environment['PATH'],
-    );
-    final ffmpeg = search.executable;
-    if (ffmpeg == null) {
+    final ffmpeg = request.turntable
+        ? null
+        : findFfmpeg(
+            macOS: Platform.isMacOS,
+            windows: Platform.isWindows,
+            toolDirectory: tools,
+            pathVariable: Platform.environment['PATH'],
+          ).executable;
+    if (!request.turntable && ffmpeg == null) {
       _needFolder(
         missingFfmpegMessage(macOS: Platform.isMacOS, toolDirectory: tools),
       );
@@ -325,89 +338,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     await _selectProject(created, images: images);
     if (!mounted) return;
 
-    double? duration;
-    try {
-      duration = await probeVideoDuration(ffmpeg, chosen.path);
-    } catch (_) {
-      duration = null;
-    }
-    final fps = request.turntable
-        ? 10.0
-        : extractionFps(
-            perSecond: request.perSecond,
-            framesPerSecond: request.framesPerSecond,
-            targetCount: request.targetCount,
-            durationSeconds: duration,
-          );
-    if (fps == null) {
-      await _discardEmptyVideoProject(created);
-      if (mounted) _needFolder('The video length could not be read');
-      return;
-    }
-    if (!mounted) return;
-    final analysisDirectory = request.turntable
-        ? await Directory.systemTemp.createTemp('spg-turn-')
-        : null;
-    setState(() {
-      stop = false;
-      status = request.turntable ? 'Reading the turn…' : extractionStatus();
-      busyFolder = created;
-    });
-    final result = await extractFrames(
-      ffmpeg: ffmpeg,
-      videoPath: chosen.path,
-      imagesDirectory: analysisDirectory?.path ?? images,
-      framesPerSecond: fps,
-      durationSeconds: duration,
-      shouldStop: () => stop,
-      register: (process) => widget.model.runningProcesses.add(process),
-      unregister: (process) => widget.model.runningProcesses.remove(process),
-      onProgress: (fraction, frames) {
-        if (!mounted || stop) return;
-        setState(() {
-          status = request.turntable
-              ? 'Reading the turn…'
-              : extractionStatus(fraction: fraction, frames: frames);
-          busyFolder = created;
-        });
-      },
-    );
-    if (!mounted) return;
-    setState(() {
-      status = '';
-      busyFolder = null;
-    });
-    if (result.stopped) {
-      if (analysisDirectory != null && analysisDirectory.existsSync()) {
-        await analysisDirectory.delete(recursive: true);
-      }
-      return;
-    }
-    if (result.frames == 0) {
-      if (analysisDirectory != null && analysisDirectory.existsSync()) {
-        await analysisDirectory.delete(recursive: true);
-      }
-      await _discardEmptyVideoProject(created);
-      if (mounted) {
-        _needFolder(result.error ?? 'No frames were written');
-      }
-      return;
-    }
-    if (result.error != null) {
-      if (analysisDirectory != null) {
-        await analysisDirectory.delete(recursive: true);
-      }
-      _needFolder(result.error!);
-      return;
-    }
-    if (request.turntable) {
-      final kept = await _keepTurntableDegrees(
-        created: created,
-        analysisDirectory: analysisDirectory!,
-        tools: tools,
-      );
-      if (!kept) return;
-    }
+    final imported = request.turntable
+        ? await _keepTurntableDegrees(created, chosen.path, tools)
+        : await _importVideoFrames(created, chosen.path, ffmpeg!, request);
+    if (!imported || !mounted) return;
     await _beginJob(
       qualityLevel,
       matching: 'sequential_matcher',
@@ -416,12 +350,79 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
-  /// Measures the turn, asks for a degree step, and copies only those frames.
-  Future<bool> _keepTurntableDegrees({
-    required String created,
-    required Directory analysisDirectory,
-    required String? tools,
-  }) async {
+  Future<bool> _importVideoFrames(
+    String created,
+    String videoPath,
+    String ffmpeg,
+    VideoFrameRequest request,
+  ) async {
+    double? duration;
+    try {
+      duration = await probeVideoDuration(ffmpeg, videoPath);
+    } catch (_) {
+      duration = null;
+    }
+    final fps = extractionFps(
+      perSecond: request.perSecond,
+      framesPerSecond: request.framesPerSecond,
+      targetCount: request.targetCount,
+      durationSeconds: duration,
+    );
+    if (fps == null) {
+      await _discardEmptyVideoProject(created);
+      if (mounted) _needFolder('The video length could not be read');
+      return false;
+    }
+    if (!mounted) return false;
+    setState(() {
+      stop = false;
+      status = extractionStatus();
+      busyFolder = created;
+    });
+    final result = await extractFrames(
+      ffmpeg: ffmpeg,
+      videoPath: videoPath,
+      imagesDirectory: importedImagesPath(created),
+      framesPerSecond: fps,
+      durationSeconds: duration,
+      shouldStop: () => stop,
+      register: (process) => widget.model.runningProcesses.add(process),
+      unregister: (process) => widget.model.runningProcesses.remove(process),
+      onProgress: (fraction, frames) {
+        if (!mounted || stop) return;
+        setState(() {
+          status = extractionStatus(fraction: fraction, frames: frames);
+          busyFolder = created;
+        });
+      },
+    );
+    if (!mounted) return false;
+    setState(() {
+      status = '';
+      busyFolder = null;
+    });
+    if (result.stopped) return false;
+    if (result.frames == 0) {
+      await _discardEmptyVideoProject(created);
+      if (mounted) {
+        _needFolder(result.error ?? 'No frames were written');
+      }
+      return false;
+    }
+    if (result.error != null) {
+      _needFolder(result.error!);
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _keepTurntableDegrees(
+    String created,
+    String videoPath,
+    String? tools,
+  ) async {
+    var imported = false;
+    String? error;
     try {
       final script = findTurntablePosesScript(
         currentDirectory: Directory.current.path,
@@ -433,72 +434,124 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         currentDirectory: Directory.current.path,
         pathVariable: Platform.environment['PATH'],
       );
-      if (script == null || python.executable == null) {
-        await _discardEmptyVideoProject(created);
-        if (mounted) {
-          _needFolder(
-            script == null
-                ? 'The turntable pose script was not found.'
-                : missingRembgMessage(python.looked),
-          );
-        }
+      final executable = python.executable;
+      if (script == null || executable == null) {
+        error = script == null
+            ? 'The turntable pose script was not found.'
+            : missingRembgMessage(python.looked);
         return false;
       }
-      setState(() => status = 'Reading the turn…');
-      final run = await Process.run(python.executable!, [
-        script,
-        '--images',
-        analysisDirectory.path,
+      setState(() {
+        stop = false;
+        status = 'Reading the turn…';
+        busyFolder = created;
+      });
+      final videoArguments = [script, '--video', videoPath];
+      final run = await _runTurntableVideo(executable, [
+        ...videoArguments,
         '--analyze',
       ]);
-      final analysis = parseTurnAnalysis('${run.stdout}\n${run.stderr}');
+      if (!mounted || stop) return false;
+      final analysis = parseTurnAnalysis(run.stdout as String);
       if (run.exitCode != 0 || analysis == null) {
-        await _discardEmptyVideoProject(created);
-        if (mounted) _needFolder('The turn of the disk could not be read');
+        error = _turntableVideoError(
+          run,
+          'The turn of the disk could not be read.',
+        );
         return false;
       }
-      if (!mounted) return false;
+      if (analysis.periodSeconds == null) {
+        error =
+            'No full revolution was detected (about ${analysis.turnDegrees.toStringAsFixed(0)}°).';
+        return false;
+      }
+      if (analysis.selections.isEmpty) {
+        error = 'The video has too few distinct frames per revolution.';
+        return false;
+      }
       setState(() {
         status = '';
         busyFolder = null;
       });
-      final step = await showTurntableDegreeDialog(
-        context,
-        turnDegrees: analysis.turnDegrees,
-        degrees: analysis.degrees,
-      );
-      if (step == null) {
-        await _discardEmptyVideoProject(created);
-        return false;
-      }
-      final names =
-          analysisDirectory
-              .listSync()
-              .whereType<File>()
-              .map((file) => path.basename(file.path))
-              .where((name) => name.toLowerCase().endsWith('.jpg'))
-              .toList()
-            ..sort();
-      final indexes = indexesForDegreeStep(analysis.degrees, step.toDouble());
-      if (indexes.length < 2 || indexes.length > names.length) {
-        await _discardEmptyVideoProject(created);
-        if (mounted) _needFolder('The turn is too short for that step');
-        return false;
-      }
-      final images = importedImagesPath(created);
-      var number = 1;
-      for (final index in indexes) {
-        await File(path.join(analysisDirectory.path, names[index])).copy(
-          path.join(images, 'frame_${number.toString().padLeft(4, '0')}.jpg'),
+      final step = await showTurntableDegreeDialog(context, analysis: analysis);
+      final indexes = analysis.selections[step];
+      if (!mounted || indexes == null) return false;
+      setState(() {
+        status = 'Saving ${indexes.length} photos…';
+        busyFolder = created;
+      });
+      final export = await _runTurntableVideo(executable, [
+        ...videoArguments,
+        '--frames',
+        indexes.join(','),
+        '--output',
+        importedImagesPath(created),
+      ]);
+      if (!mounted || stop) return false;
+      if (export.exitCode != 0) {
+        error = _turntableVideoError(
+          export,
+          'The selected video frames could not be saved.',
         );
-        number++;
+        return false;
       }
+      await File(path.join(created, turntableCaptureFileName)).writeAsString(
+        jsonEncode({
+          'angles_degrees': [
+            for (final index in indexes) analysis.frameAnglesDegrees[index],
+          ],
+          'tilt_degrees': analysis.tiltDegrees,
+          'roll_degrees': analysis.rollDegrees,
+        }),
+      );
+      imported = true;
       return true;
+    } on ProcessException catch (failure) {
+      error = failure.message;
+      return false;
+    } on FileSystemException catch (failure) {
+      error = failure.message;
+      return false;
     } finally {
-      if (analysisDirectory.existsSync()) {
-        await analysisDirectory.delete(recursive: true);
+      if (mounted) {
+        setState(() {
+          status = '';
+          busyFolder = null;
+        });
       }
+      if (!imported) await _discardEmptyVideoProject(created);
+      if (mounted && error != null) _needFolder(error);
     }
+  }
+
+  Future<ProcessResult> _runTurntableVideo(
+    String executable,
+    List<String> arguments,
+  ) async {
+    final process = await Process.start(executable, arguments);
+    widget.model.runningProcesses.add(process);
+    if (stop || !mounted) process.kill();
+    try {
+      final stdout = process.stdout
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .join();
+      final stderr = process.stderr
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .join();
+      return ProcessResult(
+        process.pid,
+        await process.exitCode,
+        await stdout,
+        await stderr,
+      );
+    } finally {
+      widget.model.runningProcesses.remove(process);
+    }
+  }
+
+  String _turntableVideoError(ProcessResult result, String fallback) {
+    final detail = (result.stderr as String).trim();
+    return detail.isEmpty ? fallback : detail;
   }
 
   /// Removes a video project that never received a frame, so the name can be
@@ -967,6 +1020,8 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       onSelect: (folder) => _selectProject(folder),
       onNew: _newProject,
       onOpen: _openProjectFolder,
+      onRefresh: _loadProjects,
+      refreshing: _refreshingProjects,
       onVideo: _selectVideo,
       onRename: editable ? _renameProject : null,
       onRemove: selected && !busy ? _removeProject : null,

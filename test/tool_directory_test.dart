@@ -19,6 +19,52 @@ void main() {
 
   String at(String name) => path.join(root.path, name);
 
+  test('the macOS tool installer copies both turntable scripts', () async {
+    final repo = Directory.current.path;
+    final commands = Directory(at('commands'))..createSync();
+    final tools = at('Installed tools');
+    final stubs = {
+      'sysctl': 'printf "1\\n"',
+      'brew': 'exit 74',
+      'mkdir': r'''
+shift
+for directory in "$@"; do
+  case "$directory" in
+    "$SPG_TEST_ROOT"/*) ;;
+    *) exit 73 ;;
+  esac
+done
+exec /bin/mkdir -p "$@"
+''',
+    };
+    for (final entry in stubs.entries) {
+      final command = File(path.join(commands.path, entry.key));
+      await command.writeAsString('#!/bin/sh\n${entry.value}\n');
+      expect((await Process.run('chmod', ['+x', command.path])).exitCode, 0);
+    }
+
+    final result = await Process.run(
+      '/bin/bash',
+      [path.join(repo, 'macos_compilation_scripts', 'build_tools.sh')],
+      workingDirectory: root.path,
+      environment: {
+        'SIMPLE_PHOTOGRAMMETRY_EXECUTABLE_DIRECTORY': tools,
+        'WORK_DIR': at('build'),
+        'SPG_TEST_ROOT': root.path,
+        'PATH': '${commands.path}:/usr/bin:/bin',
+      },
+    );
+
+    // Stop before downloading or building native tools.
+    expect(result.exitCode, 74, reason: '${result.stdout}\n${result.stderr}');
+    for (final script in ['turntable_masks.py', 'turntable_poses.py']) {
+      expect(
+        File(path.join(tools, script)).readAsBytesSync(),
+        File(path.join(repo, 'python', script)).readAsBytesSync(),
+      );
+    }
+  }, skip: !Platform.isMacOS);
+
   void plant(String directory, {List<String> tools = _tools}) {
     for (final tool in tools) {
       final file = File(path.join(directory, tool));

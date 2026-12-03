@@ -13,6 +13,8 @@ class ProjectList extends StatelessWidget {
     required this.onSelect,
     required this.onNew,
     required this.onOpen,
+    this.onRefresh,
+    this.refreshing = false,
     this.onVideo,
     this.onRename,
     this.onRemove,
@@ -25,6 +27,8 @@ class ProjectList extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onNew;
   final VoidCallback onOpen;
+  final VoidCallback? onRefresh;
+  final bool refreshing;
   final VoidCallback? onVideo;
   final VoidCallback? onRename;
   final VoidCallback? onRemove;
@@ -40,10 +44,23 @@ class ProjectList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'Projects',
-              style: TextStyle(color: cream, fontSize: 18),
+            padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Projects',
+                    style: TextStyle(color: cream, fontSize: 18),
+                  ),
+                ),
+                if (onRefresh != null)
+                  IconButton(
+                    tooltip: 'Refresh projects',
+                    color: cream,
+                    onPressed: refreshing ? null : onRefresh,
+                    icon: const Icon(Icons.refresh, size: 20),
+                  ),
+              ],
             ),
           ),
           Padding(

@@ -6,8 +6,12 @@ one circle around the disk's axis.
 """
 
 import argparse
+import contextlib
+import io
+import json
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -32,12 +36,6 @@ def ellipse_of_mask(mask):
     major = 2.0 * math.sqrt(max(float(values[1]), 1e-9))
     axis = vectors[:, 1]
     return cx, cy, major, minor, axis
-
-
-def align_axis(axis, reference):
-    if float(np.dot(axis, reference)) < 0:
-        return -axis
-    return axis
 
 
 def ellipse_phi(x, y, cx, cy, axis, major, minor):
@@ -191,6 +189,15 @@ def _moving_disk(frames):
     contour = max(contours, key=cv2.contourArea)
     if len(contour) < 5:
         raise SystemExit("the turn could not be read from the optical flow")
+    cx, cy, major, minor, axis = _fit_ellipse(contour)
+    if major < 8.0 or minor / major < 0.25:
+        raise SystemExit("the turn could not be read from the optical flow")
+    return cx, cy, major, minor, axis
+
+
+def _fit_ellipse(contour):
+    import cv2
+
     (cx, cy), (side_w, side_h), angle = cv2.fitEllipse(contour)
     theta = math.radians(float(angle))
     # RotatedRect.angle is the width side, clockwise from +x in image coordinates.
@@ -204,8 +211,6 @@ def _moving_disk(frames):
         major = float(side_w) / 2.0
         minor = float(side_h) / 2.0
         axis = width_axis
-    if major < 8.0 or minor / major < 0.25:
-        raise SystemExit("the turn could not be read from the optical flow")
     return float(cx), float(cy), major, minor, axis
 
 
@@ -240,19 +245,22 @@ def rotation_angles_from_steps(steps):
     return angles
 
 
-def look_at(eye):
-    """World-to-camera rotation and translation. The camera looks at the origin."""
-    eye = np.asarray(eye, dtype=np.float64)
-    forward = -eye / np.linalg.norm(eye)
-    up = np.array([0.0, 1.0, 0.0])
-    right = np.cross(forward, up)
-    if np.linalg.norm(right) < 1e-8:
-        right = np.cross(forward, np.array([1.0, 0.0, 0.0]))
-    right = right / np.linalg.norm(right)
-    down = np.cross(forward, right)
-    rotation = np.stack([right, down, forward], axis=0)
-    translation = -rotation @ eye
-    return rotation, translation
+def camera_rotation(angle, tilt, roll):
+    """World-to-camera rotation with the table in XY and its normal along +Z."""
+    cos_tilt = math.cos(tilt)
+    sin_tilt = math.sin(tilt)
+    # COLMAP looks along +Z in camera coordinates, with image Y pointing down.
+    initial = np.array(
+        [[0, 1, 0], [cos_tilt, 0, -sin_tilt], [-sin_tilt, 0, -cos_tilt]]
+    )
+    # Positive optical flow angles are clockwise on the image, so the disk
+    # turns by -angle in the right-handed world coordinates.
+    c = math.cos(-angle)
+    s = math.sin(-angle)
+    turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    c, s = math.cos(roll), math.sin(roll)
+    image_roll = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    return image_roll @ initial @ turn
 
 
 def quaternion(rotation):
@@ -285,19 +293,7 @@ def quaternion(rotation):
     return w, x, y, z
 
 
-def orbit(angle, tilt, distance):
-    """Camera position after the disk has turned by angle radians."""
-    eye = np.array(
-        [distance * math.sin(tilt), 0.0, distance * math.cos(tilt)],
-        dtype=np.float64,
-    )
-    c = math.cos(-angle)
-    s = math.sin(-angle)
-    turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], dtype=np.float64)
-    return turn @ eye
-
-
-def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, distance):
+def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, distance, roll=0.0):
     destination = Path(folder)
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "cameras.txt").write_text(
@@ -311,11 +307,10 @@ def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, dista
         "#   POINTS2D[] as (X, Y, POINT3D_ID)",
     ]
     for index, (name, angle) in enumerate(zip(names, angles), start=1):
-        rotation, translation = look_at(orbit(angle, tilt, distance))
-        w, x, y, z = quaternion(rotation)
+        w, x, y, z = quaternion(camera_rotation(angle, tilt, roll))
         lines.append(
             f"{index} {w:.8f} {x:.8f} {y:.8f} {z:.8f} "
-            f"{translation[0]:.8f} {translation[1]:.8f} {translation[2]:.8f} 1 {name}"
+            f"0 0 {distance:.8f} 1 {name}"
         )
         lines.append("")
     (destination / "images.txt").write_text("\n".join(lines) + "\n")
@@ -333,64 +328,246 @@ def photos(directory):
     return names
 
 
-def _load_gray(path, longest=360):
-    image = Image.open(path).convert("L")
-    width, height = image.size
-    scale = longest / max(width, height)
-    if scale < 1:
-        image = image.resize(
-            (max(1, int(width * scale)), max(1, int(height * scale))),
-            Image.Resampling.BILINEAR,
+def _video_frames(path):
+    import cv2
+
+    capture = cv2.VideoCapture(path)
+    try:
+        if not capture.isOpened():
+            raise ValueError("OpenCV could not open the video")
+        fps = capture.get(cv2.CAP_PROP_FPS)
+        index = 0
+        last_time = -1.0
+        while True:
+            ok, frame = capture.read()
+            if not ok:
+                return
+            time = capture.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+            if not math.isfinite(time) or time <= last_time:
+                if not math.isfinite(fps) or fps <= 0:
+                    raise ValueError("OpenCV could not read the video timestamps")
+                time = last_time + 1 / fps
+            yield index, time, frame
+            index += 1
+            last_time = time
+    finally:
+        capture.release()
+
+
+def _rim_ellipse(frames, motion):
+    import cv2
+
+    cx, cy, major, minor, axis = motion
+    samples = np.linspace(0, len(frames) - 1, min(25, len(frames)), dtype=int)
+    median = np.median([frames[index] for index in samples], axis=0).astype(np.uint8)
+    edges = cv2.Canny(cv2.GaussianBlur(median, (3, 3), 0), 35, 105)
+    contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    # Prefer a continuous stationary edge around the moving part of the disk.
+    for contour in sorted(contours, key=len, reverse=True):
+        if len(contour) < max(5, 4 * major):
+            break
+        x, y, a, b, direction = _fit_ellipse(contour)
+        if (
+            math.hypot(x - cx, y - cy) < 0.15 * major
+            and 0.8 * major <= a <= 1.35 * major
+            and 0.8 * minor <= b <= 1.35 * minor
+        ):
+            return x, y, a, b, direction
+    return motion
+
+
+def _find_revolution(frames, progress, mask):
+    import cv2
+    from scipy.signal import find_peaks
+
+    # The first frame can precede the start of motion. Skip the leading stills.
+    changes = np.diff(progress)
+    positive = changes[changes > 0]
+    if not positive.size:
+        return None
+    moving = np.flatnonzero(changes > 0.25 * np.median(positive))
+    start = int(moving[0])
+    lower_angle, upper_angle = 342, 405
+    if progress[-1] - progress[start] < 355:
+        return None
+
+    # Match textures near the first expected 360° return. Limiting the search
+    # to this window rejects the earlier repeats from symmetrical objects.
+    anchors_end = min(progress[start] + 90, progress[-1] - lower_angle)
+    last_anchor = max(start, int(np.searchsorted(progress, anchors_end, side="right")) - 1)
+    anchors = np.linspace(start, last_anchor, min(12, last_anchor - start + 1), dtype=int)
+    inside = mask[::2, ::2] > 0
+    descriptors = {}
+
+    def descriptor(index):
+        if index not in descriptors:
+            image = cv2.pyrDown(frames[index])
+            low = cv2.GaussianBlur(image, (9, 9), 0)
+            values = image[inside].astype(np.float32) - low[inside]
+            values -= values.mean()
+            descriptors[index] = cv2.normalize(values, None).reshape(-1)
+        return descriptors[index]
+
+    best = None
+    best_score = -math.inf
+    for anchor in anchors:
+        lower, upper = np.searchsorted(
+            progress, progress[anchor] + np.array([lower_angle, upper_angle])
         )
-    return np.array(image)
+        if upper - lower < 3:
+            continue
+        reference = descriptor(anchor)
+        scores = [np.dot(reference, descriptor(index)) for index in range(lower, upper)]
+        peaks, _ = find_peaks(scores, height=0.4, prominence=0.08)
+        for peak in peaks:
+            index = lower + peak
+            phase_error = abs(progress[index] - progress[anchor] - 360)
+            score = scores[peak] - phase_error / 200
+            if score > best_score:
+                best = int(anchor), int(index)
+                best_score = score
+    if best is not None:
+        return best
+    end = int(np.searchsorted(progress, progress[start] + 360))
+    return (start, end) if end < len(frames) else None
 
 
-def analyze_turn(images):
-    """Angles, in degrees, from frames of a fixed camera. No prepared masks."""
-    names = photos(images)
-    if len(names) < 2:
-        raise SystemExit("need at least two frames")
-    grays = [_load_gray(Path(images) / name, longest=640) for name in names]
-    cx, cy, major, minor, axis = _moving_disk(grays)
-    ratio = min(minor / major, 1.0)
-    tilt = math.acos(ratio)
-    mask = _annulus_mask(grays[0].shape, cx, cy, axis, major, minor)
-    steps = rotation_steps(grays, cx, cy, axis, major, minor, mask)
-    degrees = [angle * 180.0 / math.pi for angle in rotation_angles_from_steps(steps)]
-    return degrees, tilt * 180.0 / math.pi
+def _select_video_frames(progress, start, end, step):
+    # The end frame repeats angle zero and is reserved for timing the turn.
+    angles = (progress[start:end] - progress[start]) * 360 / (progress[end] - progress[start])
+    targets = np.arange(0, 360, step)
+    right = np.minimum(np.searchsorted(angles, targets), len(angles) - 1)
+    left = np.maximum(right - 1, 0)
+    offsets = np.where(targets - angles[left] <= angles[right] - targets, left, right)
+    indexes = [int(start + offset) for offset in offsets]
+    return indexes if len(set(indexes)) == len(targets) else []
 
 
-def measure(images, masks):
+def analyze_video(video):
+    import cv2
+
+    # Disk-backed grayscale frames keep random access for the fit and the
+    # repeat search without keeping the entire clip in Python's heap.
+    times = []
+    shape = None
+    with tempfile.TemporaryFile() as pixels:
+        with contextlib.closing(_video_frames(video)) as video_frames:
+            for _, time, frame in video_frames:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                height, width = gray.shape
+                scale = min(1, 640 / max(width, height))
+                if scale < 1:
+                    gray = cv2.resize(
+                        gray, (max(1, round(width * scale)), max(1, round(height * scale))),
+                        interpolation=cv2.INTER_AREA,
+                    )
+                if shape is None:
+                    shape = gray.shape
+                if gray.shape != shape:
+                    raise ValueError("The video changes resolution between frames")
+                pixels.write(gray.tobytes())
+                times.append(time)
+        if len(times) < 2:
+            raise ValueError("The video needs at least two frames")
+        pixels.flush()
+        frames = np.memmap(pixels, dtype=np.uint8, mode="r", shape=(len(times), *shape))
+        return _analyze_video_frames(frames, times)
+
+
+def _analyze_video_frames(frames, times):
+    cx, cy, major, minor, axis = _rim_ellipse(frames, _moving_disk(frames))
+    tilt = math.degrees(math.acos(min(minor / major, 1.0)))
+    roll = math.degrees(0.5 * math.atan2(2 * axis[0] * axis[1], axis[0] ** 2 - axis[1] ** 2))
+    mask = _annulus_mask(frames[0].shape, cx, cy, axis, major, minor)
+    steps = rotation_steps(frames, cx, cy, axis, major, minor, mask)
+    angles = np.rad2deg(rotation_angles_from_steps(steps))
+    direction = float(np.sign(angles[-1]))
+    progress = np.maximum.accumulate(angles * direction)
+    revolution = _find_revolution(frames, progress, mask)
+    period, selections, frame_angles = None, {}, []
+    if revolution is not None:
+        start, end = revolution
+        period = times[end] - times[start]
+        selections = {
+            step: _select_video_frames(progress, start, end, step)
+            for step in (3, 4, 5, 10)
+        }
+        scale = direction * 360 / (progress[end] - progress[start])
+        frame_angles = ((progress - progress[start]) * scale).tolist()
+    return {
+        "period_seconds": period,
+        "tilt_degrees": tilt,
+        "roll_degrees": roll,
+        "turn_degrees": float(progress[-1]),
+        "selections": selections,
+        "frame_angles_degrees": frame_angles,
+    }
+
+
+def export_video_frames(video, indexes, output):
+    import cv2
+
+    if not indexes or sorted(set(indexes)) != indexes or indexes[0] < 0:
+        raise ValueError("Choose distinct video frame indexes in ascending order")
+    target = Path(output)
+    target.mkdir(parents=True, exist_ok=True)
+    saved = 0
+    with contextlib.closing(_video_frames(video)) as frames:
+        for index, _, frame in frames:
+            if index == indexes[saved]:
+                file = target / f"frame_{saved + 1:04d}.jpg"
+                if not cv2.imwrite(str(file), frame):
+                    raise ValueError(f"OpenCV could not write {file}")
+                saved += 1
+                if saved == len(indexes):
+                    return
+    raise ValueError(f"The video ended after exporting {saved} of {len(indexes)} frames")
+
+
+def measure(images, masks, capture=None):
     names = photos(images)
     if len(names) < 2:
         raise SystemExit("need at least two frames")
     ellipses = []
     grays = []
     width = height = None
-    reference = None
     feature_mask = None
     for name in names:
         mask = np.array(Image.open(Path(masks) / f"{name}.png").convert("L"))
-        image = Image.open(Path(images) / name).convert("L")
-        if width is None:
-            width, height = image.size
+        with Image.open(Path(images) / name) as image:
+            if width is None:
+                width, height = image.size
+            if capture is None:
+                grays.append(np.array(image.convert("L")))
+        if feature_mask is None and capture is None:
             feature_mask = _eroded_mask(mask)
-        gray = np.array(image)
-        cx, cy, major, minor, axis = ellipse_of_mask(mask)
-        if reference is None:
-            reference = axis
-        axis = align_axis(axis, reference)
-        ellipses.append((cx, cy, major, minor, axis))
-        grays.append(gray)
+        ellipses.append(ellipse_of_mask(mask))
     centers = np.median(np.array([item[:4] for item in ellipses]), axis=0)
     cx, cy, major, minor = [float(value) for value in centers]
-    axis = ellipses[0][4]
-    ratio = min(minor / major, 1.0)
-    tilt = math.acos(ratio)
+    if capture is None:
+        # Near-circular masks contribute less to the average of the undirected axes.
+        roll_x, roll_y = 0.0, 0.0
+        for _, _, a, b, (x, y) in ellipses:
+            weight = (a - b) / a
+            roll_x += weight * (x * x - y * y)
+            roll_y += weight * 2 * x * y
+        roll = 0.5 * math.atan2(roll_y, roll_x)
+        axis = np.array([math.cos(roll), math.sin(roll)])
+        tilt = math.acos(min(minor / major, 1.0))
+        steps = rotation_steps(grays, cx, cy, axis, major, minor, feature_mask)
+        angles = rotation_angles_from_steps(steps)
+    else:
+        measured = capture["angles_degrees"]
+        expected = [f"frame_{index:04d}" for index in range(1, len(measured) + 1)]
+        if [Path(name).stem for name in names] != expected:
+            raise ValueError("The source photos do not match the saved video angles")
+        angles = [math.radians(angle) for angle in measured]
+        tilt = math.radians(capture["tilt_degrees"])
+        roll = math.radians(capture["roll_degrees"])
+        if not all(math.isfinite(value) for value in [tilt, roll, *angles]):
+            raise ValueError("The saved video angles must be finite")
     focal = 1.2 * max(width, height)
     distance = focal / major
-    steps = rotation_steps(grays, cx, cy, axis, major, minor, feature_mask)
-    angles = rotation_angles_from_steps(steps)
     return {
         "names": names,
         "angles": angles,
@@ -400,6 +577,7 @@ def measure(images, masks):
         "cy": cy,
         "focal": focal,
         "tilt": tilt,
+        "roll": roll,
         "distance": distance,
         "major": major,
     }
@@ -429,7 +607,139 @@ def _spoked_disk(size, cx, cy, major, minor, count, step):
     return frames
 
 
+def _model_projections(folder, point):
+    projections = []
+    for line in (Path(folder) / "images.txt").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        _, w, x, y, z, tx, ty, tz, _, _ = line.split()
+        vector = np.array([float(x), float(y), float(z)])
+        # Rotate by the exported COLMAP quaternion, then apply translation.
+        twice_cross = 2 * np.cross(vector, point)
+        camera = point + float(w) * twice_cross + np.cross(vector, twice_cross)
+        camera += np.array([float(tx), float(ty), float(tz)])
+        projections.append(camera[:2] / camera[2])
+    return projections
+
+
+def _check_camera_model():
+    names = ["zero.jpg", "forward.jpg", "backward.jpg"]
+    angles = [0, math.pi / 2, -math.pi / 2]
+    with tempfile.TemporaryDirectory() as folder:
+        write_model(folder, names, angles, 128, 96, 64, 48, 100, math.pi / 3, 4)
+        axis = _model_projections(folder, np.array([0.0, 0.0, 1.0]))
+        np.testing.assert_allclose(axis, [[0, -math.sqrt(3) / 7]] * 3, atol=1e-7)
+        marker = _model_projections(folder, np.array([0.0, 1.0, 0.0]))
+        np.testing.assert_allclose(
+            marker,
+            [[0.25, 0], [0, 1 / (8 - math.sqrt(3))], [0, -1 / (8 + math.sqrt(3))]],
+            atol=1e-7,
+        )
+
+
+def _check_measured_roll(frames, mask):
+    with tempfile.TemporaryDirectory() as folder:
+        images, masks, model = (Path(folder) / name for name in ("images", "masks", "model"))
+        images.mkdir()
+        masks.mkdir()
+        size = (mask.shape[1] * 2, mask.shape[0] * 2)
+        rolled_mask = Image.fromarray(mask).resize(size, resample=Image.Resampling.NEAREST)
+        rolled_mask = rolled_mask.rotate(-30, resample=Image.Resampling.NEAREST)
+        for index, frame in enumerate(frames):
+            name = f"frame_{index:03d}.png"
+            image = Image.fromarray(frame).resize(size, resample=Image.Resampling.BILINEAR)
+            image.rotate(-30, resample=Image.Resampling.BILINEAR).save(images / name)
+            rolled_mask.save(masks / f"{name}.png")
+        assert main(["--images", str(images), "--masks", str(masks), "--output", str(model)]) == 0
+        axis = np.array(_model_projections(model, np.array([0.0, 0.0, 1.0])))
+        direction = axis / np.linalg.norm(axis, axis=1, keepdims=True)
+        # The projected table normal points 30 degrees clockwise from image up.
+        np.testing.assert_allclose(direction, [[0.5, -math.sqrt(3) / 2]] * len(frames), atol=0.025)
+
+
+def _write_test_video(video, frames):
+    import cv2
+
+    height, width = frames[0].shape
+    writer = cv2.VideoWriter(video, cv2.VideoWriter_fourcc(*"MJPG"), 30, (width, height))
+    assert writer.isOpened(), "OpenCV could not create the test video"
+    try:
+        for frame in frames:
+            writer.write(cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR))
+    finally:
+        writer.release()
+
+
+def _check_video_sampling():
+    with tempfile.TemporaryDirectory() as folder:
+        video = str(Path(folder) / "disk.avi")
+        size = 220
+        frames = _spoked_disk(size, 110, 108, 52, 36, 210, math.tau / 180)
+        _write_test_video(video, frames)
+
+        with contextlib.redirect_stdout(io.StringIO()) as report:
+            assert main(["--video", video, "--analyze"]) == 0
+        analysis = json.loads(report.getvalue())
+        assert abs(analysis["period_seconds"] - 6) < 0.2, analysis["period_seconds"]
+        assert abs(analysis["tilt_degrees"] - 46.2) < 5, analysis["tilt_degrees"]
+        for step, count in [(3, 120), (4, 90), (5, 72), (10, 36)]:
+            chosen = analysis["selections"][str(step)]
+            assert len(chosen) == count and sorted(set(chosen)) == chosen
+            actual = np.abs([analysis["frame_angles_degrees"][index] for index in chosen])
+            np.testing.assert_allclose(actual, np.arange(0, 360, step), atol=1.8)
+        sparse_video = str(Path(folder) / "sparse.avi")
+        _write_test_video(sparse_video, frames[::3])
+        sparse = analyze_video(sparse_video)
+        assert abs(sparse["period_seconds"] - 2) < 0.15
+        assert all(not sparse["selections"][step] for step in (3, 4, 5))
+        assert len(sparse["selections"][10]) == 36
+        output = Path(folder) / "photos"
+        indexes = ",".join(map(str, analysis["selections"]["10"]))
+        assert main(["--video", video, "--frames", indexes, "--output", str(output)]) == 0
+        assert len(list(output.glob("frame_*.jpg"))) == 36
+        masks = Path(folder) / "masks"
+        masks.mkdir()
+        # A round mask has no tilt estimate and no texture to track. Use the
+        # measured video angles and camera orientation to place the views.
+        yy, xx = np.mgrid[0:size, 0:size]
+        mask = Image.fromarray((255 * (((xx - 110) ** 2 + (yy - 108) ** 2) <= 52 ** 2)).astype(np.uint8))
+        for image in output.iterdir():
+            mask.save(masks / f"{image.name}.png")
+        capture = Path(folder) / "turntable_capture.json"
+        capture.write_text(json.dumps({
+            "angles_degrees": list(range(0, 360, 10)),
+            "tilt_degrees": 60,
+            "roll_degrees": 0,
+        }))
+        model = Path(folder) / "model"
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert main(["--images", str(output), "--masks", str(masks), "--output", str(model),
+                         "--capture", str(capture)]) == 0
+        marker = _model_projections(model, np.array([0.0, 1.0, 0.0]))
+        assert len(marker) == 36
+        assert marker[0][0] > 0 and abs(marker[0][1]) < 1e-7
+        assert abs(marker[9][0]) < 1e-7 and marker[9][1] > 0
+        assert marker[18][0] < 0 and abs(marker[18][1]) < 1e-7
+
+
+def _check_partial_revolution():
+    size = 120
+    yy, xx = np.mgrid[0:size, 0:size] - size // 2
+    radius = np.hypot(xx, yy)
+    angle = np.arctan2(yy, xx)
+    ring = (radius >= 20) & (radius <= 50)
+    # Twelve identical marks make 330 degrees look like a full revolution.
+    frames = [
+        np.where(ring & (np.cos(12 * (angle - math.radians(degree))) > 0.6), 220, 30).astype(np.uint8)
+        for degree in range(336)
+    ]
+    assert _find_revolution(frames, np.arange(336), (ring * 255).astype(np.uint8)) is None
+
+
 def check():
+    _check_camera_model()
+    _check_video_sampling()
+    _check_partial_revolution()
     size = 220
     cx, cy = 110, 108
     major, minor = 52.0, 36.0
@@ -444,6 +754,7 @@ def check():
     assert abs(found[1] - cy) < 2
     assert abs(found[2] - major) < 4
     frames = _spoked_disk(size, cx, cy, major, minor, count, step)
+    _check_measured_roll(frames, mask)
     fit_cx, fit_cy, fit_major, fit_minor, fit_axis = _moving_disk(frames)
     assert abs(fit_cx - cx) < 8, fit_cx
     assert abs(fit_cy - cy) < 8, fit_cy
@@ -464,10 +775,6 @@ def check():
     )
     assert sum(back_steps) < 0
     assert abs(abs(sum(back_steps) - step) - 2 * math.pi) < 0.15 * 2 * math.pi, sum(back_steps)
-    eye = orbit(0.0, 0.0, 4.0)
-    rotation, translation = look_at(eye)
-    center = rotation @ np.zeros(3) + translation
-    assert abs(center[0]) < 1e-6 and abs(center[1]) < 1e-6
     print("ok")
 
 
@@ -476,28 +783,32 @@ def main(argv):
         check()
         return 0
     parser = argparse.ArgumentParser()
-    parser.add_argument("--images", required=True)
+    sources = parser.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--images")
+    sources.add_argument("--video")
     parser.add_argument("--masks")
     parser.add_argument("--output")
     parser.add_argument("--analyze", action="store_true")
+    parser.add_argument("--frames")
+    parser.add_argument("--capture")
     args = parser.parse_args(argv)
-    if args.analyze:
+    if args.video:
         try:
-            degrees, tilt = analyze_turn(args.images)
-        except SystemExit:
-            raise
+            if args.analyze:
+                print(json.dumps(analyze_video(args.video)), flush=True)
+            elif args.frames and args.output:
+                export_video_frames(args.video, [int(index) for index in args.frames.split(",")], args.output)
+            else:
+                parser.error("--video requires --analyze or both --frames and --output")
         except Exception as error:
             print(error, file=sys.stderr)
             return 1
-        span = degrees[-1] - degrees[0]
-        text = " ".join(f"{value:.3f}" for value in degrees)
-        print(f"turn {span:.1f} tilt {tilt:.1f}", flush=True)
-        print(f"degrees {text}", flush=True)
         return 0
     if not args.masks or not args.output:
         parser.error("--masks and --output are required")
     try:
-        measured = measure(args.images, args.masks)
+        capture = json.loads(Path(args.capture).read_text()) if args.capture else None
+        measured = measure(args.images, args.masks, capture)
         write_model(
             args.output,
             measured["names"],
@@ -509,6 +820,7 @@ def main(argv):
             measured["focal"],
             measured["tilt"],
             measured["distance"],
+            roll=measured["roll"],
         )
     except SystemExit:
         raise

@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:image/image.dart' as raster;
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
@@ -12,6 +14,24 @@ const turntableHint =
 /// COLMAP looks for this name beside ImageReader.mask_path. Black pixels are
 /// ignored. The extra `.png` is required even when the photo is already a PNG.
 String colmapMaskName(String imageName) => '$imageName.png';
+
+const openMvsMasksFolderName = 'openmvs_masks';
+
+String openMvsMaskName(String imageName) =>
+    '${path.basenameWithoutExtension(imageName)}.mask.png';
+
+/// COLMAP interpolates the masks when undistorting and can save them as JPEG.
+/// OpenMVS needs a discrete label of 0 for every background pixel.
+void writeOpenMvsMasks(String source, String destination, List<String> names) {
+  for (final name in names) {
+    final file = File(path.join(source, name));
+    final decoded = raster.decodeImage(file.readAsBytesSync());
+    if (decoded == null) throw FormatException('Could not read mask for $name');
+    final binary = raster.luminanceThreshold(decoded).convert(numChannels: 1);
+    File(path.join(destination, openMvsMaskName(name)))
+        .writeAsBytesSync(raster.encodePng(binary));
+  }
+}
 
 class MaskProgress {
   const MaskProgress(this.done, this.total);
@@ -262,60 +282,85 @@ String? findTurntablePosesScript({
   return null;
 }
 
-/// Frames nearest each [stepDegrees] of the measured turn, in order.
-List<int> indexesForDegreeStep(List<double> degrees, double stepDegrees) {
-  if (degrees.length < 2 || stepDegrees <= 0) return const [];
-  final span = degrees.last - degrees.first;
-  if (span.abs() < stepDegrees) return const [0];
-  final sign = span > 0 ? 1.0 : -1.0;
-  final chosen = <int>[0];
-  var cursor = 0;
-  final count = span.abs() ~/ stepDegrees;
-  for (var step = 1; step <= count; step++) {
-    final target = degrees.first + sign * step * stepDegrees;
-    var best = cursor;
-    var bestError = (degrees[cursor] - target).abs();
-    for (var index = cursor + 1; index < degrees.length; index++) {
-      final error = (degrees[index] - target).abs();
-      if (error <= bestError) {
-        bestError = error;
-        best = index;
-      } else {
-        break;
-      }
-    }
-    if (best != chosen.last) chosen.add(best);
-    cursor = best;
-  }
-  return chosen;
-}
+const turntableFrameCounts = {3: 120, 4: 90, 5: 72, 10: 36};
+const turntableCaptureFileName = 'turntable_capture.json';
 
 class TurnAnalysis {
-  const TurnAnalysis({required this.turnDegrees, required this.degrees});
+  const TurnAnalysis({
+    required this.turnDegrees,
+    required this.periodSeconds,
+    required this.tiltDegrees,
+    required this.rollDegrees,
+    required this.selections,
+    required this.frameAnglesDegrees,
+  });
 
   final double turnDegrees;
-  final List<double> degrees;
+  final double? periodSeconds;
+  final double tiltDegrees;
+  final double rollDegrees;
+  final Map<int, List<int>> selections;
+  final List<double> frameAnglesDegrees;
 }
 
-/// `turn 621.0 tilt 45.9` and `degrees 0.000 1.200 ...` from the pose script.
 TurnAnalysis? parseTurnAnalysis(String text) {
-  double? turn;
-  List<double>? degrees;
-  for (final raw in text.split(RegExp(r'\r?\n'))) {
-    final line = raw.trim();
-    if (line.startsWith('turn ')) {
-      final parts = line.split(RegExp(r'\s+'));
-      if (parts.length >= 2) turn = double.tryParse(parts[1]);
-    } else if (line.startsWith('degrees ')) {
-      degrees = [
-        for (final part in line.substring('degrees '.length).split(' '))
-          if (part.isNotEmpty) double.tryParse(part) ?? double.nan,
-      ];
-      if (degrees.any((value) => value.isNaN)) return null;
-    }
+  final Object? report;
+  try {
+    report = jsonDecode(text);
+  } on FormatException {
+    return null;
   }
-  if (turn == null || degrees == null || degrees.length < 2) return null;
-  return TurnAnalysis(turnDegrees: turn, degrees: degrees);
+  if (report is! Map<String, dynamic>) return null;
+  final turn = report['turn_degrees'];
+  final period = report['period_seconds'];
+  final tilt = report['tilt_degrees'];
+  final roll = report['roll_degrees'];
+  final frames = report['selections'];
+  final angles = report['frame_angles_degrees'];
+  if (turn is! num ||
+      !turn.isFinite ||
+      (period != null && (period is! num || !period.isFinite || period <= 0)) ||
+      tilt is! num ||
+      !tilt.isFinite ||
+      roll is! num ||
+      !roll.isFinite ||
+      frames is! Map<String, dynamic> ||
+      angles is! List) {
+    return null;
+  }
+  final frameAngles = angles
+      .whereType<num>()
+      .map((angle) => angle.toDouble())
+      .toList();
+  if (frameAngles.length != angles.length ||
+      frameAngles.any((angle) => !angle.isFinite)) {
+    return null;
+  }
+  final selections = <int, List<int>>{};
+  for (final entry in turntableFrameCounts.entries) {
+    final indexes = frames['${entry.key}'];
+    if (indexes == null || (indexes is List && indexes.isEmpty)) continue;
+    if (indexes is! List || indexes.length != entry.value) return null;
+    final selection = <int>[];
+    for (final index in indexes) {
+      if (index is! int ||
+          index < 0 ||
+          index >= frameAngles.length ||
+          (selection.isNotEmpty && index <= selection.last)) {
+        return null;
+      }
+      selection.add(index);
+    }
+    selections[entry.key] = selection;
+  }
+  return TurnAnalysis(
+    turnDegrees: turn.toDouble(),
+    periodSeconds: (period as num?)?.toDouble(),
+    tiltDegrees: tilt.toDouble(),
+    rollDegrees: roll.toDouble(),
+    selections: selections,
+    frameAnglesDegrees: frameAngles,
+  );
 }
 
 List<String> turntablePoseArguments({
@@ -323,7 +368,17 @@ List<String> turntablePoseArguments({
   required String images,
   required String masks,
   required String output,
-}) => [script, '--images', images, '--masks', masks, '--output', output];
+  String? capture,
+}) => [
+  script,
+  '--images',
+  images,
+  '--masks',
+  masks,
+  '--output',
+  output,
+  if (capture != null) ...['--capture', capture],
+];
 
 String missingTurntableScriptMessage({
   String? currentDirectory,

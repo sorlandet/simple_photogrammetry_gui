@@ -1,24 +1,73 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/projects/video_dialog.dart';
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 
 void main() {
-  test('a degree step keeps one frame at each angle', () {
-    final degrees = [0.0, 2.0, 3.2, 6.1, 9.0, 12.4];
-    expect(indexesForDegreeStep(degrees, 3), [0, 2, 3, 4, 5]);
-    expect(indexesForDegreeStep(degrees, 5), [0, 3, 4]);
-  });
+  testWidgets(
+    'the turntable dialog uses the measured period and offers debug',
+    (tester) async {
+      final analysis = parseTurnAnalysis(
+        jsonEncode({
+          'period_seconds': 7.77,
+          'tilt_degrees': 46.2,
+          'roll_degrees': -0.05,
+          'turn_degrees': 443.1,
+          'frame_angles_degrees': List.generate(250, (frame) => frame * 1.5),
+          'selections': {
+            '3': List.generate(120, (frame) => frame * 2),
+            '4': List.generate(90, (frame) => frame * 2),
+            '5': <int>[],
+            '10': List.generate(36, (frame) => 10 + frame * 6),
+          },
+        }),
+      )!;
+      int? choice;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () async {
+                  choice = await showTurntableDegreeDialog(
+                    context,
+                    analysis: analysis,
+                  );
+                },
+                child: const Text('open'),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
 
-  test('the turn report is the span and every frame angle', () {
-    final analysis = parseTurnAnalysis(
-      'turn 9.0 tilt 12.0\ndegrees 0.000 3.000 6.000 9.000\n',
-    );
-    expect(analysis?.turnDegrees, 9);
-    expect(analysis?.degrees, [0, 3, 6, 9]);
-    expect(parseTurnAnalysis('turn 1.0'), isNull);
-  });
+      expect(find.text('One revolution in 7.77 s'), findsOneWidget);
+      expect(
+        find.text('Camera tilt 46.2° from the rotation axis'),
+        findsOneWidget,
+      );
+      expect(find.text('Every 3° · 120 photos'), findsOneWidget);
+      expect(find.text('Every 4° · 90 photos'), findsOneWidget);
+      final unavailable = find.widgetWithText(
+        TextButton,
+        'Every 5° · 72 photos',
+      );
+      expect(tester.widget<TextButton>(unavailable).onPressed, isNull);
+      await tester.tap(find.text('Every 10° · 36 photos (debug)'));
+      await tester.pumpAndSettle();
+      expect(choice, 10);
+      expect(
+        analysis.selections[choice],
+        List.generate(36, (frame) => 10 + frame * 6),
+      );
+    },
+  );
 
   test('turntable neighbors follow the frame order, not the scene order', () {
     final scene = [
