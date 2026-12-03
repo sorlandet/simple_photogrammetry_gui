@@ -6,11 +6,14 @@ import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
 /// [framesPerSecond]. Otherwise [targetCount] is spread across the video.
 class VideoFrameRequest {
   const VideoFrameRequest({
+    required this.name,
     required this.perSecond,
     required this.framesPerSecond,
     required this.targetCount,
   });
 
+  /// The project name the user accepted. The view turns it into a folder name.
+  final String name;
   final bool perSecond;
   final double framesPerSecond;
   final int targetCount;
@@ -32,6 +35,7 @@ class _VideoDialog extends StatefulWidget {
 }
 
 class _VideoDialogState extends State<_VideoDialog> {
+  final TextEditingController _name = TextEditingController();
   final TextEditingController _fps = TextEditingController(text: '2');
   final TextEditingController _count = TextEditingController(text: '40');
   bool _perSecond = true;
@@ -39,12 +43,17 @@ class _VideoDialogState extends State<_VideoDialog> {
 
   @override
   void dispose() {
+    _name.dispose();
     _fps.dispose();
     _count.dispose();
     super.dispose();
   }
 
   void _choose() {
+    if (_name.text.trim().isEmpty) {
+      setState(() => _error = 'Enter a project name.');
+      return;
+    }
     if (_perSecond) {
       final fps = double.tryParse(_fps.text.trim());
       if (fps == null || fps <= 0) {
@@ -54,6 +63,7 @@ class _VideoDialogState extends State<_VideoDialog> {
       Navigator.pop(
         context,
         VideoFrameRequest(
+          name: _name.text,
           perSecond: true,
           framesPerSecond: fps,
           targetCount: int.tryParse(_count.text.trim()) ?? 40,
@@ -69,6 +79,7 @@ class _VideoDialogState extends State<_VideoDialog> {
     Navigator.pop(
       context,
       VideoFrameRequest(
+        name: _name.text,
         perSecond: false,
         framesPerSecond: double.tryParse(_fps.text.trim()) ?? 2,
         targetCount: count,
@@ -92,6 +103,22 @@ class _VideoDialogState extends State<_VideoDialog> {
         children: [
           Text(cameraMovementHint, style: TextStyle(color: text)),
           const SizedBox(height: 16),
+          TextField(
+            controller: _name,
+            autofocus: true,
+            style: TextStyle(color: text),
+            decoration: InputDecoration(
+              labelText: 'Project name',
+              labelStyle: TextStyle(color: muted),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: muted),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: teal),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
               TextButton(
@@ -112,7 +139,6 @@ class _VideoDialogState extends State<_VideoDialog> {
           ),
           TextField(
             controller: _perSecond ? _fps : _count,
-            autofocus: true,
             keyboardType: TextInputType.number,
             style: TextStyle(color: text),
             decoration: InputDecoration(

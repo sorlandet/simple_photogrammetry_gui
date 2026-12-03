@@ -17,12 +17,6 @@ void main() {
     expect(isVideoName('clip.mp4.txt'), isFalse);
   });
 
-  test('a video names its project from the file name', () {
-    expect(projectNameFromVideo('/clips/My Clip.MOV'), 'My Clip');
-    expect(projectNameFromVideo('/clips/....mp4'), 'Video');
-    expect(projectNameFromVideo('/clips/con.mp4'), 'con_');
-  });
-
   test('frames per second and a target count', () {
     expect(
       extractionFps(
@@ -218,6 +212,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Select Video'), findsOneWidget);
     expect(find.text(cameraMovementHint), findsOneWidget);
+    expect(find.text('Project name'), findsOneWidget);
     expect(find.text('Frames per second'), findsWidgets);
     expect(find.text('Target count'), findsOneWidget);
 
@@ -227,25 +222,34 @@ void main() {
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('Choose video'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a project name.'), findsOneWidget);
+    expect(request, isNull);
+
+    await tester.enterText(find.byType(TextField).at(0), 'rims1');
+    await tester.enterText(find.byType(TextField).at(1), '0');
     await tester.tap(find.text('Choose video'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a number greater than zero.'), findsOneWidget);
     expect(request, isNull);
 
-    await tester.enterText(find.byType(TextField), '2');
+    await tester.enterText(find.byType(TextField).at(1), '2');
     await tester.tap(find.text('Choose video'));
     await tester.pumpAndSettle();
+    expect(request?.name, 'rims1');
     expect(request?.perSecond, isTrue);
     expect(request?.framesPerSecond, 2);
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'rims1');
     await tester.tap(find.text('Target count'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '40');
+    await tester.enterText(find.byType(TextField).at(1), '40');
     await tester.tap(find.text('Choose video'));
     await tester.pumpAndSettle();
+    expect(request?.name, 'rims1');
     expect(request?.perSecond, isFalse);
     expect(request?.targetCount, 40);
   });

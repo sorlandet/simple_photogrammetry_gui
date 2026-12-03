@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
-import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
 
 const videoExtensions = {'.mp4', '.mov'};
@@ -15,13 +14,6 @@ const cameraMovementHint =
 
 bool isVideoName(String name) =>
     videoExtensions.contains(path.extension(name).toLowerCase());
-
-/// The project folder name for a video. The extension is not part of the
-/// name. An empty result becomes "Video".
-String projectNameFromVideo(String videoPath) {
-  final name = projectNameFromText(path.basenameWithoutExtension(videoPath));
-  return name.isEmpty ? 'Video' : name;
-}
 
 /// Frames per second for the extractor. A target count needs the video
 /// length. Zero and negative numbers are refused.

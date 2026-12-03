@@ -262,6 +262,24 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     }
     final request = await showVideoDialog(context);
     if (request == null || !mounted) return;
+    final name = projectNameFromText(request.name);
+    if (name.isEmpty) {
+      _needFolder('Enter a project name');
+      return;
+    }
+    final Directory documents;
+    try {
+      documents = await getApplicationDocumentsDirectory();
+    } on MissingPlatformDirectoryException {
+      if (!mounted) return;
+      _needFolder('The Documents folder is unavailable');
+      return;
+    }
+    final projectPath = path.join(documents.path, projectsFolderName, name);
+    if (Directory(projectPath).existsSync()) {
+      _needFolder('$name is already used');
+      return;
+    }
     final chosen = await openFile(
       acceptedTypeGroups: const [
         XTypeGroup(
@@ -297,20 +315,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       _needFolder(
         missingFfmpegMessage(macOS: Platform.isMacOS, toolDirectory: tools),
       );
-      return;
-    }
-    final name = projectNameFromVideo(chosen.path);
-    final Directory documents;
-    try {
-      documents = await getApplicationDocumentsDirectory();
-    } on MissingPlatformDirectoryException {
-      if (!mounted) return;
-      _needFolder('The Documents folder is unavailable');
-      return;
-    }
-    final projectPath = path.join(documents.path, projectsFolderName, name);
-    if (Directory(projectPath).existsSync()) {
-      _needFolder('$name is already used');
       return;
     }
     final created = await createProjectDirectory(projectPath);
