@@ -83,6 +83,23 @@ int followedStageIndex({
   return stageIndexForStep(splat: splat, step: step);
 }
 
+/// Filename order, with the number in `frame_2` before `frame_10`.
+int comparePhotoNames(String a, String b) {
+  final parts = RegExp(r'\d+|\D+');
+  final left = parts.allMatches(a).map((match) => match.group(0)!).toList();
+  final right = parts.allMatches(b).map((match) => match.group(0)!).toList();
+  final count = left.length < right.length ? left.length : right.length;
+  for (var i = 0; i < count; i++) {
+    final an = int.tryParse(left[i]);
+    final bn = int.tryParse(right[i]);
+    final compared = an != null && bn != null
+        ? an.compareTo(bn)
+        : left[i].compareTo(right[i]);
+    if (compared != 0) return compared;
+  }
+  return left.length.compareTo(right.length);
+}
+
 class StageDescription {
   const StageDescription({required this.message, this.entries = const []});
 
@@ -109,7 +126,8 @@ StageDescription describeStage({
     if (folder.isEmpty) {
       return const StageDescription(message: 'No photos selected.');
     }
-    final names = photoNamesIn(folder);
+    // photoNamesIn returns a const empty list when the folder is missing.
+    final names = [...photoNamesIn(folder)]..sort(comparePhotoNames);
     if (names.isEmpty) {
       return StageDescription(
         message: 'No photos in ${path.basename(folder)}.',

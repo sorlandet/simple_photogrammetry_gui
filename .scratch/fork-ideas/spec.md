@@ -46,6 +46,7 @@ unchanged copies. Nothing from the forks was run.
 | 18 | New project from the source | photo folder, or a video once card 07 extracts the frames into that project |
 | 19 | Rename and delete a project | list actions beyond New project and Open folder |
 | 20 | Name a project and import its photos | new project asks for a name and a description, then copies the photos in |
+| 21 | Preview the source photos | thumbnails on the Sources tab |
 
 ## Considered and not carded
 

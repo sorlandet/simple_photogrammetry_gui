@@ -7,8 +7,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
+import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+
+/// A 1×1 JPEG. The thumbnail test decodes a real file.
+const _tinyJpeg = <int>[
+  0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, //
+  0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xDB, 0x00, 0x43, //
+  0x00, 0x08, 0x06, 0x06, 0x07, 0x06, 0x05, 0x08, 0x07, 0x07, 0x07, 0x09, //
+  0x09, 0x08, 0x0A, 0x0C, 0x14, 0x0D, 0x0C, 0x0B, 0x0B, 0x0C, 0x19, 0x12, //
+  0x13, 0x0F, 0x14, 0x1D, 0x1A, 0x1F, 0x1E, 0x1D, 0x1A, 0x1C, 0x1C, 0x20, //
+  0x24, 0x2E, 0x27, 0x20, 0x22, 0x2C, 0x23, 0x1C, 0x1C, 0x28, 0x37, 0x29, //
+  0x2C, 0x30, 0x31, 0x34, 0x34, 0x34, 0x1F, 0x27, 0x39, 0x3D, 0x38, 0x32, //
+  0x3C, 0x2E, 0x33, 0x34, 0x32, 0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x00, 0x01, //
+  0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xFF, 0xC4, 0x00, 0x14, 0x00, 0x01, //
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, //
+  0x00, 0x00, 0x00, 0x09, 0xFF, 0xC4, 0x00, 0x14, 0x10, 0x01, 0x00, 0x00, //
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, //
+  0x00, 0x00, 0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, //
+  0x7F, 0x00, 0xFF, 0xD9,
+];
 
 JobRecord _record({
   required String images,
@@ -132,6 +151,25 @@ void main() {
       );
       expect(sources.message, '1 photo in photos.');
       expect(sources.entries, ['a.jpg']);
+      expect(
+        describeStage(
+          stage: ProjectStage.sources,
+          outputPath: root.path,
+          imageFolder: path.join(root.path, 'gone'),
+        ).message,
+        'No photos in gone.',
+      );
+
+      await File(path.join(images.path, 'frame_10.jpg')).writeAsString('c');
+      await File(path.join(images.path, 'frame_2.jpg')).writeAsString('b');
+      expect(
+        describeStage(
+          stage: ProjectStage.sources,
+          outputPath: root.path,
+          record: record,
+        ).entries,
+        ['a.jpg', 'frame_2.jpg', 'frame_10.jpg'],
+      );
 
       expect(
         describeStage(
@@ -173,6 +211,42 @@ void main() {
       ).message,
       'Ready · textured.obj',
     );
+  });
+
+  testWidgets('a source photo opens larger', (tester) async {
+    // File IO started inside a widget test never completes. runAsync leaves
+    // the fake clock so the temp files can be written.
+    late final Directory root;
+    late final Directory images;
+    await tester.runAsync(() async {
+      root = await Directory.systemTemp.createTemp('spg-thumbs-');
+      images = Directory(path.join(root.path, 'images'))..createSync();
+      await File(path.join(images.path, 'frame_2.jpg')).writeAsBytes(_tinyJpeg);
+      await File(
+        path.join(images.path, 'frame_10.jpg'),
+      ).writeAsBytes(_tinyJpeg);
+    });
+    addTearDown(() => root.delete(recursive: true));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectStageView(
+            stage: ProjectStage.sources,
+            outputPath: root.path,
+            record: _record(images: images.path),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('2 photos in images.'), findsOneWidget);
+    expect(find.text('frame_2.jpg'), findsOneWidget);
+
+    await tester.tap(find.text('frame_2.jpg'));
+    await tester.pump();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('frame_2.jpg'), findsNWidgets(2));
   });
 
   test('the row names the mode and the status from the job file', () async {
