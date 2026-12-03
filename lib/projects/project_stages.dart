@@ -5,9 +5,19 @@ import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 
 /// One pane of a project's detail, in pipeline order. These are the files a
 /// person looks at, not the individual commands that produce them.
-enum ProjectStage { sources, cameras, dense, mesh, texture, splat, scene }
+enum ProjectStage {
+  settings,
+  sources,
+  cameras,
+  dense,
+  mesh,
+  texture,
+  splat,
+  scene,
+}
 
 const photogrammetryStages = [
+  ProjectStage.settings,
   ProjectStage.sources,
   ProjectStage.cameras,
   ProjectStage.dense,
@@ -17,6 +27,7 @@ const photogrammetryStages = [
 ];
 
 const splatStages = [
+  ProjectStage.settings,
   ProjectStage.sources,
   ProjectStage.cameras,
   ProjectStage.splat,
@@ -28,6 +39,8 @@ List<ProjectStage> stagesFor({required bool splat}) =>
 
 String stageLabel(ProjectStage stage) {
   switch (stage) {
+    case ProjectStage.settings:
+      return 'Settings';
     case ProjectStage.sources:
       return 'Sources';
     case ProjectStage.cameras:
@@ -115,6 +128,12 @@ StageDescription describeStage({
   JobRecord? record,
   String imageFolder = '',
 }) {
+  if (stage == ProjectStage.settings) {
+    return const StageDescription(
+      message: 'Mode, quality, and the project folders.',
+    );
+  }
+
   if (stage == ProjectStage.scene) {
     return const StageDescription(
       message: 'The scene preview will show the finished model here.',
@@ -172,7 +191,7 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
           : 'temp/model_surface.mvs',
     ProjectStage.texture => 'textured.obj',
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
-    ProjectStage.sources || ProjectStage.scene => null,
+    ProjectStage.settings || ProjectStage.sources || ProjectStage.scene => null,
   };
   if (relative == null) return null;
   final file = File(path.join(outputPath, relative));

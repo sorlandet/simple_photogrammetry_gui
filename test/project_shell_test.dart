@@ -104,6 +104,7 @@ void main() {
 
   test('the tab set stays fixed for the mode', () {
     expect(stagesFor(splat: false).map(stageLabel), [
+      'Settings',
       'Sources',
       'Cameras',
       'Dense',
@@ -112,11 +113,16 @@ void main() {
       'Scene',
     ]);
     expect(stagesFor(splat: true).map(stageLabel), [
+      'Settings',
       'Sources',
       'Cameras',
       'Splat',
       'Scene',
     ]);
+    expect(
+      followedStageIndex(splat: false, record: null, nextStep: null),
+      stagesFor(splat: false).indexOf(ProjectStage.settings),
+    );
   });
 
   test('a running job is followed at its current stage', () {

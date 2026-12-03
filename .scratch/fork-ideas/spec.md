@@ -47,6 +47,7 @@ unchanged copies. Nothing from the forks was run.
 | 19 | Rename and delete a project | list actions beyond New project and Open folder |
 | 20 | Name a project and import its photos | new project asks for a name and a description, then copies the photos in |
 | 21 | Preview the source photos | thumbnails on the Sources tab |
+| 22 | Project settings tab | mode, quality, and the project folders leave the header |
 
 ## Considered and not carded
 

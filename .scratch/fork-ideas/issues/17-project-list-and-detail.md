@@ -20,4 +20,6 @@ This reopens an in-app web view for the Scene tab on macOS. [ADR 0001](../../../
 
 ## Comments
 
+**2026-12-03.** Card 22 adds a Settings tab in front of Sources. The pipeline tabs are otherwise the same.
+
 **2026-12-03, shell.** The list sits beside the detail. Remembered folders stay in the list, most recent first, and a fresh start leaves the detail on "Select a project, or open a folder." Choosing a row updates the detail in place. Photogrammetry shows Sources, Cameras, Dense, Mesh, Texture, and Scene. Gaussian splatting shows Sources, Cameras, Splat, and Scene. A stage with no file says it has not run, and a failure shows on the stage that failed. Opening a job whose next step is dense opens Dense, with that pane's text. Picking a tab keeps it until the project or the mode changes. Start, Resume or Retry, and Start over stay on the selected project. A folder with no `job.json` says Not started and does not keep the previous photos. Change Output Folder adds the folder to the list. Scene shows "The scene preview will show the finished model here." The web view and the Three.js page are still to build. Checked in the macOS window. `flutter test` reported 120 passed and 4 skipped before the last view fixes; those fixes were checked in the window.

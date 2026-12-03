@@ -379,258 +379,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                         MainAxisAlignment
                                                             .center,
                                                     children: [
-                                                      GestureDetector(
-                                                        child: AnimatedContainer(
-                                                          duration:
-                                                              const Duration(
-                                                                milliseconds:
-                                                                    80,
-                                                              ),
-                                                          child: Padding(
-                                                            padding:
-                                                                const EdgeInsets.all(
-                                                                  12.0,
-                                                                ),
-                                                            child: Text(
-                                                              "Photogrammetry",
-                                                              style: TextStyle(
-                                                                color: HexColor(
-                                                                  "#282828",
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          decoration: BoxDecoration(
-                                                            color:
-                                                                !photogrammetry_or_splat
-                                                                ? HexColor(
-                                                                    "#458588",
-                                                                  )
-                                                                : HexColor(
-                                                                    "#928374",
-                                                                  ),
-                                                            borderRadius:
-                                                                BorderRadius.only(
-                                                                  topLeft:
-                                                                      Radius.circular(
-                                                                        10,
-                                                                      ),
-                                                                  bottomLeft:
-                                                                      Radius.circular(
-                                                                        10,
-                                                                      ),
-                                                                ),
-                                                          ),
-                                                        ),
-                                                        onTap: () {
-                                                          photogrammetry_or_splat =
-                                                              false;
-                                                          setState(() {});
-                                                        },
-                                                      ),
-                                                      GestureDetector(
-                                                        child: AnimatedContainer(
-                                                          duration:
-                                                              const Duration(
-                                                                milliseconds:
-                                                                    80,
-                                                              ),
-                                                          child: Padding(
-                                                            padding:
-                                                                const EdgeInsets.all(
-                                                                  12.0,
-                                                                ),
-                                                            child: Text(
-                                                              "Gaussian Splatting",
-                                                              style: TextStyle(
-                                                                color: HexColor(
-                                                                  "#282828",
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          decoration: BoxDecoration(
-                                                            color:
-                                                                photogrammetry_or_splat
-                                                                ? HexColor(
-                                                                    "#458588",
-                                                                  )
-                                                                : HexColor(
-                                                                    "#928374",
-                                                                  ),
-                                                            borderRadius:
-                                                                BorderRadius.only(
-                                                                  topRight:
-                                                                      Radius.circular(
-                                                                        10,
-                                                                      ),
-                                                                  bottomRight:
-                                                                      Radius.circular(
-                                                                        10,
-                                                                      ),
-                                                                ),
-                                                          ),
-                                                        ),
-                                                        onTap: () {
-                                                          // On macOS Brush trains on the GPU through Metal,
-                                                          // whichever mode COLMAP runs in.
-                                                          if (gpu_cpu_type ==
-                                                                  "cpu" &&
-                                                              !Platform
-                                                                  .isMacOS) {
-                                                            var alert = AlertDialog(
-                                                              backgroundColor:
-                                                                  HexColor(
-                                                                    "#282828",
-                                                                  ),
-                                                              title: Text(
-                                                                "Gaussian Splatting is unavailable in the CPU-Only Version - however it may work on AMD Gpus",
-                                                                style: TextStyle(
-                                                                  color: HexColor(
-                                                                    "#ebdbb2",
-                                                                  ),
-                                                                ),
-                                                              ),
-
-                                                              content: Column(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .min,
-                                                                children: [
-                                                                  TextButton(
-                                                                    onPressed: () async {
-                                                                      Navigator.pop(
-                                                                        context,
-                                                                      );
-
-                                                                      photogrammetry_or_splat =
-                                                                          true;
-
-                                                                      setState(
-                                                                        () {},
-                                                                      );
-                                                                    },
-                                                                    child: Text(
-                                                                      "Continue",
-                                                                      style: TextStyle(
-                                                                        color: HexColor(
-                                                                          "#ebdbb2",
-                                                                        ),
-                                                                        fontSize:
-                                                                            18,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            );
-                                                            showDialog(
-                                                              context: context,
-                                                              builder: (_) =>
-                                                                  alert,
-                                                            );
-                                                          } else {
-                                                            photogrammetry_or_splat =
-                                                                true;
-                                                            setState(() {});
-                                                          }
-                                                        },
-                                                      ),
-                                                    ],
-                                                  ),
-
-                                                  if (hardwareInfo != "")
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 8.0,
-                                                          ),
-                                                      child: Text(
-                                                        hardwareInfo,
-                                                        style: TextStyle(
-                                                          color: HexColor(
-                                                            "#a89984",
-                                                          ),
-                                                          fontSize: 13,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(
-                                                      10.0,
-                                                    ),
-                                                  ),
-                                                  if (projectDescription
-                                                      .isNotEmpty)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            bottom: 8,
-                                                          ),
-                                                      child: Text(
-                                                        projectDescription,
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: TextStyle(
-                                                          color: HexColor(
-                                                            '#bdae93',
-                                                          ),
-                                                          fontSize: 13,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  if (imageFolder.isNotEmpty)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 24,
-                                                          ),
-                                                      child: Text(
-                                                        imageFolder,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: TextStyle(
-                                                          color: HexColor(
-                                                            "#ebdbb2",
-                                                          ),
-                                                          fontWeight:
-                                                              FontWeight.w200,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(8),
-                                                  ),
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 24,
-                                                        ),
-                                                    child: Text(
-                                                      outputFolder,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        color: HexColor(
-                                                          "#ebdbb2",
-                                                        ),
-                                                        fontWeight:
-                                                            FontWeight.w200,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(8),
-                                                  ),
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
                                                       running
                                                           ? const SizedBox.shrink()
                                                           : _jobActions(),
@@ -1269,14 +1017,138 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     await _removeProject();
   }
 
+  Widget _projectSettings() {
+    final cream = HexColor('#ebdbb2');
+    final muted = HexColor('#bdae93');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      children: [
+        _modeToggle(),
+        if (hardwareInfo != '')
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              hardwareInfo,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: HexColor('#a89984'), fontSize: 13),
+            ),
+          ),
+        if (projectDescription.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            projectDescription,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted, fontSize: 13),
+          ),
+        ],
+        if (imageFolder.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            imageFolder,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: cream, fontWeight: FontWeight.w200),
+          ),
+        ],
+        const SizedBox(height: 8),
+        Text(
+          outputFolder,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: cream, fontWeight: FontWeight.w200),
+        ),
+        const SizedBox(height: 16),
+        _qualityChoice(),
+      ],
+    );
+  }
+
+  Widget _modeToggle() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _modeButton(
+          label: 'Photogrammetry',
+          selected: !photogrammetry_or_splat,
+          left: true,
+          onTap: () => setState(() => photogrammetry_or_splat = false),
+        ),
+        _modeButton(
+          label: 'Gaussian Splatting',
+          selected: photogrammetry_or_splat,
+          left: false,
+          onTap: _chooseSplat,
+        ),
+      ],
+    );
+  }
+
+  Widget _modeButton({
+    required String label,
+    required bool selected,
+    required bool left,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 80),
+        decoration: BoxDecoration(
+          color: selected ? HexColor('#458588') : HexColor('#928374'),
+          borderRadius: BorderRadius.only(
+            topLeft: left ? const Radius.circular(10) : Radius.zero,
+            bottomLeft: left ? const Radius.circular(10) : Radius.zero,
+            topRight: left ? Radius.zero : const Radius.circular(10),
+            bottomRight: left ? Radius.zero : const Radius.circular(10),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(label, style: TextStyle(color: HexColor('#282828'))),
+        ),
+      ),
+    );
+  }
+
+  void _chooseSplat() {
+    // On macOS Brush trains on the GPU through Metal, whichever mode COLMAP runs in.
+    if (gpu_cpu_type == 'cpu' && !Platform.isMacOS) {
+      showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          backgroundColor: HexColor('#282828'),
+          title: Text(
+            'Gaussian Splatting is unavailable in the CPU-Only Version - however it may work on AMD Gpus',
+            style: TextStyle(color: HexColor('#ebdbb2')),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  setState(() => photogrammetry_or_splat = true);
+                },
+                child: Text(
+                  'Continue',
+                  style: TextStyle(color: HexColor('#ebdbb2'), fontSize: 18),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() => photogrammetry_or_splat = true);
+  }
+
   Widget _jobActions() {
     final pending = resumableJobAt(outputFolder);
     final hasJob = File(path.join(outputFolder, jobFileName)).existsSync();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _qualityChoice(),
-        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1361,12 +1233,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
           tabs: [for (final item in stages) Tab(text: stageLabel(item))],
         ),
         Expanded(
-          child: ProjectStageView(
-            stage: stage,
-            outputPath: outputFolder,
-            record: record,
-            imageFolder: imageFolder,
-          ),
+          child: stage == ProjectStage.settings
+              ? _projectSettings()
+              : ProjectStageView(
+                  stage: stage,
+                  outputPath: outputFolder,
+                  record: record,
+                  imageFolder: imageFolder,
+                ),
         ),
       ],
     );
