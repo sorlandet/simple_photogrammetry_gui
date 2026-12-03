@@ -12,7 +12,9 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
+import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
+import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/about/about_dialog.dart';
 import 'package:simple_photogrammetry_gui/about/tool_versions.dart';
 import 'package:simple_photogrammetry_gui/settings/settings_dialog.dart';
@@ -1048,6 +1050,37 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
             ],
           );
         } else {
+          final pending = resumableJobAt(outputFolder);
+          final next = pending == null
+              ? null
+              : nextJobStep(outputFolder, pending);
+          if (pending != null && next != null) {
+            final choice = await showJobResumeDialog(context, pending, next);
+            if (!mounted || choice == null) return;
+            if (choice == JobChoice.startOver) {
+              await clearJobTemporaryFiles(outputFolder);
+              if (!mounted) return;
+            } else {
+              setState(() {
+                imageFolder = pending.images;
+                photogrammetry_or_splat = pending.splat;
+              });
+              feature_matching_type = pending.matching;
+              sequential_matcher_overlap = pending.overlap;
+              meshing_type = pending.meshing;
+              splat_training_steps = pending.splatSteps;
+              stop = false;
+              widget.model.scanningProcess(
+                this,
+                pending.images,
+                outputFolder,
+                pending.quality,
+                pending.splat,
+                resume: true,
+              );
+              return;
+            }
+          }
           stop = false;
           widget.model.scanningProcess(
             this,

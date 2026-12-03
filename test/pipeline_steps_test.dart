@@ -9,6 +9,7 @@ import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dar
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/feature_matching.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
+import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 
 // Shell scripts standing in for the helper programs. Each one logs its call to
 // calls.log and writes the files the next step reads. A file named
@@ -57,6 +58,7 @@ while [ $# -gt 0 ]; do [ "$1" = "--output-file" ] && : > "$2"; shift; done
 ''',
   'OpenMVS/DensifyPointCloud': r'''
 echo "DensifyPointCloud" >> "$bin/calls.log"
+[ -e "$bin/fail-DensifyPointCloud" ] && exit 1
 echo "Selecting images for dense reconstruction completed: 3 images (5ms)"
 echo "Depth-map for image  2 estimated via Metal: 10x10 (1ms)"
 echo "Depth-map for image  0 estimated via Metal: 10x10 (1ms)"
@@ -133,6 +135,10 @@ void main() {
   late Directory cache;
   late Directory images;
   late Directory output;
+  late String savedMatching;
+  late String savedOverlap;
+  late String savedMeshing;
+  late String savedSplatSteps;
 
   List<String> calls() =>
       File(path.join(bin.path, 'calls.log')).readAsLinesSync();
@@ -144,17 +150,39 @@ void main() {
     bool splat = false,
     String? modelCache,
     bool useGpu = false,
+    bool resume = false,
   }) async {
     final view = _FakeView()..useGpu = useGpu;
     // Low quality, so the photos go through fast_downscaler.
     await ScanningScreenModel(
       executableDirectory: bin.path,
       modelCacheDirectory: modelCache,
-    ).scanningProcess(view, images.path, output.path, 2, splat);
+    ).scanningProcess(view, images.path, output.path, 2, splat, resume: resume);
     return view;
   }
 
+  void saveJob({String? completed, String? failed}) {
+    writeJobFileSync(
+      File(path.join(output.path, jobFileName)),
+      JobRecord(
+        images: images.path,
+        splat: false,
+        quality: 2,
+        matching: feature_matching_type,
+        overlap: sequential_matcher_overlap,
+        meshing: meshing_type,
+        splatSteps: splat_training_steps,
+        completed: completed,
+        failed: failed,
+      ),
+    );
+  }
+
   setUp(() async {
+    savedMatching = feature_matching_type;
+    savedOverlap = sequential_matcher_overlap;
+    savedMeshing = meshing_type;
+    savedSplatSteps = splat_training_steps;
     root = await Directory.systemTemp.createTemp('spg-steps-');
     bin = await Directory(path.join(root.path, 'bin')).create();
     cache = await Directory(path.join(root.path, 'cache')).create();
@@ -184,6 +212,10 @@ void main() {
   });
 
   tearDown(() async {
+    feature_matching_type = savedMatching;
+    sequential_matcher_overlap = savedOverlap;
+    meshing_type = savedMeshing;
+    splat_training_steps = savedSplatSteps;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/path_provider'),
@@ -213,6 +245,7 @@ void main() {
         ),
       );
       expect(log, contains('1 of 1 photos aligned, 2,000 points'));
+      expect(resumableJobAt(output.path), isNull);
       expect(calls(), [
         'fast_downscaler',
         'colmap feature_extractor',
@@ -461,5 +494,63 @@ void main() {
         expect(log, isNot(contains('--FeatureExtraction.type SIFT')));
       },
     );
+
+    test(
+      'a failed dense step resumes there without redoing alignment',
+      () async {
+        await File(path.join(bin.path, 'fail-DensifyPointCloud')).create();
+
+        final view = await run();
+
+        expect(view.status, contains('dense point cloud'));
+        final saved = readJobFile(File(path.join(output.path, jobFileName)));
+        expect(saved, isNotNull);
+        expect(saved!.completed, jobOpenmvs);
+        expect(saved.failed, jobDense);
+        expect(saved.quality, 2);
+        expect(saved.images, images.path);
+        expect(saved.matching, feature_matching_type);
+
+        await File(path.join(bin.path, 'fail-DensifyPointCloud')).delete();
+        await File(path.join(bin.path, 'calls.log')).writeAsString('');
+        final again = await run(resume: true);
+
+        expect(again.status, startsWith('Done · '), reason: again.logs);
+        final againCalls = calls();
+        expect(againCalls, isNot(contains('fast_downscaler')));
+        expect(againCalls, isNot(contains('colmap feature_extractor')));
+        expect(againCalls, isNot(contains('colmap exhaustive_matcher')));
+        expect(againCalls, isNot(contains('colmap global_mapper')));
+        expect(againCalls, contains('DensifyPointCloud'));
+      },
+    );
+
+    test('a partly copied photo set is copied again', () async {
+      await File(path.join(images.path, 'second.jpg')).writeAsString('b');
+      final scaled = Directory(path.join(output.path, 'temp', 'images_scaled'));
+      await scaled.create(recursive: true);
+      await File(path.join(scaled.path, 'photo.jpg')).writeAsString('kept');
+      saveJob(completed: jobPrepare);
+
+      final view = await run(resume: true);
+
+      expect(view.logs, contains('Resuming from preparing the photos.'));
+      expect(calls().first, 'fast_downscaler');
+    });
+
+    test('a finished photo copy is not repeated', () async {
+      await File(path.join(images.path, 'second.jpg')).writeAsString('b');
+      final scaled = Directory(path.join(output.path, 'temp', 'images_scaled'));
+      await scaled.create(recursive: true);
+      await File(path.join(scaled.path, 'photo.jpg')).writeAsString('a');
+      await File(path.join(scaled.path, 'second.jpg')).writeAsString('b');
+      saveJob(completed: jobPrepare);
+
+      final view = await run(resume: true);
+
+      expect(view.logs, contains('Resuming from feature extraction.'));
+      expect(calls(), isNot(contains('fast_downscaler')));
+      expect(calls().first, 'colmap feature_extractor');
+    });
   }, skip: Platform.isWindows ? 'uses POSIX shell scripts' : false);
 }
