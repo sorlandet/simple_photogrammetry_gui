@@ -22,6 +22,8 @@ A video uses this same action. Card 07 extracts the frames into the project. Unt
 
 **2026-12-03.** New project uses `getDirectoryPath` and `getApplicationDocumentsDirectory`. Choosing `/tmp/spg-card18-check` created `Documents/Simple Photogrammetry/spg-card18-check`, selected that row, and showed its photo. The project directory had no `job.json` and no `temp/database.db`. A taken name gets `-2`, then `-3`, covered by the shell tests. Checked in the macOS window.
 
+**2026-12-03.** Card 20 replaces the questions this card asked. A new project now asks for a name and a description, then copies the photos into the project.
+
 **Source:** The creation flow agreed after the project-list shell. A new project should start from the photos or a video, and the app should make the project folder. Frame extraction into that folder is card 07.
 
 **Size:** about a day.

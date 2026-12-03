@@ -12,6 +12,16 @@ final _reservedName = RegExp(
   caseSensitive: false,
 );
 
+/// A project name typed by the user. Illegal characters are removed. An
+/// empty result stays empty so the caller can ask again.
+String projectNameFromText(String requested) {
+  var name = requested.replaceAll(_illegalName, '');
+  name = name.replaceAll(_trailingDots, '').trim();
+  if (name.isEmpty || name == '.' || name == '..') return '';
+  if (_reservedName.hasMatch(name)) return '${name}_';
+  return name;
+}
+
 /// The project folder name for a photo folder. Illegal characters are
 /// removed. An empty result becomes "Project".
 String projectNameFromSource(String sourceFolder) {

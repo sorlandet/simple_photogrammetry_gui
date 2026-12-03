@@ -52,6 +52,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     with WindowListener, TickerProviderStateMixin {
   String imageFolder = "";
   String outputFolder = "";
+  String projectDescription = "";
 
   /// The project whose job is in progress. Null when nothing is running.
   String? busyFolder;
@@ -204,11 +205,13 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       _missingZenity();
       return;
     }
-    final source = await getDirectoryPath(
-      confirmButtonText: 'Choose photos',
-      canCreateDirectories: false,
-    );
-    if (source == null || !mounted) return;
+    final request = await showNewProjectDialog(context);
+    if (request == null || !mounted) return;
+    final name = projectNameFromText(request.name);
+    if (name.isEmpty) {
+      _needFolder('Enter a project name');
+      return;
+    }
     final Directory documents;
     try {
       documents = await getApplicationDocumentsDirectory();
@@ -217,24 +220,62 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       _needFolder('The Documents folder is unavailable');
       return;
     }
-    final projectPath = projectPathFor(
-      documentsPath: documents.path,
-      sourceFolder: source,
-      exists: (candidate) => Directory(candidate).existsSync(),
+    final projectPath = path.join(documents.path, projectsFolderName, name);
+    if (Directory(projectPath).existsSync()) {
+      _needFolder('$name is already used');
+      return;
+    }
+    final source = await getDirectoryPath(
+      confirmButtonText: 'Choose photos',
+      canCreateDirectories: false,
     );
+    if (source == null || !mounted) return;
     final created = await createProjectDirectory(projectPath);
-    await writeSourceFolder(created, source);
+    await writeProjectDescription(created, request.description.trim());
+    final imported = await importImagesIntoProject(source, created);
+    if (imported == 0) {
+      await Directory(created).delete(recursive: true);
+      if (!mounted) return;
+      _needFolder('No photos found');
+      return;
+    }
+    final images = importedImagesPath(created);
+    await writeSourceFolder(created, images);
     if (!mounted) return;
-    await _selectProject(created, images: source);
+    await _selectProject(created, images: images);
+  }
+
+  /// Points the open project at [source]. A project that has not started
+  /// copies the photos into itself. A started job keeps the folder it recorded.
+  Future<void> _rememberChosenPhotos(String source) async {
+    if (outputFolder.isEmpty) {
+      imageFolder = source;
+      return;
+    }
+    final job = File(path.join(outputFolder, jobFileName));
+    if (job.existsSync()) {
+      imageFolder = source;
+      return;
+    }
+    final imported = await importImagesIntoProject(source, outputFolder);
+    if (imported == 0) {
+      if (mounted) _needFolder('No photos found');
+      return;
+    }
+    final images = importedImagesPath(outputFolder);
+    await writeSourceFolder(outputFolder, images);
+    imageFolder = images;
   }
 
   Future<void> _selectProject(String folder, {String? images}) async {
     final remembered = await rememberProjectFolder(folder);
     if (!mounted) return;
     final record = readJobFile(File(path.join(folder, jobFileName)));
+    final description = readProjectDescription(folder);
     setState(() {
       projects = remembered;
       outputFolder = folder;
+      projectDescription = description;
       chosenTab = null;
       if (record != null) {
         imageFolder = record.images;
@@ -541,6 +582,25 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                       10.0,
                                                     ),
                                                   ),
+                                                  if (projectDescription
+                                                      .isNotEmpty)
+                                                    Padding(
+                                                      padding:
+                                                          const EdgeInsets.only(
+                                                            bottom: 8,
+                                                          ),
+                                                      child: Text(
+                                                        projectDescription,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                          color: HexColor(
+                                                            '#bdae93',
+                                                          ),
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
@@ -582,22 +642,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                               // Operation was canceled by the user.
                                                               // return;
                                                             } else {
-                                                              imageFolder =
-                                                                  directoryPath;
-                                                              final job = File(
-                                                                path.join(
-                                                                  outputFolder,
-                                                                  jobFileName,
-                                                                ),
+                                                              await _rememberChosenPhotos(
+                                                                directoryPath,
                                                               );
-                                                              if (outputFolder
-                                                                      .isNotEmpty &&
-                                                                  !job.existsSync()) {
-                                                                await writeSourceFolder(
-                                                                  outputFolder,
-                                                                  directoryPath,
-                                                                );
-                                                              }
                                                             }
                                                           } else {
                                                             widget.model.showAlert(
@@ -1338,6 +1385,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       if (outputFolder == folder) {
         outputFolder = '';
         imageFolder = '';
+        projectDescription = '';
         chosenTab = null;
       }
     });
@@ -1347,7 +1395,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     if (outputFolder.isEmpty || _projectBusy) return;
     final folder = outputFolder;
     final photos = imageFolder;
-    final confirmed = await showDeleteProjectDialog(context, folder);
+    final imported =
+        photos.isNotEmpty &&
+        path.normalize(photos) == path.normalize(importedImagesPath(folder));
+    final confirmed = await showDeleteProjectDialog(
+      context,
+      folder,
+      importedPhotos: imported,
+    );
     if (!confirmed || !mounted) return;
     try {
       await deleteProjectDirectory(

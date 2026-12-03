@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/projects/project_actions.dart';
 import 'package:simple_photogrammetry_gui/projects/project_dialogs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
@@ -13,6 +14,64 @@ import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a typed project name drops illegal characters', () {
+    expect(projectNameFromText('Castle'), 'Castle');
+    expect(projectNameFromText('keep:me'), 'keepme');
+    expect(projectNameFromText('   '), '');
+    expect(projectNameFromText('CON'), 'CON_');
+  });
+
+  test('import copies photos into the project and leaves the source', () async {
+    final root = await Directory.systemTemp.createTemp('spg-import');
+    addTearDown(() => root.delete(recursive: true));
+    final project = Directory(path.join(root.path, 'castle'))..createSync();
+    final photos = Directory(path.join(root.path, 'photos'))..createSync();
+    await File(path.join(photos.path, 'keep.jpg')).writeAsString('photo');
+    await File(path.join(photos.path, 'note.txt')).writeAsString('skip');
+
+    expect(await importImagesIntoProject(photos.path, project.path), 1);
+    await writeProjectDescription(project.path, 'a wheel');
+
+    final imported = File(
+      path.join(project.path, importedImagesFolderName, 'keep.jpg'),
+    );
+    expect(imported.existsSync(), isTrue);
+    expect(imported.readAsStringSync(), 'photo');
+    expect(
+      File(
+        path.join(project.path, importedImagesFolderName, 'note.txt'),
+      ).existsSync(),
+      isFalse,
+    );
+    expect(File(path.join(photos.path, 'keep.jpg')).existsSync(), isTrue);
+    expect(readProjectDescription(project.path), 'a wheel');
+    expect(
+      await importImagesIntoProject(
+        Directory(path.join(root.path, 'empty')).path,
+        project.path,
+      ),
+      0,
+    );
+    expect(imported.existsSync(), isTrue);
+  });
+
+  test('delete removes imported photos and keeps an outside folder', () async {
+    final root = await Directory.systemTemp.createTemp('spg-import-delete');
+    addTearDown(() => root.delete(recursive: true));
+    final project = Directory(path.join(root.path, 'castle'))..createSync();
+    final photos = Directory(path.join(root.path, 'photos'))..createSync();
+    await File(path.join(photos.path, 'keep.jpg')).writeAsString('photo');
+    await importImagesIntoProject(photos.path, project.path);
+
+    await deleteProjectDirectory(
+      project.path,
+      photoFolder: importedImagesPath(project.path),
+    );
+
+    expect(Directory(project.path).existsSync(), isFalse);
+    expect(File(path.join(photos.path, 'keep.jpg')).existsSync(), isTrue);
+  });
 
   test('a not-started project remembers its photo folder', () async {
     final root = await Directory.systemTemp.createTemp('spg-source');
@@ -137,6 +196,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.textContaining('The photo folder is kept.'), findsOneWidget);
+    expect(find.text('Name'), findsNothing);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(result, isFalse);
@@ -146,6 +206,36 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(result, isTrue);
+  });
+
+  testWidgets('new project asks for a name and a description', (tester) async {
+    NewProjectRequest? request;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                request = await showNewProjectDialog(context);
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(request, isNull);
+
+    await tester.enterText(find.byType(TextField).at(0), 'Castle');
+    await tester.enterText(find.byType(TextField).at(1), 'a wheel');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(request?.name, 'Castle');
+    expect(request?.description, 'a wheel');
   });
 
   testWidgets('the list shows the actions it was given', (tester) async {

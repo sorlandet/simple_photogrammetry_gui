@@ -45,6 +45,7 @@ unchanged copies. Nothing from the forks was run.
 | 17 | Project list and pipeline detail | window layout for the next UI pass |
 | 18 | New project from the source | photo folder, or a video once card 07 extracts the frames into that project |
 | 19 | Rename and delete a project | list actions beyond New project and Open folder |
+| 20 | Name a project and import its photos | new project asks for a name and a description, then copies the photos in |
 
 ## Considered and not carded
 
