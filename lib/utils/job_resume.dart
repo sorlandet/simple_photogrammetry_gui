@@ -342,6 +342,44 @@ void writeJobFileSync(File file, JobRecord record) {
   partial.renameSync(file.path);
 }
 
+/// Drops the reconstruction and keeps the scaled photos and their masks.
+/// The next run starts at feature extraction.
+Future<void> rewindAfterMasks(String outputPath) async {
+  final record = readJobFile(File(path.join(outputPath, jobFileName)));
+  if (record == null || !record.turntable) return;
+  final temp = Directory(path.join(outputPath, 'temp'));
+  if (await temp.exists()) {
+    await for (final entity in temp.list()) {
+      final name = path.basename(entity.path);
+      if (name == 'images_scaled' || name == 'image_masks') continue;
+      await entity.delete(recursive: true);
+    }
+  }
+  final scaled = Directory(path.join(outputPath, 'temp', 'images_scaled'));
+  if (await scaled.exists()) {
+    await for (final entity in scaled.list()) {
+      if (entity is Directory ||
+          (entity is File && !isPhotoName(entity.path))) {
+        await entity.delete(recursive: true);
+      }
+    }
+  }
+  final root = Directory(outputPath);
+  await for (final entity in root.list()) {
+    if (entity is! File) continue;
+    final name = path.basename(entity.path);
+    if (name == 'textured.obj' ||
+        name == 'textured.mtl' ||
+        name.startsWith('textured_')) {
+      await entity.delete();
+    }
+  }
+  writeJobFileSync(
+    File(path.join(outputPath, jobFileName)),
+    record.copyWith(completed: jobPrepare, clearFailed: true),
+  );
+}
+
 /// Removes the pipeline's working files so the next start begins again.
 Future<void> clearJobTemporaryFiles(String outputPath) async {
   final temp = Directory(path.join(outputPath, 'temp'));

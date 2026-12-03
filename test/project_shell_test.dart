@@ -111,6 +111,7 @@ void main() {
       'Mesh',
       'Texture',
       'Scene',
+      'Status',
     ]);
     expect(stagesFor(splat: true).map(stageLabel), [
       'Settings',
@@ -118,6 +119,7 @@ void main() {
       'Cameras',
       'Splat',
       'Scene',
+      'Status',
     ]);
     expect(stagesFor(splat: false, turntable: true).map(stageLabel), [
       'Settings',
@@ -128,6 +130,7 @@ void main() {
       'Mesh',
       'Texture',
       'Scene',
+      'Status',
     ]);
     expect(
       followedStageIndex(splat: false, record: null, nextStep: null),

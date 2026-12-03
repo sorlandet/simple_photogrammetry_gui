@@ -88,6 +88,7 @@ flutter:
     - assets/scene_viewer/three.module.js
     - assets/scene_viewer/MTLLoader.js
     - assets/scene_viewer/OBJLoader.js
+    - assets/scene_viewer/PLYLoader.js
     - assets/scene_viewer/OrbitControls.js
     - assets/scene_viewer/LICENSE
 

@@ -122,6 +122,7 @@ class _FakeView {
   List<String> stepTimes = [];
   int denseDone = 0;
   int denseTotal = 0;
+  Future<bool> Function()? confirmTexture;
 
   void setState(void Function() update) {
     update();
@@ -157,8 +158,11 @@ void main() {
     String? modelCache,
     bool useGpu = false,
     bool resume = false,
+    Future<bool> Function()? confirmTexture,
   }) async {
-    final view = _FakeView()..useGpu = useGpu;
+    final view = _FakeView()
+      ..useGpu = useGpu
+      ..confirmTexture = confirmTexture;
     // Low quality, so the photos go through fast_downscaler.
     await ScanningScreenModel(
       executableDirectory: bin.path,
@@ -320,6 +324,17 @@ void main() {
         expect(calls(), isNot(contains('DensifyPointCloud')));
       },
     );
+
+    test('texturing waits until the mesh is confirmed', () async {
+      final view = await run(confirmTexture: () async => false);
+
+      expect(view.status, startsWith('Mesh ready'));
+      expect(calls(), isNot(contains('texrecon')));
+      expect(
+        readJobFile(File(path.join(output.path, jobFileName)))?.completed,
+        jobDecimate,
+      );
+    });
 
     test('a limited alignment warns and continues', () async {
       await File(path.join(bin.path, 'limited-alignment')).create();

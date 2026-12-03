@@ -188,6 +188,62 @@ void main() {
       );
       expect(File(path.join(root.path, 'textured.obj')).existsSync(), isTrue);
     });
+
+    test('rebuilding after masks keeps the photos and the masks', () async {
+      final scaled = Directory(path.join(root.path, 'temp', 'images_scaled'));
+      final masks = Directory(path.join(root.path, 'temp', 'image_masks'));
+      await scaled.create(recursive: true);
+      await masks.create(recursive: true);
+      await File(path.join(scaled.path, 'frame_0001.png')).writeAsBytes([1]);
+      await File(path.join(scaled.path, 'project.nvm')).writeAsString('old');
+      await File(path.join(masks.path, 'frame_0001.png.png')).writeAsBytes([1]);
+      await File(path.join(root.path, 'temp', 'database.db')).writeAsBytes([1]);
+      await File(path.join(root.path, 'textured.obj')).writeAsString('mesh');
+      await File(path.join(root.path, 'textured_material0000_map_Kd.png'))
+          .writeAsBytes([1]);
+      writeJobFileSync(
+        File(path.join(root.path, jobFileName)),
+        JobRecord(
+          images: '/photos/wheel',
+          splat: false,
+          quality: 1,
+          matching: 'sequential_matcher',
+          overlap: '30',
+          meshing: 'poissonrecon',
+          splatSteps: '30000',
+          singleCamera: true,
+          turntable: true,
+          completed: jobTexture,
+          failed: jobMesh,
+        ),
+      );
+
+      await rewindAfterMasks(root.path);
+
+      expect(
+        File(path.join(scaled.path, 'frame_0001.png')).existsSync(),
+        isTrue,
+      );
+      expect(
+        File(path.join(masks.path, 'frame_0001.png.png')).existsSync(),
+        isTrue,
+      );
+      expect(File(path.join(scaled.path, 'project.nvm')).existsSync(), isFalse);
+      expect(
+        File(path.join(root.path, 'temp', 'database.db')).existsSync(),
+        isFalse,
+      );
+      expect(File(path.join(root.path, 'textured.obj')).existsSync(), isFalse);
+      expect(
+        File(path.join(root.path, 'textured_material0000_map_Kd.png'))
+            .existsSync(),
+        isFalse,
+      );
+      final saved = readJobFile(File(path.join(root.path, jobFileName)));
+      expect(saved?.completed, jobPrepare);
+      expect(saved?.failed, isNull);
+      expect(saved?.turntable, isTrue);
+    });
   });
 
   group('where to resume', () {

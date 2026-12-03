@@ -98,6 +98,32 @@ map_bump bump.png
     expect(await rawStatus(page, '/model/../secret.png'), 404);
     expect(await rawStatus(page, '/model/%2e%2e/secret.png'), 404);
     expect(await rawStatus(page, '/model/textured.obj/../../secret.png'), 404);
+    expect((await http(page.replace(path: '/model/mesh.ply'))).status, 404);
+  });
+
+  test('a bare mesh is shown when the texture is not ready', () async {
+    final root = Directory.systemTemp.createTempSync('spg-scene-ply-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final ply = File(
+      path.join(root.path, 'temp', 'model_surface_decimated.ply'),
+    );
+    ply.parent.createSync(recursive: true);
+    await ply.writeAsBytes(const [112, 108, 121, 10]);
+    await File(
+      path.join(root.path, 'temp', 'model_surface.ply'),
+    ).writeAsBytes(const [1]);
+
+    SceneServer? server;
+    addTearDown(() async => server?.close());
+    server = await startSceneViewer(root.path, pageFiles: _page());
+    final page = server.page;
+    expect(page.queryParameters['ply'], '/model/mesh.ply');
+    expect(page.queryParameters.containsKey('obj'), isFalse);
+    expect(
+      (await http(page.replace(path: '/model/mesh.ply'))).body,
+      ply.readAsBytesSync(),
+    );
+    expect((await http(page.replace(path: '/model/notes.txt'))).status, 404);
   });
 
   test('the bundled page is the offline Three.js viewer', () async {
@@ -106,6 +132,7 @@ map_bump bump.png
     expect(utf8.decode(files['LICENSE']!), contains('MIT License'));
     expect(files['three.module.js']!.length, greaterThan(100000));
     expect(utf8.decode(files['OBJLoader.js']!), contains('three.module.js'));
+    expect(utf8.decode(files['PLYLoader.js']!), contains('three.module.js'));
     expect(utf8.decode(files['MTLLoader.js']!), contains('three.module.js'));
     expect(utf8.decode(files['OrbitControls.js']!), contains('OrbitControls'));
   });

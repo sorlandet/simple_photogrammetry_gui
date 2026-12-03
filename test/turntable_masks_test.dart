@@ -5,6 +5,16 @@ import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 
 void main() {
+  test('turntable neighbors follow the frame order, not the scene order', () {
+    final scene = [
+      'dense/images/frame_0002.png',
+      'dense/images/frame_0001.png',
+      'dense/images/frame_0003.png',
+    ].join('\n');
+    final lines = turntableNeighborLines(scene.codeUnits);
+    expect(lines, ['1 2 0', '0 1 2', '2 0 1']);
+  });
+
   test('a COLMAP mask keeps the photo name and adds .png', () {
     expect(colmapMaskName('frame_0001.jpg'), 'frame_0001.jpg.png');
     expect(colmapMaskName('frame_0001.png'), 'frame_0001.png.png');

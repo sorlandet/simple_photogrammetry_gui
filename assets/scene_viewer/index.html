@@ -34,18 +34,20 @@
     import * as THREE from './three.module.js';
     import { MTLLoader } from './MTLLoader.js';
     import { OBJLoader } from './OBJLoader.js';
+    import { PLYLoader } from './PLYLoader.js';
     import { OrbitControls } from './OrbitControls.js';
 
     const status = document.getElementById('status');
     const params = new URLSearchParams(window.location.search);
     const objUrl = params.get('obj');
     const mtlUrl = params.get('mtl');
+    const plyUrl = params.get('ply');
 
     function fail(message) {
       status.textContent = message;
     }
 
-    if (!objUrl || !mtlUrl) {
+    if (!plyUrl && (!objUrl || !mtlUrl)) {
       fail('The scene preview will show the finished model here.');
     } else {
       let renderer;
@@ -113,11 +115,35 @@
         status.textContent = label;
       }
 
-      const base = mtlUrl.slice(0, mtlUrl.lastIndexOf('/') + 1);
+      if (plyUrl) {
+        const plyLoader = new PLYLoader();
+        plyLoader.load(plyUrl, (geometry) => {
+          geometry.computeVertexNormals();
+          const mesh = new THREE.Mesh(
+            geometry,
+            new THREE.MeshPhongMaterial({
+              color: 0xc8c0a8,
+              specular: 0x222222,
+              shininess: 12,
+              side: THREE.DoubleSide,
+            }),
+          );
+          scene.add(mesh);
+          frame(mesh);
+          status.dataset.done = '1';
+          status.textContent = '';
+        }, (event) => {
+          progress('Loading the mesh…', event);
+        }, () => {
+          fail('The model could not be shown.');
+        });
+      }
+
+      const base = mtlUrl ? mtlUrl.slice(0, mtlUrl.lastIndexOf('/') + 1) : '';
       const mtlLoader = new MTLLoader();
       mtlLoader.setResourcePath(base);
       mtlLoader.setMaterialOptions({ side: THREE.DoubleSide });
-      mtlLoader.load(mtlUrl, (materials) => {
+      if (!plyUrl) mtlLoader.load(mtlUrl, (materials) => {
         materials.preload();
         const objLoader = new OBJLoader();
         objLoader.setMaterials(materials);

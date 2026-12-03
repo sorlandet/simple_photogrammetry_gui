@@ -15,6 +15,7 @@ enum ProjectStage {
   texture,
   splat,
   scene,
+  status,
 }
 
 const photogrammetryStages = [
@@ -25,6 +26,7 @@ const photogrammetryStages = [
   ProjectStage.mesh,
   ProjectStage.texture,
   ProjectStage.scene,
+  ProjectStage.status,
 ];
 
 const splatStages = [
@@ -33,6 +35,7 @@ const splatStages = [
   ProjectStage.cameras,
   ProjectStage.splat,
   ProjectStage.scene,
+  ProjectStage.status,
 ];
 
 List<ProjectStage> stagesFor({required bool splat, bool turntable = false}) {
@@ -65,6 +68,8 @@ String stageLabel(ProjectStage stage) {
       return 'Splat';
     case ProjectStage.scene:
       return 'Scene';
+    case ProjectStage.status:
+      return 'Status';
   }
 }
 
@@ -153,6 +158,10 @@ StageDescription describeStage({
     );
   }
 
+  if (stage == ProjectStage.status) {
+    return const StageDescription(message: 'The job log is on this tab.');
+  }
+
   if (stage == ProjectStage.scene) {
     return const StageDescription(
       message: 'The scene preview will show the finished model here.',
@@ -224,7 +233,8 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
     ProjectStage.settings ||
     ProjectStage.sources ||
     ProjectStage.masks ||
-    ProjectStage.scene => null,
+    ProjectStage.scene ||
+    ProjectStage.status => null,
   };
   if (relative == null) return null;
   final file = File(path.join(outputPath, relative));

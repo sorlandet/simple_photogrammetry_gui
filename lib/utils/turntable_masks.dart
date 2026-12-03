@@ -20,6 +20,51 @@ class MaskProgress {
   final int total;
 }
 
+/// OpenMVS drops a neighbor whose score is under 2, and a glossy turntable
+/// scores under that, so most frames never get a depth map. These lines name
+/// the frames beside each photo on the turn. OpenMVS then gives them a score
+/// high enough to keep.
+List<String> turntableNeighborLines(List<int> sceneBytes) {
+  final names = <String>[];
+  final seen = <String>{};
+  final paths = RegExp(r'dense/images/(frame_\d+\.\w+)')
+      .allMatches(String.fromCharCodes(sceneBytes));
+  for (final match in paths) {
+    final name = match.group(1)!;
+    if (seen.add(name)) names.add(name);
+  }
+  if (names.length < 2) return const [];
+  final frameNumber = RegExp(r'frame_(\d+)');
+  final order = [...names];
+  order.sort((a, b) {
+    final an = int.parse(frameNumber.firstMatch(a)!.group(1)!);
+    final bn = int.parse(frameNumber.firstMatch(b)!.group(1)!);
+    return an.compareTo(bn);
+  });
+  final idOf = {for (var i = 0; i < names.length; i++) names[i]: i};
+  final around = [for (final name in order) idOf[name]!];
+  final count = around.length;
+  final lines = <String>[];
+  for (var place = 0; place < count; place++) {
+    final neighbors = <int>[];
+    void add(int id) {
+      if (id == around[place] ||
+          neighbors.contains(id) ||
+          neighbors.length >= 8) {
+        return;
+      }
+      neighbors.add(id);
+    }
+
+    for (var step = 1; step <= 4; step++) {
+      add(around[(place - step + count) % count]);
+      add(around[(place + step) % count]);
+    }
+    lines.add('${around[place]} ${neighbors.join(' ')}');
+  }
+  return lines;
+}
+
 /// A line the mask script prints as it finishes each photo.
 MaskProgress? parseMaskProgress(String line) {
   final match = RegExp(r'^progress (\d+) (\d+)$').firstMatch(line.trim());

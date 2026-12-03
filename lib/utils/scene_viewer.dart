@@ -11,8 +11,16 @@ const _pageAssetNames = [
   'three.module.js',
   'MTLLoader.js',
   'OBJLoader.js',
+  'PLYLoader.js',
   'OrbitControls.js',
   'LICENSE',
+];
+
+const meshPreviewName = 'mesh.ply';
+
+const _meshCandidates = [
+  'temp/model_surface_decimated.ply',
+  'temp/model_surface.ply',
 ];
 
 const _requiredPageAssets = [
@@ -24,6 +32,15 @@ const _requiredPageAssets = [
 ];
 
 Map<String, List<int>>? _bundled;
+
+/// The surface mesh the scene can show before texturing. The decimated mesh
+/// is the one texturing will use. The raw surface is the fallback.
+String? sceneMeshRelative(String outputPath) {
+  for (final relative in _meshCandidates) {
+    if (File(path.join(outputPath, relative)).existsSync()) return relative;
+  }
+  return null;
+}
 
 /// True when the project has the textured mesh the scene page can open.
 bool texturedMeshReady(String outputPath) {
@@ -90,7 +107,8 @@ Future<SceneServer> startSceneViewer(
   String outputPath, {
   Map<String, List<int>>? pageFiles,
 }) async {
-  if (!texturedMeshReady(outputPath)) {
+  final meshRelative = sceneMeshRelative(outputPath);
+  if (!texturedMeshReady(outputPath) && meshRelative == null) {
     throw StateError('The textured mesh is missing');
   }
   final files = pageFiles ?? await bundledSceneFiles();
@@ -99,22 +117,41 @@ Future<SceneServer> startSceneViewer(
       throw StateError('The scene viewer is missing');
     }
   }
-  final textures = sceneTextureNames(
-    await File(path.join(outputPath, texturedMtlName)).readAsString(),
-  );
+  final textured = texturedMeshReady(outputPath);
+  final textures = textured
+      ? sceneTextureNames(
+          await File(path.join(outputPath, texturedMtlName)).readAsString(),
+        )
+      : <String>{};
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-  final live = SceneServer._(server, outputPath, files, textures);
+  final live = SceneServer._(
+    server,
+    outputPath,
+    files,
+    textures,
+    textured: textured,
+    meshRelative: meshRelative,
+  );
   server.listen(live._handle);
   return live;
 }
 
 class SceneServer {
-  SceneServer._(this._server, this._outputPath, this._files, this._textures);
+  SceneServer._(
+    this._server,
+    this._outputPath,
+    this._files,
+    this._textures, {
+    required this._textured,
+    required this._meshRelative,
+  });
 
   final HttpServer _server;
   final String _outputPath;
   final Map<String, List<int>> _files;
   final Set<String> _textures;
+  final bool _textured;
+  final String? _meshRelative;
 
   Uri get page {
     return Uri(
@@ -122,10 +159,12 @@ class SceneServer {
       host: '127.0.0.1',
       port: _server.port,
       path: '/viewer/index.html',
-      queryParameters: const {
-        'obj': '/model/$texturedObjName',
-        'mtl': '/model/$texturedMtlName',
-      },
+      queryParameters: _textured
+          ? const {
+              'obj': '/model/$texturedObjName',
+              'mtl': '/model/$texturedMtlName',
+            }
+          : const {'ply': '/model/$meshPreviewName'},
     );
   }
 
@@ -172,12 +211,18 @@ class SceneServer {
 
   Future<File?> _modelFile(String name) async {
     if (!_singleSegment(name)) return null;
-    if (name != texturedObjName &&
-        name != texturedMtlName &&
-        !_textures.contains(name)) {
+    late final File file;
+    if (name == meshPreviewName) {
+      final relative = _meshRelative;
+      if (_textured || relative == null) return null;
+      file = File(path.join(_outputPath, relative));
+    } else if (name == texturedObjName ||
+        name == texturedMtlName ||
+        _textures.contains(name)) {
+      file = File(path.join(_outputPath, name));
+    } else {
       return null;
     }
-    final file = File(path.join(_outputPath, name));
     if (!await file.exists()) return null;
     final root = path.normalize(
       await Directory(_outputPath).resolveSymbolicLinks(),
@@ -219,6 +264,8 @@ class SceneServer {
       case '.mtl':
       case '.txt':
         return ContentType('text', 'plain', charset: 'utf-8');
+      case '.ply':
+        return ContentType.binary;
       default:
         return ContentType.binary;
     }

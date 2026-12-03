@@ -34,6 +34,7 @@ import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
@@ -81,7 +82,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   String logs = "";
 
-  bool displayLogs = false;
+
 
   BrushProgress? splatProgress;
   int? splatCount;
@@ -633,181 +634,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                           : Container(),
                                                     ],
                                                   ),
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(20),
-                                                  ),
-                                                  Text(
-                                                    status,
-                                                    style: TextStyle(
-                                                      fontSize: 21,
-                                                      color: HexColor(
-                                                        "#ebdbb2",
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  if (jobIsDone(status))
-                                                    JobResultBar(
-                                                      outputFolder:
-                                                          outputFolder,
-                                                      splat:
-                                                          photogrammetry_or_splat,
-                                                      splatSteps:
-                                                          splat_training_steps,
-                                                      operatingSystem: Platform
-                                                          .operatingSystem,
-                                                      onError: (error) {
-                                                        widget.model.showAlert(
-                                                          colorScheme,
-                                                          context,
-                                                          "Could not use the result",
-                                                          [
-                                                            TextButton(
-                                                              onPressed: () {
-                                                                Navigator.pop(
-                                                                  context,
-                                                                );
-                                                              },
-                                                              child: Text(
-                                                                "Ok",
-                                                                style: TextStyle(
-                                                                  color:
-                                                                      HexColor(
-                                                                        "#ebdbb2",
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                          desc: error
-                                                              .toString(),
-                                                        );
-                                                      },
-                                                    ),
-                                                  if (alignmentNote.isNotEmpty)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 8,
-                                                          ),
-                                                      child: ConstrainedBox(
-                                                        constraints:
-                                                            const BoxConstraints(
-                                                              maxWidth: 640,
-                                                            ),
-                                                        child: Text(
-                                                          alignmentNote,
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            color:
-                                                                alignmentLimited
-                                                                ? HexColor(
-                                                                    "#fabd2f",
-                                                                  )
-                                                                : HexColor(
-                                                                    "#ebdbb2",
-                                                                  ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(10),
-                                                  ),
-                                                  running
-                                                      ? Center(
-                                                          child: SizedBox(
-                                                            width:
-                                                                splatProgress ==
-                                                                        null &&
-                                                                    denseProgress ==
-                                                                        null
-                                                                ? 150
-                                                                : 400,
-                                                            child: LinearProgressIndicator(
-                                                              // Indeterminate until Brush or OpenMVS reports a count.
-                                                              value:
-                                                                  splatProgress
-                                                                      ?.fraction ??
-                                                                  (denseProgress !=
-                                                                              null &&
-                                                                          denseProgress!.total >
-                                                                              0
-                                                                      ? denseProgress!
-                                                                            .fraction
-                                                                      : null),
-                                                              backgroundColor:
-                                                                  HexColor(
-                                                                    "#458588",
-                                                                  ),
-                                                              color: HexColor(
-                                                                "#282828",
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : Container(),
-                                                  if (running &&
-                                                      splatProgress != null)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 8.0,
-                                                          ),
-                                                      child: Text(
-                                                        describeProgress(
-                                                          splatProgress!,
-                                                          splatCount,
-                                                        ),
-                                                        style: TextStyle(
-                                                          color: HexColor(
-                                                            "#ebdbb2",
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  if (running &&
-                                                      splatProgress == null &&
-                                                      denseProgress != null)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 8.0,
-                                                          ),
-                                                      child: Text(
-                                                        describeDenseProgress(
-                                                          denseProgress!,
-                                                        ),
-                                                        style: TextStyle(
-                                                          color: HexColor(
-                                                            "#ebdbb2",
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  if (stepTimes.isNotEmpty)
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top: 12,
-                                                          ),
-                                                      child: Column(
-                                                        children: [
-                                                          for (final line
-                                                              in stepTimes)
-                                                            Text(
-                                                              line,
-                                                              style: TextStyle(
-                                                                fontSize: 14,
-                                                                color: HexColor(
-                                                                  "#bdae93",
-                                                                ),
-                                                              ),
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    ),
+                                                  const SizedBox(height: 8),
                                                   Expanded(child: _stagePane()),
                                                 ],
                                               ),
@@ -864,55 +691,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                             ),
                                           ),
 
-                                    TextButton(
-                                      onPressed: () async {
-                                        displayLogs = !displayLogs;
-                                        setState(() {});
-                                      },
-                                      child: Text(
-                                        "${displayLogs ? "Hide" : "View"} Logs",
-                                        style: TextStyle(
-                                          color: HexColor("#ebdbb2"),
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ],
-                            ),
-
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: displayLogs
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 6.0,
-                                      ),
-                                      child: Container(
-                                        height: 160,
-                                        width: 500,
-                                        decoration: BoxDecoration(
-                                          color: HexColor("#393939"),
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(8),
-                                          ),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(5.0),
-                                          child: SingleChildScrollView(
-                                            child: Text(
-                                              logs,
-                                              style: TextStyle(
-                                                color: HexColor("#ebdbb2"),
-                                              ),
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                  : Container(),
                             ),
                           ],
                         ),
@@ -1338,9 +1119,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
             ),
             if (pending != null) ...[
               const SizedBox(width: 8),
-              _actionButton(resumeActionLabel(pending), () {
-                _beginJob(pending.quality, resume: true);
-              }),
+              _actionButton(
+                nextJobStep(outputFolder, pending) == jobTexture
+                    ? 'Texture the mesh'
+                    : resumeActionLabel(pending),
+                () {
+                  _beginJob(pending.quality, resume: true);
+                },
+              ),
             ],
             if (hasJob) ...[
               const SizedBox(width: 8),
@@ -1348,8 +1134,35 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
             ],
           ],
         ),
+        if (_masksReady())
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _actionButton('Rebuild after masks', _rebuildAfterMasks),
+          ),
       ],
     );
+  }
+
+  bool _masksReady() {
+    if (outputFolder == '') return false;
+    final record = readJobFile(File(path.join(outputFolder, jobFileName)));
+    if (record == null || !record.turntable) return false;
+    return masksCoverPhotos(
+      path.join(outputFolder, 'temp', 'images_scaled'),
+      maskDirectory(outputFolder),
+    );
+  }
+
+  /// Shown when the mesh is finished and texturing has not started.
+  Future<bool> confirmTexture() => showMeshTextureDialog(context);
+
+  Future<void> _rebuildAfterMasks() async {
+    if (outputFolder == '' || !_masksReady()) return;
+    final saved = readJobFile(File(path.join(outputFolder, jobFileName)));
+    if (saved == null) return;
+    await rewindAfterMasks(outputFolder);
+    if (!mounted) return;
+    await _beginJob(saved.quality, resume: true);
   }
 
   Widget _qualityChoice() {
@@ -1390,12 +1203,15 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     // A pin belongs to one tab set. The other mode has different panes.
     if (_tabs != null && _tabs!.length != stages.length) chosenTab = null;
     final next = record == null ? null : nextJobStep(outputFolder, record);
-    final followed = followedStageIndex(
-      splat: splat,
-      turntable: turntable,
-      record: record,
-      nextStep: next,
-    );
+    // A mesh that is waiting for texturing opens on the Scene tab.
+    final followed = next == jobTexture
+        ? stages.indexOf(ProjectStage.scene)
+        : followedStageIndex(
+            splat: splat,
+            turntable: turntable,
+            record: record,
+            nextStep: next,
+          );
     final index = chosenTab == null
         ? followed
         : chosenTab!.clamp(0, stages.length - 1);
@@ -1417,9 +1233,140 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
+  Widget _processStatus() {
+    final cream = HexColor('#ebdbb2');
+    final muted = HexColor('#bdae93');
+    final idle = status.isEmpty && logs.isEmpty && stepTimes.isEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (idle)
+            Expanded(
+              child: Center(
+                child: Text(
+                  'No job has run yet.',
+                  style: TextStyle(color: cream, fontSize: 16),
+                ),
+              ),
+            )
+          else ...[
+            Text(
+              status,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 21, color: cream),
+            ),
+            if (jobIsDone(status))
+              JobResultBar(
+                outputFolder: outputFolder,
+                splat: photogrammetry_or_splat,
+                splatSteps: splat_training_steps,
+                operatingSystem: Platform.operatingSystem,
+                onError: (error) {
+                  widget.model.showAlert(
+                    colorScheme,
+                    context,
+                    'Could not use the result',
+                    [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text('Ok', style: TextStyle(color: cream)),
+                      ),
+                    ],
+                    desc: error.toString(),
+                  );
+                },
+              ),
+            if (alignmentNote.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  alignmentNote,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: alignmentLimited ? HexColor('#fabd2f') : cream,
+                  ),
+                ),
+              ),
+            if (_jobRunning) ...[
+              const SizedBox(height: 16),
+              Center(
+                child: SizedBox(
+                  width: splatProgress == null && denseProgress == null
+                      ? 150
+                      : 400,
+                  child: LinearProgressIndicator(
+                    value:
+                        splatProgress?.fraction ??
+                        (denseProgress != null && denseProgress!.total > 0
+                            ? denseProgress!.fraction
+                            : null),
+                    backgroundColor: HexColor('#458588'),
+                    color: HexColor('#282828'),
+                  ),
+                ),
+              ),
+            ],
+            if (_jobRunning && splatProgress != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  describeProgress(splatProgress!, splatCount),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: cream),
+                ),
+              ),
+            if (_jobRunning && splatProgress == null && denseProgress != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  describeDenseProgress(denseProgress!),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: cream),
+                ),
+              ),
+            if (stepTimes.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  children: [
+                    for (final line in stepTimes)
+                      Text(line, style: TextStyle(fontSize: 14, color: muted)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: HexColor('#393939'),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Scrollbar(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(8),
+                    child: SelectableText(
+                      logs.isEmpty ? 'No log yet.' : logs,
+                      style: TextStyle(color: cream),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _stageBody(ProjectStage stage, JobRecord? record) {
     if (stage == ProjectStage.settings) return _projectSettings();
-    if (stage == ProjectStage.scene && texturedMeshReady(outputFolder)) {
+    if (stage == ProjectStage.status) return _processStatus();
+    if (stage == ProjectStage.scene &&
+        (texturedMeshReady(outputFolder) ||
+            sceneMeshRelative(outputFolder) != null)) {
       return SceneView(key: ValueKey(outputFolder), outputPath: outputFolder);
     }
     return ProjectStageView(

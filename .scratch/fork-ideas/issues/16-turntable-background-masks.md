@@ -18,6 +18,8 @@
 
 ## Comments
 
+**2026-12-03, face of SSR.** Dense kept 4 of 101 depth maps, so the face was a broken figure. Giving OpenMVS the frames beside each photo on the turn kept all 101 depth maps and 190,788 points. That cloud was meshed and textured back onto SSR. The next turntable job writes `temp/turntable_neighbors.txt` and passes it to DensifyPointCloud.
+
 **2026-12-03, app test of wheel4038.** Retriangulation was deleting the turntable model. A turntable mapper now skips it. Retry then reported "Limited alignment: 22 of 22 photos aligned, 155 points. Continuing." Dense fusion still wrote no depth maps, so there is no `model_dense.ply`. The mesh step now stops once with "DensifyPointCloud wrote no point cloud, so there is nothing to mesh" instead of launching PoissonRecon ten times.
 
 **2026-12-03, thin cloud continues.** A turntable that registered its frames is limited, not poor, when the cloud is under 500 points, so the job continues. A turntable that missed the photos is still poor. A walk-around under 500 points is still poor. A turntable project gets a Mask tab after Sources. It shows the files in `temp/image_masks`.

@@ -363,7 +363,7 @@ class ScanningScreenModel {
           if (_go(jobExtract)) {
             _currentStep = jobExtract;
             final maskDirectory = path.join(outputPath, "temp", "image_masks");
-            if (job.turntable) {
+            if (job.turntable && !masksCoverPhotos(imagesPath, maskDirectory)) {
               _setStatus("1/$totalStepNumber Cutting out the background");
               final weights = findBriaModel(
                 toolDirectory: appDir,
@@ -436,6 +436,8 @@ class ScanningScreenModel {
                 );
                 return;
               }
+            } else if (job.turntable) {
+              _log("Using the masks already cut out.");
             }
             _setStatus(
               "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
@@ -755,21 +757,38 @@ class ScanningScreenModel {
             }
 
             _dense = DenseReader();
+            final denseArguments = <String>[
+              "--input-file",
+              path.join(outputPath, "temp", "model_colmap.mvs"),
+              "--working-folder",
+              path.join(outputPath, "temp"),
+              "--output-file",
+              path.join(outputPath, "temp", "model_dense.mvs"),
+              "--max-resolution",
+              maxImgResolution.toString(),
+              //  "--crop-to-roi", "0",
+              "--roi-border",
+              "10",
+            ];
+            if (_job?.turntable ?? false) {
+              final scene = File(
+                path.join(outputPath, "temp", "model_colmap.mvs"),
+              );
+              final lines = turntableNeighborLines(await scene.readAsBytes());
+              if (lines.isNotEmpty) {
+                final neighbors = File(
+                  path.join(outputPath, "temp", "turntable_neighbors.txt"),
+                );
+                await neighbors.writeAsString("${lines.join('\n')}\n");
+                denseArguments.addAll([
+                  "--view-neighbors-file",
+                  neighbors.path,
+                ]);
+              }
+            }
             await runCommand(
               path.join(openMvsPath, "DensifyPointCloud"),
-              [
-                "--input-file",
-                path.join(outputPath, "temp", "model_colmap.mvs"),
-                "--working-folder",
-                path.join(outputPath, "temp"),
-                "--output-file",
-                path.join(outputPath, "temp", "model_dense.mvs"),
-                "--max-resolution",
-                maxImgResolution.toString(),
-                //  "--crop-to-roi", "0",
-                "--roi-border",
-                "10",
-              ],
+              denseArguments,
               logLine: (line) {
                 final progress = _dense.read(line);
                 if (progress == null) return line;
@@ -936,6 +955,17 @@ class ScanningScreenModel {
         }
 
         if (_go(jobTexture)) {
+          // A run that stopped at the mesh asks before the long texturing step.
+          // Resume from texturing is the confirmation, so it does not ask again.
+          if (_resumeFrom != jobTexture && !await _confirmTexture()) {
+            _recordStep();
+            view.status =
+                "Mesh ready. Texturing waits until you confirm it.";
+            _jobLog?.write(view.status);
+            _jobLog?.flush();
+            view.setState(() {});
+            return;
+          }
           _currentStep = jobTexture;
           _setStatus("10/$totalStepNumber Texturing Mesh");
 
@@ -1099,6 +1129,18 @@ class ScanningScreenModel {
     view.status = "Done · ${formatElapsed(_steps.elapsed)}";
     _jobLog?.write(view.status);
     view.setState(() {});
+  }
+
+  /// The real screen asks. A test view without the question continues.
+  Future<bool> _confirmTexture() async {
+    try {
+      final ask = view.confirmTexture;
+      if (ask == null) return true;
+      if (ask is Future<bool> Function()) return await ask();
+    } on NoSuchMethodError {
+      return true;
+    }
+    return true;
   }
 
   /// True when [step] is the resume point or comes after it.
