@@ -108,6 +108,32 @@ void main() {
         '1',
       ],
     );
+    expect(
+      featureExtractionArguments(
+        databasePath: '/db',
+        imagesPath: '/photos',
+        threads: '2',
+        useGpu: false,
+        learned: false,
+        singleCamera: true,
+        maskPath: '/masks',
+      ),
+      [
+        'feature_extractor',
+        '--database_path',
+        '/db',
+        '--image_path',
+        '/photos',
+        '--FeatureExtraction.use_gpu',
+        '0',
+        '--FeatureExtraction.num_threads',
+        '2',
+        '--ImageReader.single_camera',
+        '1',
+        '--ImageReader.mask_path',
+        '/masks',
+      ],
+    );
   });
 
   test('learned models leave the GPU off on macOS', () {

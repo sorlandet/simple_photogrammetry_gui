@@ -121,8 +121,28 @@ void main() {
       );
       final restored = JobRecord.fromJson(video.toJson())!;
       expect(restored.singleCamera, isTrue);
+      expect(restored.turntable, isFalse);
       expect(restored.matching, 'sequential_matcher');
       expect(video.copyWith(completed: jobPrepare).singleCamera, isTrue);
+    });
+
+    test('a turntable job keeps its mask flag', () {
+      final video = JobRecord(
+        images: '/photos/wheel',
+        splat: false,
+        quality: 1,
+        matching: 'sequential_matcher',
+        overlap: '30',
+        meshing: 'poissonrecon',
+        splatSteps: '30000',
+        singleCamera: true,
+        turntable: true,
+      );
+      final restored = JobRecord.fromJson(video.toJson())!;
+      expect(restored.turntable, isTrue);
+      expect(restored.copyWith(completed: jobPrepare).turntable, isTrue);
+      final older = video.toJson()..remove('turntable');
+      expect(JobRecord.fromJson(older)!.turntable, isFalse);
     });
 
     test('rejects a file that is not a job', () {

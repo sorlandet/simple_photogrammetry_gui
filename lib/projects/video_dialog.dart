@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
 
 /// How many frames to take from the video. [perSecond] chooses
@@ -10,6 +11,7 @@ class VideoFrameRequest {
     required this.perSecond,
     required this.framesPerSecond,
     required this.targetCount,
+    required this.turntable,
   });
 
   /// The project name the user accepted. The view turns it into a folder name.
@@ -17,6 +19,9 @@ class VideoFrameRequest {
   final bool perSecond;
   final double framesPerSecond;
   final int targetCount;
+
+  /// The object spins and the camera stays still. The job cuts out the background.
+  final bool turntable;
 }
 
 /// Asks how to sample the video. Returns null when dismissed.
@@ -39,6 +44,7 @@ class _VideoDialogState extends State<_VideoDialog> {
   final TextEditingController _fps = TextEditingController(text: '2');
   final TextEditingController _count = TextEditingController(text: '40');
   bool _perSecond = true;
+  bool _turntable = false;
   String? _error;
 
   @override
@@ -67,6 +73,7 @@ class _VideoDialogState extends State<_VideoDialog> {
           perSecond: true,
           framesPerSecond: fps,
           targetCount: int.tryParse(_count.text.trim()) ?? 40,
+          turntable: _turntable,
         ),
       );
       return;
@@ -83,6 +90,7 @@ class _VideoDialogState extends State<_VideoDialog> {
         perSecond: false,
         framesPerSecond: double.tryParse(_fps.text.trim()) ?? 2,
         targetCount: count,
+        turntable: _turntable,
       ),
     );
   }
@@ -101,7 +109,10 @@ class _VideoDialogState extends State<_VideoDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(cameraMovementHint, style: TextStyle(color: text)),
+          Text(
+            _turntable ? turntableHint : cameraMovementHint,
+            style: TextStyle(color: text),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _name,
@@ -119,6 +130,13 @@ class _VideoDialogState extends State<_VideoDialog> {
             ),
           ),
           const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => setState(() {
+              _turntable = !_turntable;
+              _error = null;
+            }),
+            child: Text('Turntable', style: choice(_turntable)),
+          ),
           Row(
             children: [
               TextButton(

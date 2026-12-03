@@ -65,6 +65,21 @@ void main() {
         AlignmentLevel.good,
       );
     });
+
+    test('a turntable with every frame and a thin cloud continues', () {
+      expect(
+        rateAlignment(registered: 22, photos: 22, points: 109, turntable: true),
+        AlignmentLevel.limited,
+      );
+      expect(
+        rateAlignment(registered: 22, photos: 22, points: 109),
+        AlignmentLevel.poor,
+      );
+      expect(
+        rateAlignment(registered: 10, photos: 20, points: 109, turntable: true),
+        AlignmentLevel.poor,
+      );
+    });
   });
 
   test('the report names the counts and, when poor, the reshoot advice', () {
@@ -88,6 +103,17 @@ void main() {
       alignmentReport(poor),
       contains('4 of 20 photos aligned, 120 points'),
     );
+
+    const thin = AlignmentQuality(
+      registered: 22,
+      photos: 22,
+      points: 109,
+      level: AlignmentLevel.limited,
+    );
+    expect(
+      alignmentReport(thin, turntable: true),
+      'Limited alignment: 22 of 22 photos aligned, 109 points. Continuing. The cloud is thin.',
+    );
   });
 
   test('counts are read from the headers of the sparse model', () async {
@@ -102,9 +128,8 @@ void main() {
     for (var i = 0; i < 11; i++) {
       await File(path.join(images.path, '100_$i.png')).writeAsString('photo');
     }
-    await File(
-      path.join(images.path, 'notes.txt'),
-    ).writeAsString('not a photo');
+    await File(path.join(images.path, 'notes.txt'))
+        .writeAsString('not a photo');
 
     final quality = readAlignmentQuality(model.path, countPhotos(images.path))!;
 

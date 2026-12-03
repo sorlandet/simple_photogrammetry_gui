@@ -119,6 +119,16 @@ void main() {
       'Splat',
       'Scene',
     ]);
+    expect(stagesFor(splat: false, turntable: true).map(stageLabel), [
+      'Settings',
+      'Sources',
+      'Mask',
+      'Cameras',
+      'Dense',
+      'Mesh',
+      'Texture',
+      'Scene',
+    ]);
     expect(
       followedStageIndex(splat: false, record: null, nextStep: null),
       stagesFor(splat: false).indexOf(ProjectStage.settings),
@@ -201,6 +211,26 @@ void main() {
         ).message,
         'The scene preview will show the finished model here.',
       );
+      expect(
+        describeStage(
+          stage: ProjectStage.masks,
+          outputPath: root.path,
+          record: record,
+        ).message,
+        'No masks yet.',
+      );
+
+      final masks = Directory(maskDirectory(root.path))
+        ..createSync(recursive: true);
+      await File(path.join(masks.path, 'frame_0001.jpg.png'))
+          .writeAsString('m');
+      final described = describeStage(
+        stage: ProjectStage.masks,
+        outputPath: root.path,
+        record: record,
+      );
+      expect(described.message, '1 mask.');
+      expect(described.entries, ['frame_0001.jpg.png']);
     },
   );
 
@@ -228,9 +258,8 @@ void main() {
       root = await Directory.systemTemp.createTemp('spg-thumbs-');
       images = Directory(path.join(root.path, 'images'))..createSync();
       await File(path.join(images.path, 'frame_2.jpg')).writeAsBytes(_tinyJpeg);
-      await File(
-        path.join(images.path, 'frame_10.jpg'),
-      ).writeAsBytes(_tinyJpeg);
+      await File(path.join(images.path, 'frame_10.jpg'))
+          .writeAsBytes(_tinyJpeg);
     });
     addTearDown(() => root.delete(recursive: true));
 

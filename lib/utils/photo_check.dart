@@ -98,7 +98,7 @@ class PhotoCheck {
 
 /// Measures every photo in [directory]. A file that cannot be decoded still
 /// counts toward [fewPhotoCount].
-PhotoCheck checkPhotos(String directory) {
+PhotoCheck checkPhotos(String directory, {bool keepNearDuplicates = false}) {
   final names = [...photoNamesIn(directory)]..sort(comparePhotoNames);
   final scores = <PhotoScore>[];
   final hashes = <String, int>{};
@@ -120,7 +120,10 @@ PhotoCheck checkPhotos(String directory) {
   }
 
   final blurry = _blurryPhotos(scores);
-  final duplicates = _duplicateGroups(scores, hashes);
+  // A turntable keeps every frame of a slow turn, and of a clip that loops.
+  final duplicates = keepNearDuplicates
+      ? const <DuplicateGroup>[]
+      : _duplicateGroups(scores, hashes);
   final sizes = _split(scores, _sameSize);
   final shapes = _split(scores, _sameShape);
   final common = sizes.majority ? sizes.reference : null;
@@ -211,8 +214,12 @@ bool leaveFlaggedPhotos({
 
 /// Runs [checkPhotos] off the UI isolate. The closure is built here, in a
 /// synchronous function, so it does not capture the caller's async completer.
-Future<PhotoCheck> checkPhotosAway(String directory) =>
-    Isolate.run(() => checkPhotos(directory));
+Future<PhotoCheck> checkPhotosAway(
+  String directory, {
+  bool keepNearDuplicates = false,
+}) => Isolate.run(
+  () => checkPhotos(directory, keepNearDuplicates: keepNearDuplicates),
+);
 
 String fewPhotosSentence(int count) {
   final noun = count == 1 ? 'photo' : 'photos';

@@ -8,6 +8,7 @@ import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 enum ProjectStage {
   settings,
   sources,
+  masks,
   cameras,
   dense,
   mesh,
@@ -34,8 +35,15 @@ const splatStages = [
   ProjectStage.scene,
 ];
 
-List<ProjectStage> stagesFor({required bool splat}) =>
-    splat ? splatStages : photogrammetryStages;
+List<ProjectStage> stagesFor({required bool splat, bool turntable = false}) {
+  final stages = List<ProjectStage>.of(
+    splat ? splatStages : photogrammetryStages,
+  );
+  if (!turntable) return stages;
+  final sources = stages.indexOf(ProjectStage.sources);
+  stages.insert(sources + 1, ProjectStage.masks);
+  return stages;
+}
 
 String stageLabel(ProjectStage stage) {
   switch (stage) {
@@ -43,6 +51,8 @@ String stageLabel(ProjectStage stage) {
       return 'Settings';
     case ProjectStage.sources:
       return 'Sources';
+    case ProjectStage.masks:
+      return 'Mask';
     case ProjectStage.cameras:
       return 'Cameras';
     case ProjectStage.dense:
@@ -78,8 +88,12 @@ ProjectStage stageForStep(String step) {
   }
 }
 
-int stageIndexForStep({required bool splat, required String step}) {
-  final stages = stagesFor(splat: splat);
+int stageIndexForStep({
+  required bool splat,
+  required String step,
+  bool turntable = false,
+}) {
+  final stages = stagesFor(splat: splat, turntable: turntable);
   final index = stages.indexOf(stageForStep(step));
   return index < 0 ? 0 : index;
 }
@@ -88,13 +102,18 @@ int stageIndexForStep({required bool splat, required String step}) {
 /// on its last result. Scene is a preview, not a pipeline step.
 int followedStageIndex({
   required bool splat,
+  bool turntable = false,
   JobRecord? record,
   String? nextStep,
 }) {
   final step = nextStep ?? record?.completed;
   if (step == null) return 0;
-  return stageIndexForStep(splat: splat, step: step);
+  return stageIndexForStep(splat: splat, turntable: turntable, step: step);
 }
+
+/// Where a turntable job writes one COLMAP mask per scaled photo.
+String maskDirectory(String outputPath) =>
+    path.join(outputPath, 'temp', 'image_masks');
 
 /// Filename order, with the number in `frame_2` before `frame_10`.
 int comparePhotoNames(String a, String b) {
@@ -160,6 +179,17 @@ StageDescription describeStage({
     );
   }
 
+  if (stage == ProjectStage.masks) {
+    final names = [...photoNamesIn(maskDirectory(outputPath))]
+      ..sort(comparePhotoNames);
+    if (names.isEmpty) {
+      return const StageDescription(message: 'No masks yet.');
+    }
+    final count = names.length;
+    final noun = count == 1 ? 'mask' : 'masks';
+    return StageDescription(message: '$count $noun.', entries: names);
+  }
+
   if (record == null) {
     return const StageDescription(
       message: 'This project has not been started.',
@@ -191,7 +221,10 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
           : 'temp/model_surface.mvs',
     ProjectStage.texture => 'textured.obj',
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
-    ProjectStage.settings || ProjectStage.sources || ProjectStage.scene => null,
+    ProjectStage.settings ||
+    ProjectStage.sources ||
+    ProjectStage.masks ||
+    ProjectStage.scene => null,
   };
   if (relative == null) return null;
   final file = File(path.join(outputPath, relative));

@@ -387,6 +387,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       qualityLevel,
       matching: 'sequential_matcher',
       singleCamera: true,
+      turntable: request.turntable,
     );
   }
 
@@ -1098,6 +1099,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     bool resume = false,
     String? matching,
     bool singleCamera = false,
+    bool turntable = false,
   }) {
     busyFolder = output;
     stop = false;
@@ -1110,6 +1112,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       resume: resume,
       matching: matching,
       singleCamera: singleCamera,
+      turntable: turntable,
     );
   }
 
@@ -1382,12 +1385,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget _stagePane() {
     final record = readJobFile(File(path.join(outputFolder, jobFileName)));
     final splat = photogrammetry_or_splat;
-    final stages = stagesFor(splat: splat);
+    final turntable = record?.turntable == true;
+    final stages = stagesFor(splat: splat, turntable: turntable);
     // A pin belongs to one tab set. The other mode has different panes.
     if (_tabs != null && _tabs!.length != stages.length) chosenTab = null;
     final next = record == null ? null : nextJobStep(outputFolder, record);
     final followed = followedStageIndex(
       splat: splat,
+      turntable: turntable,
       record: record,
       nextStep: next,
     );
@@ -1460,9 +1465,16 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   Future<void> _startOver() async {
     if (outputFolder == '') return;
+    final saved = readJobFile(File(path.join(outputFolder, jobFileName)));
+    final turntable = saved?.turntable ?? false;
     await clearJobTemporaryFiles(outputFolder);
     if (!mounted) return;
-    await _beginJob(qualityLevel);
+    await _beginJob(
+      qualityLevel,
+      matching: turntable ? 'sequential_matcher' : null,
+      singleCamera: turntable,
+      turntable: turntable,
+    );
   }
 
   Future<void> _beginJob(
@@ -1470,6 +1482,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     bool resume = false,
     String? matching,
     bool singleCamera = false,
+    bool turntable = false,
   }) async {
     if (imageFolder == '') {
       _needFolder('You have to select an image folder');
@@ -1512,6 +1525,11 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       final choice = await showJobResumeDialog(context, pending, next);
       if (!mounted || choice == null) return;
       if (choice == JobChoice.startOver) {
+        if (pending.turntable) {
+          matching = 'sequential_matcher';
+          singleCamera = true;
+          turntable = true;
+        }
         await clearJobTemporaryFiles(outputFolder);
         if (!mounted) return;
       } else {
@@ -1533,7 +1551,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         return;
       }
     }
-    final accepted = await _confirmPhotos(imageFolder);
+    final accepted = await _confirmPhotos(
+      imageFolder,
+      keepNearDuplicates: turntable,
+    );
     if (!mounted || !accepted) return;
     _runScanning(
       imageFolder,
@@ -1542,16 +1563,23 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       photogrammetry_or_splat,
       matching: matching,
       singleCamera: singleCamera,
+      turntable: turntable,
     );
   }
 
   /// Scans the photo folder before a new run. Resume skips this. Dismissing
   /// the warning leaves the job unstarted.
-  Future<bool> _confirmPhotos(String folder) async {
+  Future<bool> _confirmPhotos(
+    String folder, {
+    bool keepNearDuplicates = false,
+  }) async {
     setState(() => _checkingPhotos = true);
     final PhotoCheck report;
     try {
-      report = await checkPhotosAway(folder);
+      report = await checkPhotosAway(
+        folder,
+        keepNearDuplicates: keepNearDuplicates,
+      );
     } catch (error, stack) {
       debugPrint('Photo check failed: $error\n$stack');
       if (mounted) {

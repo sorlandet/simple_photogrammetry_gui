@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/projects/video_dialog.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
 
 void main() {
@@ -215,6 +216,7 @@ void main() {
     expect(find.text('Project name'), findsOneWidget);
     expect(find.text('Frames per second'), findsWidgets);
     expect(find.text('Target count'), findsOneWidget);
+    expect(find.text('Turntable'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -240,6 +242,7 @@ void main() {
     expect(request?.name, 'rims1');
     expect(request?.perSecond, isTrue);
     expect(request?.framesPerSecond, 2);
+    expect(request?.turntable, isFalse);
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -252,6 +255,19 @@ void main() {
     expect(request?.name, 'rims1');
     expect(request?.perSecond, isFalse);
     expect(request?.targetCount, 40);
+    expect(request?.turntable, isFalse);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turntable'));
+    await tester.pumpAndSettle();
+    expect(find.text(turntableHint), findsOneWidget);
+    expect(find.text(cameraMovementHint), findsNothing);
+    await tester.enterText(find.byType(TextField).at(0), 'wheel');
+    await tester.tap(find.text('Choose video'));
+    await tester.pumpAndSettle();
+    expect(request?.name, 'wheel');
+    expect(request?.turntable, isTrue);
   });
 
   test('mp4 and mov frames can be extracted', () async {

@@ -52,10 +52,15 @@ String groupThousands(int value) {
 /// points is still poor. Boundaries are exact: 70% and 500 points are limited,
 /// 90% and 2,000 points are good. Compared in integers because 7/10 is not
 /// exactly 0.7 in floating point.
+///
+/// A turntable that registered its frames keeps going when the cloud is thin.
+/// A glossy object can align every photo and still have fewer than 500 points.
+/// A turntable that missed the photos is still poor.
 AlignmentLevel rateAlignment({
   required int registered,
   required int photos,
   required int points,
+  bool turntable = false,
 }) {
   final AlignmentLevel byPhotos;
   if (photos <= 0 || registered * 100 < photos * 70) {
@@ -70,16 +75,23 @@ AlignmentLevel rateAlignment({
       : points < 2000
       ? AlignmentLevel.limited
       : AlignmentLevel.good;
+  if (turntable &&
+      byPhotos != AlignmentLevel.poor &&
+      byPoints == AlignmentLevel.poor) {
+    return AlignmentLevel.limited;
+  }
   return byPhotos.index > byPoints.index ? byPhotos : byPoints;
 }
 
 /// The line the job shows. A poor result is handed to the failure status,
 /// which adds "Failed at camera alignment:".
-String alignmentReport(AlignmentQuality quality) {
+String alignmentReport(AlignmentQuality quality, {bool turntable = false}) {
   return switch (quality.level) {
     AlignmentLevel.good => quality.summary,
     AlignmentLevel.limited =>
-      'Limited alignment: ${quality.summary}. Continuing. More overlap, or a walk around one object, would help.',
+      turntable
+          ? 'Limited alignment: ${quality.summary}. Continuing. The cloud is thin.'
+          : 'Limited alignment: ${quality.summary}. Continuing. More overlap, or a walk around one object, would help.',
     AlignmentLevel.poor => '${quality.summary}. $alignmentReshootAdvice',
   };
 }
@@ -98,7 +110,11 @@ int countPhotos(String directory) {
 /// COLMAP stores each count as a little-endian 64-bit integer at the start of
 /// the file, so the rest of the model is not read. Returns null when either
 /// file is missing or its count is not a plausible reconstruction.
-AlignmentQuality? readAlignmentQuality(String modelDirectory, int photos) {
+AlignmentQuality? readAlignmentQuality(
+  String modelDirectory,
+  int photos, {
+  bool turntable = false,
+}) {
   final registered = _uint64Header(
     path.join(modelDirectory, 'images.bin'),
     max: 1000000,
@@ -116,6 +132,7 @@ AlignmentQuality? readAlignmentQuality(String modelDirectory, int photos) {
       registered: registered,
       photos: photos,
       points: points,
+      turntable: turntable,
     ),
   );
 }
@@ -126,9 +143,8 @@ int? _uint64Header(String filePath, {required int max}) {
     handle = File(filePath).openSync();
     final bytes = handle.readSync(8);
     if (bytes.length != 8) return null;
-    final value = ByteData.sublistView(
-      Uint8List.fromList(bytes),
-    ).getUint64(0, Endian.little);
+    final value = ByteData.sublistView(Uint8List.fromList(bytes))
+        .getUint64(0, Endian.little);
     if (value > max) return null;
     return value;
   } catch (_) {

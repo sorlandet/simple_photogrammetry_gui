@@ -32,8 +32,11 @@ class ProjectStageView extends StatelessWidget {
     final cream = HexColor('#ebdbb2');
     final muted = HexColor('#bdae93');
     final photos =
-        stage == ProjectStage.sources && described.entries.isNotEmpty;
-    final folder = record?.images ?? imageFolder;
+        (stage == ProjectStage.sources || stage == ProjectStage.masks) &&
+        described.entries.isNotEmpty;
+    final folder = stage == ProjectStage.masks
+        ? maskDirectory(outputPath)
+        : (record?.images ?? imageFolder);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [

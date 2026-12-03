@@ -16,6 +16,7 @@ import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/step_times.dart';
 import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/copyImageFolder.dart';
 import 'dart:math';
 
@@ -144,6 +145,7 @@ class ScanningScreenModel {
     bool resume = false,
     String? matching,
     bool singleCamera = false,
+    bool turntable = false,
   }) async {
     this.view = view;
 
@@ -255,6 +257,7 @@ class ScanningScreenModel {
             meshing: meshing_type,
             splatSteps: splat_training_steps,
             singleCamera: singleCamera,
+            turntable: turntable,
           );
           writeJobFileSync(_jobFile!, _job!);
         }
@@ -359,6 +362,81 @@ class ScanningScreenModel {
 
           if (_go(jobExtract)) {
             _currentStep = jobExtract;
+            final maskDirectory = path.join(outputPath, "temp", "image_masks");
+            if (job.turntable) {
+              _setStatus("1/$totalStepNumber Cutting out the background");
+              final weights = findBriaModel(
+                toolDirectory: appDir,
+                currentDirectory: Directory.current.path,
+                home: Platform.environment["HOME"],
+              );
+              final rembg = findRembgPython(
+                windows: Platform.isWindows,
+                toolDirectory: appDir,
+                currentDirectory: Directory.current.path,
+                pathVariable: Platform.environment["PATH"],
+              );
+              final script = findTurntableScript(
+                currentDirectory: Directory.current.path,
+                toolDirectory: appDir,
+              );
+              if (weights == null) {
+                _fail(
+                  "cutting out the background",
+                  missingBriaModelMessage(
+                    toolDirectory: appDir,
+                    currentDirectory: Directory.current.path,
+                    home: Platform.environment["HOME"],
+                  ),
+                );
+                return;
+              }
+              if (rembg.executable == null) {
+                _fail(
+                  "cutting out the background",
+                  missingRembgMessage(rembg.looked),
+                );
+                return;
+              }
+              if (script == null) {
+                _fail(
+                  "cutting out the background",
+                  missingTurntableScriptMessage(
+                    currentDirectory: Directory.current.path,
+                    toolDirectory: appDir,
+                  ),
+                );
+                return;
+              }
+              await Directory(maskDirectory).create(recursive: true);
+              if (!await _runStep(
+                "cutting out the background",
+                rembg.executable!,
+                turntableMaskArguments(
+                  script: script,
+                  model: weights,
+                  images: imagesPath,
+                  masks: maskDirectory,
+                ),
+                logLine: (line) {
+                  final progress = parseMaskProgress(line);
+                  if (progress == null) return line;
+                  view.status =
+                      "1/$totalStepNumber Cutting out the background… ${progress.done}/${progress.total}";
+                  view.setState(() {});
+                  return null;
+                },
+              )) {
+                return;
+              }
+              if (!masksCoverPhotos(imagesPath, maskDirectory)) {
+                _fail(
+                  "cutting out the background",
+                  "a mask is missing for one of the photos",
+                );
+                return;
+              }
+            }
             _setStatus(
               "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
             );
@@ -373,6 +451,7 @@ class ScanningScreenModel {
                 useGpu: gpu,
                 learned: learned,
                 singleCamera: job.singleCamera,
+                maskPath: job.turntable ? maskDirectory : null,
               ),
               logLine: learned ? watchDownload : null,
               explainFailure: learned ? explainDownload : null,
@@ -966,13 +1045,15 @@ class ScanningScreenModel {
     String modelDirectory,
     String imagesDirectory,
   ) async {
+    final turntable = _job?.turntable ?? false;
     final quality = readAlignmentQuality(
       modelDirectory,
       countPhotos(imagesDirectory),
+      turntable: turntable,
     );
     if (quality == null) return true;
 
-    final report = alignmentReport(quality);
+    final report = alignmentReport(quality, turntable: turntable);
     _log(report);
     if (quality.level == AlignmentLevel.poor) {
       view.alignmentNote = "";

@@ -46,3 +46,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# BRIA RMBG-2.0 weights are CC BY-NC 4.0 and stay out of this GPL repo.
+/models/bria-rmbg/*.onnx

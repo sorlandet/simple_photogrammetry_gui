@@ -90,6 +90,7 @@ class JobRecord {
     required this.meshing,
     required this.splatSteps,
     this.singleCamera = false,
+    this.turntable = false,
     this.completed,
     this.failed,
   });
@@ -104,6 +105,9 @@ class JobRecord {
 
   /// One camera model for every frame. A video sets this. A photo folder does not.
   final bool singleCamera;
+
+  /// The object spins in front of a fixed camera. The job masks the background.
+  final bool turntable;
 
   /// Last step that finished. Every step before it finished too.
   final String? completed;
@@ -125,6 +129,7 @@ class JobRecord {
       meshing: meshing,
       splatSteps: splatSteps,
       singleCamera: singleCamera,
+      turntable: turntable,
       completed: completed ?? this.completed,
       failed: clearFailed ? null : failed ?? this.failed,
     );
@@ -140,6 +145,7 @@ class JobRecord {
     'meshing': meshing,
     'splatSteps': splatSteps,
     'singleCamera': singleCamera,
+    'turntable': turntable,
     'completed': completed,
     'failed': failed,
   };
@@ -175,6 +181,7 @@ class JobRecord {
       meshing: meshing,
       splatSteps: splatSteps,
       singleCamera: json['singleCamera'] == true,
+      turntable: json['turntable'] == true,
       completed: completed,
       failed: failed,
     );

@@ -78,6 +78,20 @@ void main() {
       );
     });
 
+    test('a turntable keeps frames that look alike', () {
+      final copy = _coded('copy.png', 0);
+      final folder = _folder([
+        _Made('frame_0001.jpg', copy.bytes),
+        _Made('frame_0002.jpg', copy.bytes),
+        _coded('frame_0003.jpg', 8),
+      ]);
+      addTearDown(() => folder.deleteSync(recursive: true));
+
+      final report = checkPhotos(folder.path, keepNearDuplicates: true);
+      expect(report.duplicates, isEmpty);
+      expect(report.leaveOut, isEmpty);
+    });
+
     test('a different size and a different shape are flagged', () {
       final folder = _folder([
         _coded('a.png', 0),

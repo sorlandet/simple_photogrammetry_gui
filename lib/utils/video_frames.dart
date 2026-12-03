@@ -7,8 +7,7 @@ import 'package:simple_photogrammetry_gui/utils/tool_directory.dart';
 
 const videoExtensions = {'.mp4', '.mov'};
 
-/// Shown in the video dialog. A turntable filmed from one spot does not
-/// reconstruct, because the camera never moved.
+/// Shown for an ordinary video. A turntable clip uses its own hint.
 const cameraMovementHint =
     'Move the camera around a still object. A spinning object filmed from one spot cannot be reconstructed.';
 
