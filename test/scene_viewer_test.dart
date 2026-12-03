@@ -47,15 +47,13 @@ map_bump bump.png
     });
     final obj = File(path.join(root.path, texturedObjName));
     await obj.writeAsBytes(const [0, 255, 10, 13, 65]);
-    await File(
-      path.join(root.path, texturedMtlName),
-    ).writeAsString('newmtl a\nmap_Kd albedo.png\nmap_Kd linked.png\n');
+    await File(path.join(root.path, texturedMtlName))
+        .writeAsString('newmtl a\nmap_Kd albedo.png\nmap_Kd linked.png\n');
     final png = File(path.join(root.path, 'albedo.png'));
     await png.writeAsBytes(const [137, 80, 78, 71, 1]);
     await File(path.join(root.path, 'notes.txt')).writeAsString('secret');
-    await File(path.join(root.path, 'temp', 'model_surface.ply')).create(
-      recursive: true,
-    );
+    await File(path.join(root.path, 'temp', 'model_surface.ply'))
+        .create(recursive: true);
     final linked = File(path.join(outside.path, 'secret.png'));
     await linked.writeAsBytes(const [9, 9, 9]);
     Link(path.join(root.path, 'linked.png')).createSync(linked.path);
@@ -116,9 +114,8 @@ map_bump bump.png
     );
     ply.parent.createSync(recursive: true);
     await ply.writeAsBytes(const [112, 108, 121, 10]);
-    await File(
-      path.join(root.path, 'temp', 'model_surface.ply'),
-    ).writeAsBytes(const [1]);
+    await File(path.join(root.path, 'temp', 'model_surface.ply'))
+        .writeAsBytes(const [1]);
     await expectLater(
       startSceneViewer(root.path, textured: true, pageFiles: _page()),
       throwsStateError,
@@ -154,6 +151,110 @@ map_bump bump.png
     expect(utf8.decode(files['MTLLoader.js']!), contains('three.module.js'));
     expect(utf8.decode(files['OrbitControls.js']!), contains('OrbitControls'));
   });
+
+  test(
+    'Dense serves depth maps, prepared photos, masks and the cloud',
+    () async {
+      final root = Directory.systemTemp.createTempSync('spg-dense-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      File artifact(String relative, int value) =>
+          File(path.join(root.path, 'temp', relative))
+            ..createSync(recursive: true)
+            ..writeAsBytesSync([value]);
+      artifact('model_dense.ply', 1);
+      artifact('depth0004.dmap', 4);
+      artifact('depth0009.dmap', 9);
+      artifact('dense/images/frame #1.png', 2);
+      artifact('openmvs_masks/frame #1.mask.png', 3);
+      artifact('model_dense.mvs', 0).writeAsBytesSync(_denseArchive());
+      Link(path.join(root.path, 'temp', 'depth0999.dmap'))
+          .createSync(Platform.resolvedExecutable);
+
+      final server = await startDenseViewer(root.path);
+      addTearDown(server.close);
+      final page = server.page;
+      expect(page.path, '/viewer/dense.html');
+      final html = await http(page);
+      expect(html.status, 200);
+      expect(utf8.decode(html.body), contains('dense.js'));
+
+      Future<({int status, List<int> body, Map<String, String> headers})> get(
+        String url,
+      ) => http(page.resolve(url));
+
+      final result = await get('/dense/catalog.json');
+      expect(result.status, 200);
+      final catalog = jsonDecode(utf8.decode(result.body)) as Map;
+      expect(catalog['cloud'], '/model/model_dense.ply');
+      expect(catalog['views'], [
+        {'name': 'frame #1.png', 'map': 1},
+        {'name': 'frame #0.png', 'map': 0},
+      ]);
+      expect(catalog['maps'], [
+        '/dense/maps/depth0004.dmap',
+        '/dense/maps/depth0009.dmap',
+      ]);
+      expect((await get(catalog['cloud'] as String)).body, [1]);
+      expect((await get((catalog['maps'] as List).first as String)).body, [4]);
+      expect(
+        (await get((catalog['images'] as Map)['frame #1.png'] as String)).body,
+        [2],
+      );
+      expect(
+        (await get((catalog['masks'] as Map)['frame #1.mask.png'] as String))
+            .body,
+        [3],
+      );
+      expect((await get('/model/model_dense.mvs')).status, 404);
+      expect((await get('/dense/maps/depth0999.dmap')).status, 404);
+      expect((await get('/dense/images/../../model_dense.mvs')).status, 404);
+    },
+  );
+}
+
+/// OpenMVS interface v8. Point observations index this image table's order.
+List<int> _denseArchive() {
+  final bytes = BytesBuilder();
+  void integer(int value, int width) {
+    final data = ByteData(width);
+    if (width == 4) {
+      data.setUint32(0, value, Endian.little);
+    } else {
+      data.setUint64(0, value, Endian.little);
+    }
+    bytes.add(data.buffer.asUint8List());
+  }
+
+  void string(String value) {
+    final encoded = utf8.encode(value);
+    integer(encoded.length, 8);
+    bytes.add(encoded);
+  }
+
+  bytes.add(utf8.encode('MVSI'));
+  integer(8, 4);
+  integer(0, 4);
+  integer(1, 8); // Platform.
+  string('platform');
+  integer(1, 8); // Camera.
+  string('pinhole');
+  string('RGB');
+  bytes.add(Uint8List(8 + 21 * 8 + 1));
+  integer(1, 8); // Pose.
+  bytes.add(Uint8List(12 * 8));
+  integer(2, 8); // Images in point-observation order.
+  for (final (name, id) in [
+    ('dense/images/frame #1.png', 9),
+    (r'dense\images\frame #0.png', 4),
+  ]) {
+    string(name);
+    string('');
+    bytes.add(Uint8List(3 * 4)); // Platform, camera and pose IDs.
+    integer(id, 4); // Global image ID; maps use this in the filename.
+    bytes.add(Uint8List(3 * 4)); // Depth range.
+    integer(0, 8); // Neighbor scores.
+  }
+  return bytes.takeBytes();
 }
 
 Map<String, List<int>> _page() {

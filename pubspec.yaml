@@ -85,6 +85,9 @@ flutter:
     - assets/supersplat_viewer/index.js
     - assets/supersplat_viewer/LICENSE
     - assets/scene_viewer/index.html
+    - assets/scene_viewer/dense.html
+    - assets/scene_viewer/dense.js
+    - assets/scene_viewer/dense_data.js
     - assets/scene_viewer/three.module.js
     - assets/scene_viewer/MTLLoader.js
     - assets/scene_viewer/OBJLoader.js

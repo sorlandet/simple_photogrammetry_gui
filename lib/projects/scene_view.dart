@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,14 +11,16 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// The mesh preview in the active tab. macOS embeds it in a web view.
 /// Other systems open the same page in the browser.
 class SceneView extends StatefulWidget {
-  const SceneView({
-    super.key,
-    required this.outputPath,
-    required this.textured,
-  });
+  const SceneView({super.key, required this.outputPath, required this.textured})
+    : dense = false;
+
+  const SceneView.dense({super.key, required this.outputPath})
+    : dense = true,
+      textured = false;
 
   final String outputPath;
   final bool textured;
+  final bool dense;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -36,10 +40,12 @@ class _SceneViewState extends State<SceneView> {
 
   Future<void> _open() async {
     try {
-      final server = await startSceneViewer(
-        widget.outputPath,
-        textured: widget.textured,
-      );
+      final server = widget.dense
+          ? await startDenseViewer(widget.outputPath)
+          : await startSceneViewer(
+              widget.outputPath,
+              textured: widget.textured,
+            );
       if (!mounted || _closed) {
         await server.close();
         return;
@@ -71,6 +77,33 @@ class _SceneViewState extends State<SceneView> {
     }
   }
 
+  KeyEventResult _denseKeys(WebViewController controller, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (HardwareKeyboard.instance.isAltPressed ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final key = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => 'ArrowLeft',
+      LogicalKeyboardKey.arrowRight => 'ArrowRight',
+      _ => null,
+    };
+    if (key == null) return KeyEventResult.ignored;
+    // Native WebView focus handles keys in the page itself. Handle them here
+    // as well while Flutter owns focus, for example just after selecting Dense.
+    unawaited(
+      controller
+          .runJavaScript("window.denseStep?.('$key')")
+          .catchError(
+            (Object error) => debugPrint('Dense navigation failed: $error'),
+          ),
+    );
+    return KeyEventResult.handled;
+  }
+
   @override
   void dispose() {
     _closed = true;
@@ -85,7 +118,13 @@ class _SceneViewState extends State<SceneView> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller != null) {
-      return WebViewWidget(controller: controller);
+      final preview = WebViewWidget(controller: controller);
+      if (!widget.dense) return preview;
+      return Focus(
+        autofocus: true,
+        onKeyEvent: (_, event) => _denseKeys(controller, event),
+        child: preview,
+      );
     }
     return Center(
       child: Text(

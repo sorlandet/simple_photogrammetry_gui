@@ -28,6 +28,24 @@ class ProjectStageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (stage == ProjectStage.dense && outputPath.isNotEmpty) {
+      final cloud = denseCloudFile(outputPath).statSync();
+      final archive = File(path.join(outputPath, 'temp', 'model_dense.mvs'))
+          .statSync();
+      if (cloud.type == FileSystemEntityType.file ||
+          (archive.type == FileSystemEntityType.file &&
+              record?.failed != jobDense)) {
+        return SceneView.dense(
+          key: ValueKey((
+            outputPath,
+            cloud.modified,
+            cloud.size,
+            archive.modified,
+          )),
+          outputPath: outputPath,
+        );
+      }
+    }
     if (stage == ProjectStage.cameras && record != null) {
       final images = cameraModelImagesFile(outputPath, record!);
       if (images != null) {

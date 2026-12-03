@@ -488,7 +488,11 @@ class PLYLoader extends Loader {
 
 					for ( const elementProperty of scope.customPropertyMapping[ customProperty ] ) {
 
-					  buffer[ customProperty ].push( element[ elementProperty ] );
+					  // Dense previews derive scalar attributes from per-vertex list properties.
+					  const value = typeof elementProperty === 'function'
+					    ? elementProperty( element )
+					    : element[ elementProperty ];
+					  buffer[ customProperty ].push( value );
 
 					}
 

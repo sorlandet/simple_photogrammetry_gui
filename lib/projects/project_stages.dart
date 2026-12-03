@@ -211,11 +211,11 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
     return cameraModelImagesFile(outputPath, record)?.path;
   }
   final relative = switch (stage) {
-    ProjectStage.dense => 'temp/model_dense.mvs',
     ProjectStage.mesh => 'temp/model_surface.ply',
     ProjectStage.texture => 'textured.obj',
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
     ProjectStage.cameras ||
+    ProjectStage.dense ||
     ProjectStage.settings ||
     ProjectStage.sources ||
     ProjectStage.masks ||

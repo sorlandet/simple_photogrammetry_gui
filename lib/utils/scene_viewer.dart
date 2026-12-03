@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/openmvs_images.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 
 const texturedObjName = 'textured.obj';
 const texturedMtlName = 'textured.mtl';
@@ -17,6 +21,10 @@ const _pageAssetNames = [
 ];
 
 const meshPreviewName = 'mesh.ply';
+const denseCloudName = 'model_dense.ply';
+
+File denseCloudFile(String outputPath) =>
+    File(path.join(outputPath, 'temp', denseCloudName));
 
 const _meshCandidates = [
   'temp/model_surface_decimated.ply',
@@ -137,6 +145,99 @@ Future<SceneServer> startSceneViewer(
   return live;
 }
 
+/// Serves only the OpenMVS artifacts used by the Dense dashboard.
+Future<SceneServer> startDenseViewer(String outputPath) async {
+  final files = Map.of(await bundledSceneFiles());
+  for (final name in ['dense.html', 'dense.js', 'dense_data.js']) {
+    final data = await rootBundle.load('assets/scene_viewer/$name');
+    files[name] = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+  }
+  final artifacts = <String, File>{};
+  final root = await Directory(outputPath).resolveSymbolicLinks();
+  final temp = path.join(outputPath, 'temp');
+  Future<Map<String, String>> catalog(
+    String directory,
+    String route,
+    RegExp names,
+  ) async {
+    final folder = Directory(directory);
+    if (!await folder.exists() ||
+        !path.isWithin(root, await folder.resolveSymbolicLinks())) {
+      return {};
+    }
+    final entries = <String, String>{};
+    await for (final entity in folder.list(followLinks: false)) {
+      final name = path.basename(entity.path);
+      if (entity is! File || !names.hasMatch(name)) continue;
+      final url = Uri(pathSegments: ['', 'dense', route, name]).toString();
+      artifacts['/dense/$route/$name'] = entity;
+      entries[name] = url;
+    }
+    return entries;
+  }
+
+  final depthName = RegExp(r'^depth(\d+)\.dmap$');
+  final maps = await catalog(temp, 'maps', depthName);
+  final images = await catalog(
+    path.join(temp, 'dense', 'images'),
+    'images',
+    RegExp(r'\.(png|jpe?g|webp|bmp)$', caseSensitive: false),
+  );
+  final masks = await catalog(
+    path.join(temp, openMvsMasksFolderName),
+    'masks',
+    RegExp(r'\.mask\.png$', caseSensitive: false),
+  );
+  int mapId(String filename) => int.parse(depthName.firstMatch(filename)![1]!);
+  final orderedMaps = maps.keys.toList()
+    ..sort((a, b) => mapId(a).compareTo(mapId(b)));
+  final mapIndices = {
+    for (final (index, name) in orderedMaps.indexed) mapId(name): index,
+  };
+  final cloud = denseCloudFile(outputPath);
+  const cloudUrl = '/model/$denseCloudName';
+  if (await cloud.exists()) artifacts[cloudUrl] = cloud;
+  final archivePath = path.join(temp, 'model_dense.mvs');
+  final views = await Isolate.run(() {
+    try {
+      final archive = File(archivePath).resolveSymbolicLinksSync();
+      return path.isWithin(root, archive)
+          ? readOpenMvsImages(archive)
+          : <OpenMvsImage>[];
+    } on FileSystemException {
+      return <OpenMvsImage>[];
+    }
+  });
+  final manifest = utf8.encode(
+    jsonEncode({
+      'cloud': artifacts.containsKey(cloudUrl) ? cloudUrl : null,
+      'maps': orderedMaps.map((name) => maps[name]).toList(),
+      'images': images,
+      'masks': masks,
+      'views': [
+        for (final view in views)
+          {'name': view.name, 'map': mapIndices[view.id]},
+      ],
+    }),
+  );
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  final live = SceneServer._(
+    server,
+    outputPath,
+    files,
+    const {},
+    textured: false,
+    meshRelative: null,
+    denseArtifacts: artifacts,
+    denseCatalog: manifest,
+  );
+  server.listen(live._handle);
+  return live;
+}
+
 class SceneServer {
   SceneServer._(
     this._server,
@@ -145,6 +246,8 @@ class SceneServer {
     this._textures, {
     required this._textured,
     required this._meshRelative,
+    this._denseArtifacts,
+    this._denseCatalog,
   });
 
   final HttpServer _server;
@@ -153,14 +256,18 @@ class SceneServer {
   final Set<String> _textures;
   final bool _textured;
   final String? _meshRelative;
+  final Map<String, File>? _denseArtifacts;
+  final List<int>? _denseCatalog;
 
   Uri get page {
     return Uri(
       scheme: 'http',
       host: '127.0.0.1',
       port: _server.port,
-      path: '/viewer/index.html',
-      queryParameters: _textured
+      path: _denseCatalog == null ? '/viewer/index.html' : '/viewer/dense.html',
+      queryParameters: _denseCatalog != null
+          ? null
+          : _textured
           ? const {
               'obj': '/model/$texturedObjName',
               'mtl': '/model/$texturedMtlName',
@@ -179,6 +286,19 @@ class SceneServer {
         return;
       }
       final urlPath = request.uri.path;
+      if (_denseCatalog != null && urlPath == '/dense/catalog.json') {
+        _sendBytes(response, _denseCatalog, ContentType.json);
+        return;
+      }
+      // Uri.path preserves escaped filenames on some platforms. Match the
+      // decoded segments to the allowlist, including spaces and # in photos.
+      if (_denseArtifacts != null) {
+        final file = _denseArtifacts['/${request.uri.pathSegments.join('/')}'];
+        if (file != null && await _insideProject(file)) {
+          await _sendFile(response, file);
+          return;
+        }
+      }
       if (urlPath.startsWith('/viewer/')) {
         final name = urlPath.substring('/viewer/'.length);
         if (!_pageName(name)) {
@@ -225,7 +345,11 @@ class SceneServer {
     } else {
       return null;
     }
-    if (!await file.exists()) return null;
+    return await _insideProject(file) ? file : null;
+  }
+
+  Future<bool> _insideProject(File file) async {
+    if (!await file.exists()) return false;
     final root = path.normalize(
       await Directory(_outputPath).resolveSymbolicLinks(),
     );
@@ -233,13 +357,12 @@ class SceneServer {
     try {
       resolved = path.normalize(await file.resolveSymbolicLinks());
     } catch (_) {
-      return null;
+      return false;
     }
     final prefix = root.endsWith(path.separator)
         ? root
         : '$root${path.separator}';
-    if (resolved != root && !resolved.startsWith(prefix)) return null;
-    return file;
+    return resolved.startsWith(prefix);
   }
 
   bool _singleSegment(String name) {

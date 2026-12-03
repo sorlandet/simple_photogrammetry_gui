@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dense reconstruction</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; --fg: #ebdbb2; --muted: #bdae93; --line: #49443e; --accent: #83a598; --selected: #fabd2f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #282828; color: var(--fg); font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 1600px; margin: auto; padding: 16px; }
+    header, nav, .cloud-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header { justify-content: space-between; margin-bottom: 14px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 16px; font-weight: 600; }
+    h2 { font-size: 14px; font-weight: 600; }
+    small, .legend { color: var(--muted); }
+    #selection { min-width: 65px; text-align: center; font-variant-numeric: tabular-nums; }
+    button, select { background: #353432; border: 1px solid var(--line); border-radius: 5px; color: var(--fg); padding: 4px 9px; font: inherit; }
+    button:enabled { cursor: pointer; }
+    button:disabled { opacity: .42; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .panels h2 { line-height: 24px; }
+    section { background: #212121; border: 1px solid var(--line); border-radius: 8px; min-width: 0; padding: 12px; }
+    .viewport { position: relative; background: #171918; margin: 9px 0; aspect-ratio: var(--ratio, 16 / 9); overflow: hidden; display: grid; place-items: center; }
+    .viewport > * { grid-area: 1 / 1; }
+    .viewport img, .viewport canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+    [hidden] { display: none !important; }
+    .message { color: var(--muted); padding: 8px; text-align: center; }
+    .cloud-tools { justify-content: space-between; }
+    #observations { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    #photo-name { overflow-wrap: anywhere; }
+    .scale { width: 72px; height: 7px; border-radius: 6px; background: linear-gradient(90deg, #440154, #31688e, #35b779, #fde725); display: inline-block; margin: 0 6px; }
+    .missing { color: #eaa663; }
+    #coverage { margin-top: 12px; }
+    #coverage header { margin-bottom: 0; }
+    #chart { display: block; width: 100%; height: 96px; cursor: crosshair; }
+    @media (max-width: 720px) {
+      .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cloud-panel { grid-column: 1 / -1; }
+      .cloud-panel .viewport { max-height: 420px; }
+    }
+    @media (max-width: 420px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="summary" role="status">Reading dense reconstruction…</h1>
+      <nav aria-label="Capture views">
+        <button id="previous" aria-label="Previous view" title="Left arrow" disabled>←</button>
+        <span id="selection" aria-live="polite"></span>
+        <button id="next" aria-label="Next view" title="Right arrow" disabled>→</button>
+      </nav>
+    </header>
+    <div class="panels">
+      <section>
+        <h2>Reference photo</h2>
+        <div class="viewport">
+          <span id="photo-status" class="message">Waiting for a depth map…</span>
+          <img id="photo" hidden alt="Reference photo from the selected view">
+        </div>
+        <small id="photo-name"></small>
+      </section>
+      <section>
+        <h2>Depth map</h2>
+        <div class="viewport">
+          <span id="depth-status" class="message">Reading depth…</span>
+          <canvas id="depth" hidden role="img" aria-label="Depth map for the selected view"></canvas>
+        </div>
+        <small id="depth-legend" hidden>Near<span class="scale"></span>Far
+          <span id="missing-legend" class="missing" hidden> · Orange = missing inside mask</span>
+        </small>
+      </section>
+      <section class="cloud-panel">
+        <div class="cloud-tools">
+          <h2>Fused cloud</h2>
+          <select id="color-mode" aria-label="Point color" disabled>
+            <option value="photo">Photo colors</option>
+            <option value="views">Contributing views</option>
+          </select>
+        </div>
+        <div class="viewport" id="cloud">
+          <span id="cloud-status" class="message">Loading the point cloud…</span>
+        </div>
+        <div class="cloud-tools">
+          <small id="cloud-legend">Drag to orbit · Scroll to zoom</small>
+          <button id="reset-view" disabled>Match photo</button>
+        </div>
+        <div id="observations" aria-live="polite" hidden></div>
+      </section>
+    </div>
+    <section id="coverage" hidden>
+      <header>
+        <h2 id="coverage-title">Depth coverage</h2>
+        <small id="coverage-readout"></small>
+      </header>
+      <canvas id="chart" role="img" aria-label="Depth coverage by capture. Use the previous and next view buttons to inspect frames."></canvas>
+    </section>
+  </main>
+  <script type="module" src="dense.js"></script>
+</body>
+</html>
