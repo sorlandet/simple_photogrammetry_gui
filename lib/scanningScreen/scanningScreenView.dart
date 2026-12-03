@@ -15,6 +15,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/projects/project_actions.dart';
 import 'package:simple_photogrammetry_gui/projects/project_dialogs.dart';
+import 'package:simple_photogrammetry_gui/projects/video_dialog.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
@@ -33,6 +34,7 @@ import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
+import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
@@ -247,6 +249,165 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     await writeSourceFolder(created, images);
     if (!mounted) return;
     await _selectProject(created, images: images);
+  }
+
+  bool get _jobRunning =>
+      status != "" && !jobIsDone(status) && !status.contains("Failed");
+
+  Future<void> _selectVideo() async {
+    if (_jobRunning || _checkingPhotos) return;
+    if (!(Platform.isWindows || Platform.isMacOS || await checkZenity())) {
+      _missingZenity();
+      return;
+    }
+    final request = await showVideoDialog(context);
+    if (request == null || !mounted) return;
+    final chosen = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'Video',
+          extensions: ['mp4', 'mov'],
+          uniformTypeIdentifiers: [
+            'public.mpeg-4',
+            'com.apple.quicktime-movie',
+          ],
+        ),
+      ],
+    );
+    if (chosen == null || !mounted) return;
+    if (!isVideoName(chosen.path)) {
+      _needFolder('Choose an .mp4 or .mov video');
+      return;
+    }
+    String? tools;
+    try {
+      final directory = widget.model.toolDirectory;
+      if (directory is String && directory.isNotEmpty) tools = directory;
+    } catch (_) {
+      tools = null;
+    }
+    final search = findFfmpeg(
+      macOS: Platform.isMacOS,
+      windows: Platform.isWindows,
+      toolDirectory: tools,
+      pathVariable: Platform.environment['PATH'],
+    );
+    final ffmpeg = search.executable;
+    if (ffmpeg == null) {
+      _needFolder(
+        missingFfmpegMessage(macOS: Platform.isMacOS, toolDirectory: tools),
+      );
+      return;
+    }
+    final name = projectNameFromVideo(chosen.path);
+    final Directory documents;
+    try {
+      documents = await getApplicationDocumentsDirectory();
+    } on MissingPlatformDirectoryException {
+      if (!mounted) return;
+      _needFolder('The Documents folder is unavailable');
+      return;
+    }
+    final projectPath = path.join(documents.path, projectsFolderName, name);
+    if (Directory(projectPath).existsSync()) {
+      _needFolder('$name is already used');
+      return;
+    }
+    final created = await createProjectDirectory(projectPath);
+    final images = importedImagesPath(created);
+    await Directory(images).create(recursive: true);
+    await writeProjectDescription(created, path.basename(chosen.path));
+    await writeSourceFolder(created, images);
+    if (!mounted) return;
+    await _selectProject(created, images: images);
+    if (!mounted) return;
+
+    double? duration;
+    try {
+      duration = await probeVideoDuration(ffmpeg, chosen.path);
+    } catch (_) {
+      duration = null;
+    }
+    final fps = extractionFps(
+      perSecond: request.perSecond,
+      framesPerSecond: request.framesPerSecond,
+      targetCount: request.targetCount,
+      durationSeconds: duration,
+    );
+    if (fps == null) {
+      await _discardEmptyVideoProject(created);
+      if (mounted) _needFolder('The video length could not be read');
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      stop = false;
+      status = extractionStatus();
+      busyFolder = created;
+    });
+    final result = await extractFrames(
+      ffmpeg: ffmpeg,
+      videoPath: chosen.path,
+      imagesDirectory: images,
+      framesPerSecond: fps,
+      durationSeconds: duration,
+      shouldStop: () => stop,
+      register: (process) => widget.model.runningProcesses.add(process),
+      unregister: (process) => widget.model.runningProcesses.remove(process),
+      onProgress: (fraction, frames) {
+        if (!mounted || stop) return;
+        setState(() {
+          status = extractionStatus(fraction: fraction, frames: frames);
+          busyFolder = created;
+        });
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      status = '';
+      busyFolder = null;
+    });
+    if (result.stopped) return;
+    if (result.frames == 0) {
+      await _discardEmptyVideoProject(created);
+      if (mounted) {
+        _needFolder(result.error ?? 'No frames were written');
+      }
+      return;
+    }
+    if (result.error != null) {
+      _needFolder(result.error!);
+      return;
+    }
+    await _beginJob(
+      qualityLevel,
+      matching: 'sequential_matcher',
+      singleCamera: true,
+    );
+  }
+
+  /// Removes a video project that never received a frame, so the name can be
+  /// used again. A project that already existed is not this path.
+  Future<void> _discardEmptyVideoProject(String created) async {
+    try {
+      final directory = Directory(created);
+      if (await directory.exists()) await directory.delete(recursive: true);
+    } catch (_) {
+      return;
+    }
+    final remembered = await forgetProjectFolder(created);
+    if (!mounted) return;
+    setState(() {
+      projects = remembered;
+      if (path.normalize(outputFolder) == path.normalize(created)) {
+        outputFolder = '';
+        imageFolder = '';
+        projectDescription = '';
+        chosenTab = null;
+      }
+      status = '';
+      busyFolder = null;
+    });
   }
 
   Future<void> _selectProject(String folder, {String? images}) async {
@@ -912,6 +1073,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       onSelect: (folder) => _selectProject(folder),
       onNew: _newProject,
       onOpen: _openProjectFolder,
+      onVideo: _selectVideo,
       onRename: editable ? _renameProject : null,
       onRemove: selected && !busy ? _removeProject : null,
       onDelete: editable ? _deleteProject : null,
@@ -930,6 +1092,8 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     int quality,
     bool splat, {
     bool resume = false,
+    String? matching,
+    bool singleCamera = false,
   }) {
     busyFolder = output;
     stop = false;
@@ -940,6 +1104,8 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       quality,
       splat,
       resume: resume,
+      matching: matching,
+      singleCamera: singleCamera,
     );
   }
 
@@ -1295,7 +1461,12 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     await _beginJob(qualityLevel);
   }
 
-  Future<void> _beginJob(int quality, {bool resume = false}) async {
+  Future<void> _beginJob(
+    int quality, {
+    bool resume = false,
+    String? matching,
+    bool singleCamera = false,
+  }) async {
     if (imageFolder == '') {
       _needFolder('You have to select an image folder');
       return;
@@ -1360,7 +1531,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     }
     final accepted = await _confirmPhotos(imageFolder);
     if (!mounted || !accepted) return;
-    _runScanning(imageFolder, outputFolder, quality, photogrammetry_or_splat);
+    _runScanning(
+      imageFolder,
+      outputFolder,
+      quality,
+      photogrammetry_or_splat,
+      matching: matching,
+      singleCamera: singleCamera,
+    );
   }
 
   /// Scans the photo folder before a new run. Resume skips this. Dismissing

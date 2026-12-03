@@ -142,6 +142,8 @@ class ScanningScreenModel {
     int qualityLevel,
     bool photogrammetry_or_splat, {
     bool resume = false,
+    String? matching,
+    bool singleCamera = false,
   }) async {
     this.view = view;
 
@@ -248,10 +250,11 @@ class ScanningScreenModel {
             images: imagesPath,
             splat: photogrammetry_or_splat,
             quality: qualityLevel,
-            matching: feature_matching_type,
+            matching: matching ?? feature_matching_type,
             overlap: sequential_matcher_overlap,
             meshing: meshing_type,
             splatSteps: splat_training_steps,
+            singleCamera: singleCamera,
           );
           writeJobFileSync(_jobFile!, _job!);
         }
@@ -310,7 +313,8 @@ class ScanningScreenModel {
         final skipFinishedColmap = !resume && await modelColmapFile.exists();
         if (!skipFinishedColmap &&
             (_go(jobExtract) || _go(jobMatch) || _go(jobAlign))) {
-          final learned = isLearnedMatching(feature_matching_type);
+          final job = _job!;
+          final learned = isLearnedMatching(job.matching);
           final cache = _modelCache();
           bool modelReady(String fileName) => learnedModelReady(
             cache,
@@ -368,6 +372,7 @@ class ScanningScreenModel {
                 threads: featureExtractorThreads,
                 useGpu: gpu,
                 learned: learned,
+                singleCamera: job.singleCamera,
               ),
               logLine: learned ? watchDownload : null,
               explainFailure: learned ? explainDownload : null,
@@ -388,11 +393,11 @@ class ScanningScreenModel {
               "feature matching",
               colmapPath,
               featureMatchingArguments(
-                matchingType: feature_matching_type,
+                matchingType: job.matching,
                 databasePath: databasePath,
                 threads: global_max_cpu_threads,
                 useGpu: gpu,
-                sequentialOverlap: sequential_matcher_overlap,
+                sequentialOverlap: job.overlap,
               ),
               logLine: learned ? watchDownload : null,
               explainFailure: learned ? explainDownload : null,

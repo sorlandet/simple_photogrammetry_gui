@@ -39,9 +39,8 @@ void main() {
     expect(imported.existsSync(), isTrue);
     expect(imported.readAsStringSync(), 'photo');
     expect(
-      File(
-        path.join(project.path, importedImagesFolderName, 'note.txt'),
-      ).existsSync(),
+      File(path.join(project.path, importedImagesFolderName, 'note.txt'))
+          .existsSync(),
       isFalse,
     );
     expect(File(path.join(photos.path, 'keep.jpg')).existsSync(), isTrue);
@@ -257,8 +256,32 @@ void main() {
     );
     expect(find.text('Rename'), findsNothing);
     expect(find.text('Delete'), findsNothing);
+    expect(find.text('Select Video'), findsNothing);
     await tester.tap(find.text('Remove'));
     await tester.pump();
     expect(removed, isTrue);
+  });
+
+  testWidgets('Select Video is the control under Open folder', (tester) async {
+    var videos = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectList(
+            folders: const [],
+            selected: null,
+            subtitleFor: (_) => '',
+            onSelect: (_) {},
+            onNew: () {},
+            onOpen: () {},
+            onVideo: () => videos++,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Select Video'), findsOneWidget);
+    await tester.tap(find.text('Select Video'));
+    await tester.pump();
+    expect(videos, 1);
   });
 }

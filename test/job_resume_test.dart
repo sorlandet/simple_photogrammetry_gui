@@ -99,8 +99,30 @@ void main() {
       expect(restored.overlap, record.overlap);
       expect(restored.meshing, record.meshing);
       expect(restored.splatSteps, record.splatSteps);
+      expect(restored.singleCamera, isFalse);
       expect(restored.completed, jobOpenmvs);
       expect(restored.failed, jobDense);
+    });
+
+    test('a job saved before shared cameras stays off', () {
+      final json = _record().toJson();
+      json.remove('singleCamera');
+      expect(JobRecord.fromJson(json)!.singleCamera, isFalse);
+
+      final video = JobRecord(
+        images: '/photos/castle',
+        splat: false,
+        quality: 1,
+        matching: 'sequential_matcher',
+        overlap: '30',
+        meshing: 'poissonrecon',
+        splatSteps: '30000',
+        singleCamera: true,
+      );
+      final restored = JobRecord.fromJson(video.toJson())!;
+      expect(restored.singleCamera, isTrue);
+      expect(restored.matching, 'sequential_matcher');
+      expect(video.copyWith(completed: jobPrepare).singleCamera, isTrue);
     });
 
     test('rejects a file that is not a job', () {
@@ -132,9 +154,8 @@ void main() {
       await temp.create(recursive: true);
       await File(path.join(temp.path, 'images.bin')).writeAsString('x');
       await File(path.join(root.path, jobFileName)).writeAsString('{}');
-      await File(
-        path.join(root.path, '$jobFileName.partial'),
-      ).writeAsString('{}');
+      await File(path.join(root.path, '$jobFileName.partial'))
+          .writeAsString('{}');
       await File(path.join(root.path, 'textured.obj')).writeAsString('mesh');
 
       await clearJobTemporaryFiles(root.path);

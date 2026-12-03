@@ -76,6 +76,7 @@ List<String> featureExtractionArguments({
   required String threads,
   required bool useGpu,
   required bool learned,
+  bool singleCamera = false,
 }) => [
   "feature_extractor",
   "--database_path",
@@ -87,6 +88,7 @@ List<String> featureExtractionArguments({
   "--FeatureExtraction.num_threads",
   threads,
   if (learned) ...["--FeatureExtraction.type", alikedExtractorType],
+  if (singleCamera) ...["--ImageReader.single_camera", "1"],
 ];
 
 List<String> featureMatchingArguments({

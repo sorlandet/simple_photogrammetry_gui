@@ -84,6 +84,32 @@ void main() {
     );
   });
 
+  test('one shared camera is an image-reader flag', () {
+    expect(
+      featureExtractionArguments(
+        databasePath: '/db',
+        imagesPath: '/photos',
+        threads: '2',
+        useGpu: false,
+        learned: false,
+        singleCamera: true,
+      ),
+      [
+        'feature_extractor',
+        '--database_path',
+        '/db',
+        '--image_path',
+        '/photos',
+        '--FeatureExtraction.use_gpu',
+        '0',
+        '--FeatureExtraction.num_threads',
+        '2',
+        '--ImageReader.single_camera',
+        '1',
+      ],
+    );
+  });
+
   test('learned models leave the GPU off on macOS', () {
     expect(
       featureGpuEnabled(learned: true, macOS: true, useGpu: true),

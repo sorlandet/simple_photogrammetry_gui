@@ -89,6 +89,7 @@ class JobRecord {
     required this.overlap,
     required this.meshing,
     required this.splatSteps,
+    this.singleCamera = false,
     this.completed,
     this.failed,
   });
@@ -100,6 +101,9 @@ class JobRecord {
   final String overlap;
   final String meshing;
   final String splatSteps;
+
+  /// One camera model for every frame. A video sets this. A photo folder does not.
+  final bool singleCamera;
 
   /// Last step that finished. Every step before it finished too.
   final String? completed;
@@ -120,6 +124,7 @@ class JobRecord {
       overlap: overlap,
       meshing: meshing,
       splatSteps: splatSteps,
+      singleCamera: singleCamera,
       completed: completed ?? this.completed,
       failed: clearFailed ? null : failed ?? this.failed,
     );
@@ -134,6 +139,7 @@ class JobRecord {
     'overlap': overlap,
     'meshing': meshing,
     'splatSteps': splatSteps,
+    'singleCamera': singleCamera,
     'completed': completed,
     'failed': failed,
   };
@@ -168,6 +174,7 @@ class JobRecord {
       overlap: overlap,
       meshing: meshing,
       splatSteps: splatSteps,
+      singleCamera: json['singleCamera'] == true,
       completed: completed,
       failed: failed,
     );

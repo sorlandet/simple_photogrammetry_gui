@@ -13,6 +13,7 @@ class ProjectList extends StatelessWidget {
     required this.onSelect,
     required this.onNew,
     required this.onOpen,
+    this.onVideo,
     this.onRename,
     this.onRemove,
     this.onDelete,
@@ -24,6 +25,7 @@ class ProjectList extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onNew;
   final VoidCallback onOpen;
+  final VoidCallback? onVideo;
   final VoidCallback? onRename;
   final VoidCallback? onRemove;
   final VoidCallback? onDelete;
@@ -62,6 +64,14 @@ class ProjectList extends StatelessWidget {
               child: Text('Open folder', style: TextStyle(color: cream)),
             ),
           ),
+          if (onVideo != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              child: TextButton(
+                onPressed: onVideo,
+                child: Text('Select Video', style: TextStyle(color: cream)),
+              ),
+            ),
           if (onRename != null || onRemove != null || onDelete != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
