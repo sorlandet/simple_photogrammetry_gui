@@ -61,6 +61,17 @@ void main() {
       );
     });
 
+    test('a resized photo counts when its type changes to png', () {
+      expect(
+        copiedPhotosComplete(['frame_001.jpg'], {'frame_001.png': 40}),
+        isTrue,
+      );
+      expect(
+        copiedPhotosComplete(['my photo.jpg'], {'my_photo.png': 3}),
+        isTrue,
+      );
+    });
+
     test('a folder with no photos is incomplete', () {
       expect(copiedPhotosComplete(['notes.txt'], {}), isFalse);
     });

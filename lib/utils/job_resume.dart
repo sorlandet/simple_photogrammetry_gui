@@ -180,6 +180,11 @@ bool isPhotoName(String name) =>
 /// The name the pipeline gives a photo after it replaces spaces.
 String preparedPhotoName(String name) => name.replaceAll(' ', '_');
 
+/// The name without its extension. The resizer writes a PNG for a JPEG, so
+/// the extension is not part of the match.
+String preparedPhotoStem(String name) =>
+    path.basenameWithoutExtension(preparedPhotoName(path.basename(name)));
+
 /// True when every source photo has a non-empty copy. A shorter list, or a
 /// file that was still being written, is not complete.
 bool copiedPhotosComplete(
@@ -188,12 +193,16 @@ bool copiedPhotosComplete(
 ) {
   final expected = [
     for (final name in sourceNames)
-      if (isPhotoName(name)) preparedPhotoName(path.basename(name)),
+      if (isPhotoName(name)) preparedPhotoStem(name),
   ];
   if (expected.isEmpty) return false;
-  for (final name in expected) {
-    final size = scaledBytes[name];
-    if (size == null || size <= 0) return false;
+  final sizes = <String, int>{};
+  for (final entry in scaledBytes.entries) {
+    if (!isPhotoName(entry.key) || entry.value <= 0) continue;
+    sizes[path.basenameWithoutExtension(entry.key)] = entry.value;
+  }
+  for (final stem in expected) {
+    if (!sizes.containsKey(stem)) return false;
   }
   return true;
 }
