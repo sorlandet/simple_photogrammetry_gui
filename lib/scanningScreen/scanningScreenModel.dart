@@ -136,7 +136,7 @@ class ScanningScreenModel {
   }
 
   scanningProcess(
-    var view,
+    dynamic view,
     String imagesPath,
     String outputPath,
     int qualityLevel,
@@ -1131,7 +1131,7 @@ class ScanningScreenModel {
     runningProcesses.clear();
   }
 
-  stop(var view) {
+  stop(dynamic view) {
     killRunningProcesses();
     _recordStep();
     view.denseProgress = null;
@@ -1143,7 +1143,7 @@ class ScanningScreenModel {
     view.setState(() {});
   }
 
-  downloadWrapper(var view, String computeType) async {
+  downloadWrapper(dynamic view, String computeType) async {
     Navigator.pop(view.context);
 
     view.isDownloadingDependencies = true;
@@ -1187,7 +1187,7 @@ class ScanningScreenModel {
     view.setState(() {});
   }
 
-  dependencyAlert(var view, String title) {
+  dependencyAlert(dynamic view, String title) {
     showAlert(view.colorScheme, view.context, title, [
       Platform.isLinux
           ? Container()
@@ -1238,7 +1238,7 @@ class ScanningScreenModel {
     ]);
   }
 
-  checkDependencies(var view) async {
+  checkDependencies(dynamic view) async {
     final directory = (await getApplicationSupportDirectory()).path;
 
     print("Directory: $directory");
@@ -1326,7 +1326,7 @@ class ScanningScreenModel {
     return hasAllDependencies;
   }
 
-  missingToolsAlert(var view, String message) {
+  missingToolsAlert(dynamic view, String message) {
     showAlert(
       view.colorScheme,
       view.context,
@@ -1343,7 +1343,7 @@ class ScanningScreenModel {
     );
   }
 
-  downloadDependencies(var view, String computeType) async {
+  downloadDependencies(dynamic view, String computeType) async {
     final directory = (await getApplicationSupportDirectory()).path;
 
     dev.log("Directory: $directory");
@@ -1444,7 +1444,7 @@ class ScanningScreenModel {
     return "";
   }
 
-  permissionErrorAlert(var view) {
+  permissionErrorAlert(dynamic view) {
     showAlert(
       view.colorScheme,
       view.context,

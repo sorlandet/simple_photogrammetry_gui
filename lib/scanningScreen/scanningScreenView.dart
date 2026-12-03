@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -22,8 +21,10 @@ import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
+import 'package:simple_photogrammetry_gui/scanningScreen/photo_check_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/photo_check.dart';
 import 'package:simple_photogrammetry_gui/about/about_dialog.dart';
 import 'package:simple_photogrammetry_gui/about/tool_versions.dart';
 import 'package:simple_photogrammetry_gui/settings/settings_dialog.dart';
@@ -66,6 +67,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   bool reconstructAndTextureMesh = false;
 
   String status = "";
+  bool _checkingPhotos = false;
 
   // Stays on screen after alignment, while later steps replace [status].
   String alignmentNote = "";
@@ -413,9 +415,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                                       child: Text(
                                                                         "Yes",
                                                                         style: TextStyle(
-                                                                          color: HexColor(
-                                                                            "#ebdbb2",
-                                                                          ),
+                                                                          color:
+                                                                              HexColor(
+                                                                                "#ebdbb2",
+                                                                              ),
                                                                         ),
                                                                       ),
                                                                     ),
@@ -428,9 +431,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                                       child: Text(
                                                                         "No",
                                                                         style: TextStyle(
-                                                                          color: HexColor(
-                                                                            "#ebdbb2",
-                                                                          ),
+                                                                          color:
+                                                                              HexColor(
+                                                                                "#ebdbb2",
+                                                                              ),
                                                                         ),
                                                                       ),
                                                                     ),
@@ -500,9 +504,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                               child: Text(
                                                                 "Ok",
                                                                 style: TextStyle(
-                                                                  color: HexColor(
-                                                                    "#ebdbb2",
-                                                                  ),
+                                                                  color:
+                                                                      HexColor(
+                                                                        "#ebdbb2",
+                                                                      ),
                                                                 ),
                                                               ),
                                                             ),
@@ -876,7 +881,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     int qualityLevel,
   ) {
     return TextButton(
-      onPressed: () => _beginJob(qualityLevel),
+      onPressed: _checkingPhotos ? null : () => _beginJob(qualityLevel),
       style: ButtonStyle(
         backgroundColor: MaterialStateProperty.resolveWith((states) {
           if (states.contains(MaterialState.pressed)) {
@@ -886,9 +891,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         }),
       ),
       child: Text(
-        // hasAllDependencies ?
-        text,
-        //  : "Install Dependencies (Needs Adminstrator rights)",
+        _checkingPhotos ? 'Checking the photos…' : text,
         style: TextStyle(color: HexColor("#282828")),
       ),
     );
@@ -1355,7 +1358,49 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         return;
       }
     }
+    final accepted = await _confirmPhotos(imageFolder);
+    if (!mounted || !accepted) return;
     _runScanning(imageFolder, outputFolder, quality, photogrammetry_or_splat);
+  }
+
+  /// Scans the photo folder before a new run. Resume skips this. Dismissing
+  /// the warning leaves the job unstarted.
+  Future<bool> _confirmPhotos(String folder) async {
+    setState(() => _checkingPhotos = true);
+    final PhotoCheck report;
+    try {
+      report = await checkPhotosAway(folder);
+    } catch (error, stack) {
+      debugPrint('Photo check failed: $error\n$stack');
+      if (mounted) {
+        setState(() => _checkingPhotos = false);
+        _needFolder('The photos could not be checked.');
+      }
+      return false;
+    }
+    if (!mounted) return false;
+    setState(() => _checkingPhotos = false);
+    if (!report.hasWarnings) return true;
+    final choice = await showPhotoCheckDialog(
+      context,
+      report: report,
+      imageFolder: folder,
+      canLeaveOut: photosLiveInProject(outputFolder, folder),
+    );
+    if (!mounted || choice == null) return false;
+    if (choice == PhotoCheckChoice.leaveOut) {
+      final moved = leaveFlaggedPhotos(
+        projectPath: outputFolder,
+        imageFolder: folder,
+        names: report.leaveOut,
+      );
+      if (!moved) {
+        if (mounted) _needFolder('The flagged photos could not be left out');
+        return false;
+      }
+      if (mounted) setState(() {});
+    }
+    return true;
   }
 
   void _needFolder(String title) {
@@ -1378,8 +1423,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
           child: Text('Ok', style: TextStyle(color: HexColor('#ebdbb2'))),
         ),
       ],
-      desc:
-          'Please install zenity\n\nDebian / Ubuntu: sudo apt-get install zenity\n\nArch: sudo pacman -S zenity',
+      desc: 'Please install zenity\n\nDebian / Ubuntu: sudo apt-get install zenity\n\nArch: sudo pacman -S zenity',
       height: 150.0,
     );
   }
