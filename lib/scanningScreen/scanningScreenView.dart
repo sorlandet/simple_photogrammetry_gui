@@ -20,6 +20,7 @@ import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
+import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
@@ -31,6 +32,7 @@ import 'package:simple_photogrammetry_gui/runCommand.dart';
 import 'package:simple_photogrammetry_gui/utils/brush_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
+import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
@@ -1232,17 +1234,21 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
           indicatorColor: HexColor('#458588'),
           tabs: [for (final item in stages) Tab(text: stageLabel(item))],
         ),
-        Expanded(
-          child: stage == ProjectStage.settings
-              ? _projectSettings()
-              : ProjectStageView(
-                  stage: stage,
-                  outputPath: outputFolder,
-                  record: record,
-                  imageFolder: imageFolder,
-                ),
-        ),
+        Expanded(child: _stageBody(stage, record)),
       ],
+    );
+  }
+
+  Widget _stageBody(ProjectStage stage, JobRecord? record) {
+    if (stage == ProjectStage.settings) return _projectSettings();
+    if (stage == ProjectStage.scene && texturedMeshReady(outputFolder)) {
+      return SceneView(key: ValueKey(outputFolder), outputPath: outputFolder);
+    }
+    return ProjectStageView(
+      stage: stage,
+      outputPath: outputFolder,
+      record: record,
+      imageFolder: imageFolder,
     );
   }
 
