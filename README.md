@@ -8,9 +8,7 @@ Linux Users: All dependencies are packaged in the .AppImage - so this step does 
 
 macOS Users: Build the helper programs first, as described under [macOS](#macos). If any are missing, the app lists them and shows the command that builds them.
 
-Then click "Select Image Folder" to select the folder containing the images.
-
-Afterwards click **Select Output Folder** to select the folder where the result should be stored (There should be plenty of disk space in the location of the output folder).
+Click **New project**, enter a name and a description, and choose the folder of source photos. The app creates the project in Documents and copies the photos into it. **Open folder** opens a project that already exists.
 
 ![alt text](https://raw.githubusercontent.com/edin45/simple_photogrammetry_gui/master/readme_imgs/scanning_screen_v1.1.2.png)
 

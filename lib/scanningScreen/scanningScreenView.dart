@@ -245,28 +245,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     await _selectProject(created, images: images);
   }
 
-  /// Points the open project at [source]. A project that has not started
-  /// copies the photos into itself. A started job keeps the folder it recorded.
-  Future<void> _rememberChosenPhotos(String source) async {
-    if (outputFolder.isEmpty) {
-      imageFolder = source;
-      return;
-    }
-    final job = File(path.join(outputFolder, jobFileName));
-    if (job.existsSync()) {
-      imageFolder = source;
-      return;
-    }
-    final imported = await importImagesIntoProject(source, outputFolder);
-    if (imported == 0) {
-      if (mounted) _needFolder('No photos found');
-      return;
-    }
-    final images = importedImagesPath(outputFolder);
-    await writeSourceFolder(outputFolder, images);
-    imageFolder = images;
-  }
-
   Future<void> _selectProject(String folder, {String? images}) async {
     final remembered = await rememberProjectFolder(folder);
     if (!mounted) return;
@@ -601,176 +579,49 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                         ),
                                                       ),
                                                     ),
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Flexible(
-                                                        child: Text(
-                                                          imageFolder == ""
-                                                              ? "No image folder selected"
-                                                              : imageFolder,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: TextStyle(
-                                                            color: HexColor(
-                                                              "#ebdbb2",
-                                                            ),
-                                                            fontWeight:
-                                                                FontWeight.w200,
+                                                  if (imageFolder.isNotEmpty)
+                                                    Padding(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 24,
                                                           ),
-                                                        ),
-                                                      ),
-                                                      const Padding(
-                                                        padding: EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                      ),
-                                                      TextButton(
-                                                        onPressed: () async {
-                                                          if (Platform
-                                                                  .isWindows ||
-                                                              Platform
-                                                                  .isMacOS ||
-                                                              await checkZenity()) {
-                                                            final String?
-                                                            directoryPath =
-                                                                await getDirectoryPath();
-                                                            if (directoryPath ==
-                                                                null) {
-                                                              // Operation was canceled by the user.
-                                                              // return;
-                                                            } else {
-                                                              await _rememberChosenPhotos(
-                                                                directoryPath,
-                                                              );
-                                                            }
-                                                          } else {
-                                                            widget.model.showAlert(
-                                                              colorScheme,
-                                                              context,
-                                                              "Missing Dependency",
-                                                              [
-                                                                TextButton(
-                                                                  onPressed: () {
-                                                                    Navigator.pop(
-                                                                      context,
-                                                                    );
-                                                                  },
-                                                                  child: Text(
-                                                                    "Ok",
-                                                                    style: TextStyle(
-                                                                      color: HexColor(
-                                                                        "#ebdbb2",
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                              desc:
-                                                                  "Please install zenity\n\nDebian / Ubuntu: sudo apt-get install zenity\n\nArch: sudo pacman -S zenity",
-                                                              height: 150.0,
-                                                            );
-                                                          }
-                                                          // String? selectedDirectory = await FilePicker.platform.getDirectoryPath();
-
-                                                          // if (selectedDirectory == null) {
-                                                          //   // User canceled the picker
-                                                          // } else {
-                                                          //   imageFolder = selectedDirectory;
-                                                          // }
-                                                          setState(() {});
-                                                        },
-                                                        style: ButtonStyle(
-                                                          backgroundColor:
-                                                              MaterialStateProperty.resolveWith((
-                                                                states,
-                                                              ) {
-                                                                if (states.contains(
-                                                                  MaterialState
-                                                                      .pressed,
-                                                                )) {
-                                                                  return HexColor(
-                                                                    "#83a598",
-                                                                  );
-                                                                }
-                                                                return HexColor(
-                                                                  "#458588",
-                                                                );
-                                                              }),
-                                                        ),
-                                                        child: Text(
-                                                          '${imageFolder == "" ? "Select" : "Change"} Image Folder',
-                                                          style: TextStyle(
-                                                            color: HexColor(
-                                                              "#282828",
-                                                            ),
+                                                      child: Text(
+                                                        imageFolder,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                          color: HexColor(
+                                                            "#ebdbb2",
                                                           ),
+                                                          fontWeight:
+                                                              FontWeight.w200,
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
+                                                    ),
                                                   const Padding(
                                                     padding: EdgeInsets.all(8),
                                                   ),
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Flexible(
-                                                        child: Text(
-                                                          outputFolder == ""
-                                                              ? "No output folder selected"
-                                                              : outputFolder,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: TextStyle(
-                                                            color: HexColor(
-                                                              "#ebdbb2",
-                                                            ),
-                                                            fontWeight:
-                                                                FontWeight.w200,
-                                                          ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 24,
                                                         ),
+                                                    child: Text(
+                                                      outputFolder,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: TextStyle(
+                                                        color: HexColor(
+                                                          "#ebdbb2",
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.w200,
                                                       ),
-                                                      const Padding(
-                                                        padding: EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                      ),
-                                                      TextButton(
-                                                        onPressed:
-                                                            _openProjectFolder,
-                                                        style: ButtonStyle(
-                                                          backgroundColor:
-                                                              MaterialStateProperty.resolveWith((
-                                                                states,
-                                                              ) {
-                                                                if (states.contains(
-                                                                  MaterialState
-                                                                      .pressed,
-                                                                )) {
-                                                                  return HexColor(
-                                                                    "#83a598",
-                                                                  );
-                                                                }
-                                                                return HexColor(
-                                                                  "#458588",
-                                                                );
-                                                              }),
-                                                        ),
-                                                        child: Text(
-                                                          '${outputFolder == "" ? "Select" : "Change"} Output Folder',
-                                                          style: TextStyle(
-                                                            color: HexColor(
-                                                              "#282828",
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
+                                                    ),
                                                   ),
                                                   const Padding(
                                                     padding: EdgeInsets.all(8),
