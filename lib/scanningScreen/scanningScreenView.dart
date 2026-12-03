@@ -14,6 +14,8 @@ import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
+import 'package:simple_photogrammetry_gui/projects/project_actions.dart';
+import 'package:simple_photogrammetry_gui/projects/project_dialogs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
@@ -50,6 +52,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     with WindowListener, TickerProviderStateMixin {
   String imageFolder = "";
   String outputFolder = "";
+
+  /// The project whose job is in progress. Null when nothing is running.
+  String? busyFolder;
   late ColorScheme colorScheme;
 
   bool isDownloadingDependencies = false;
@@ -218,6 +223,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       exists: (candidate) => Directory(candidate).existsSync(),
     );
     final created = await createProjectDirectory(projectPath);
+    await writeSourceFolder(created, source);
     if (!mounted) return;
     await _selectProject(created, images: source);
   }
@@ -235,7 +241,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         photogrammetry_or_splat = record.splat;
         qualityLevel = record.quality;
       } else {
-        imageFolder = images ?? '';
+        imageFolder = images ?? readSourceFolder(folder) ?? '';
       }
     });
   }
@@ -250,6 +256,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget build(BuildContext context) {
     bool running =
         status != "" && !jobIsDone(status) && !status.contains("Failed");
+    if (!running) busyFolder = null;
 
     return _withMenu(
       DynamicColorBuilder(
@@ -577,6 +584,20 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                                             } else {
                                                               imageFolder =
                                                                   directoryPath;
+                                                              final job = File(
+                                                                path.join(
+                                                                  outputFolder,
+                                                                  jobFileName,
+                                                                ),
+                                                              );
+                                                              if (outputFolder
+                                                                      .isNotEmpty &&
+                                                                  !job.existsSync()) {
+                                                                await writeSourceFolder(
+                                                                  outputFolder,
+                                                                  directoryPath,
+                                                                );
+                                                              }
                                                             }
                                                           } else {
                                                             widget.model.showAlert(
@@ -1226,17 +1247,120 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   }
 
   Widget _projectList(bool running) {
+    final selected = outputFolder.isNotEmpty;
+    final missing = selected && !Directory(outputFolder).existsSync();
+    final busy = running && busyFolder == outputFolder;
+    final editable = selected && !busy && !missing;
     return ProjectList(
       folders: projects,
-      selected: outputFolder.isEmpty ? null : outputFolder,
+      selected: selected ? outputFolder : null,
       subtitleFor: (folder) => projectSubtitle(
         folder,
-        liveStatus: folder == outputFolder && running ? status : null,
+        liveStatus: running && folder == busyFolder ? status : null,
       ),
       onSelect: (folder) => _selectProject(folder),
       onNew: _newProject,
       onOpen: _openProjectFolder,
+      onRename: editable ? _renameProject : null,
+      onRemove: selected && !busy ? _removeProject : null,
+      onDelete: editable ? _deleteProject : null,
     );
+  }
+
+  bool get _projectBusy {
+    final running =
+        status != "" && !jobIsDone(status) && !status.contains("Failed");
+    return running && busyFolder == outputFolder;
+  }
+
+  void _runScanning(
+    String images,
+    String output,
+    int quality,
+    bool splat, {
+    bool resume = false,
+  }) {
+    busyFolder = output;
+    stop = false;
+    widget.model.scanningProcess(
+      this,
+      images,
+      output,
+      quality,
+      splat,
+      resume: resume,
+    );
+  }
+
+  Future<void> _renameProject() async {
+    if (outputFolder.isEmpty || _projectBusy) return;
+    final requested = await showRenameProjectDialog(
+      context,
+      path.basename(outputFolder),
+    );
+    if (requested == null || !mounted) return;
+    final String destination;
+    try {
+      destination = renamedProjectPath(
+        projectPath: outputFolder,
+        requestedName: requested,
+        exists: (candidate) => Directory(candidate).existsSync(),
+      );
+    } on ProjectNameTaken catch (error) {
+      if (!mounted) return;
+      _needFolder('${error.name} is already used');
+      return;
+    }
+    if (destination == outputFolder) return;
+    final from = outputFolder;
+    try {
+      await Directory(from).rename(destination);
+    } catch (_) {
+      if (!mounted) return;
+      _needFolder('The project could not be renamed');
+      return;
+    }
+    final remembered = await replaceProjectFolder(from, destination);
+    if (!mounted) return;
+    setState(() {
+      projects = remembered;
+      outputFolder = destination;
+    });
+  }
+
+  Future<void> _removeProject() async {
+    if (outputFolder.isEmpty || _projectBusy) return;
+    final folder = outputFolder;
+    final remembered = await forgetProjectFolder(folder);
+    if (!mounted) return;
+    setState(() {
+      projects = remembered;
+      if (outputFolder == folder) {
+        outputFolder = '';
+        imageFolder = '';
+        chosenTab = null;
+      }
+    });
+  }
+
+  Future<void> _deleteProject() async {
+    if (outputFolder.isEmpty || _projectBusy) return;
+    final folder = outputFolder;
+    final photos = imageFolder;
+    final confirmed = await showDeleteProjectDialog(context, folder);
+    if (!confirmed || !mounted) return;
+    try {
+      await deleteProjectDirectory(
+        folder,
+        photoFolder: photos.isEmpty ? null : photos,
+      );
+    } on ProjectDeleteRefused {
+      if (!mounted) return;
+      _needFolder('The photo folder is kept');
+      return;
+    }
+    if (!mounted) return;
+    await _removeProject();
   }
 
   Widget _jobActions() {
@@ -1407,9 +1531,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         sequential_matcher_overlap = pending.overlap;
         meshing_type = pending.meshing;
         splat_training_steps = pending.splatSteps;
-        stop = false;
-        widget.model.scanningProcess(
-          this,
+        _runScanning(
           pending.images,
           outputFolder,
           pending.quality,
@@ -1437,9 +1559,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         sequential_matcher_overlap = pending.overlap;
         meshing_type = pending.meshing;
         splat_training_steps = pending.splatSteps;
-        stop = false;
-        widget.model.scanningProcess(
-          this,
+        _runScanning(
           pending.images,
           outputFolder,
           pending.quality,
@@ -1449,14 +1569,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         return;
       }
     }
-    stop = false;
-    widget.model.scanningProcess(
-      this,
-      imageFolder,
-      outputFolder,
-      quality,
-      photogrammetry_or_splat,
-    );
+    _runScanning(imageFolder, outputFolder, quality, photogrammetry_or_splat);
   }
 
   void _needFolder(String title) {

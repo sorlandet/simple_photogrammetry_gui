@@ -167,6 +167,7 @@ String projectSubtitle(
   JobRecord? record,
   String? liveStatus,
 }) {
+  if (!Directory(outputPath).existsSync()) return 'Folder missing';
   if (liveStatus != null && liveStatus.isNotEmpty) return liveStatus;
   final saved = record ?? readJobFile(File(path.join(outputPath, jobFileName)));
   if (saved == null) return 'Not started';

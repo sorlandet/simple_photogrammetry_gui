@@ -13,6 +13,9 @@ class ProjectList extends StatelessWidget {
     required this.onSelect,
     required this.onNew,
     required this.onOpen,
+    this.onRename,
+    this.onRemove,
+    this.onDelete,
   });
 
   final List<String> folders;
@@ -21,6 +24,9 @@ class ProjectList extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onNew;
   final VoidCallback onOpen;
+  final VoidCallback? onRename;
+  final VoidCallback? onRemove;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,30 @@ class ProjectList extends StatelessWidget {
               child: Text('Open folder', style: TextStyle(color: cream)),
             ),
           ),
+          if (onRename != null || onRemove != null || onDelete != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  if (onRename != null)
+                    TextButton(
+                      onPressed: onRename,
+                      child: Text('Rename', style: TextStyle(color: cream)),
+                    ),
+                  if (onRemove != null)
+                    TextButton(
+                      onPressed: onRemove,
+                      child: Text('Remove', style: TextStyle(color: cream)),
+                    ),
+                  if (onDelete != null)
+                    TextButton(
+                      onPressed: onDelete,
+                      child: Text('Delete', style: TextStyle(color: cream)),
+                    ),
+                ],
+              ),
+            ),
           const SizedBox(height: 8),
           Expanded(
             child: folders.isEmpty
