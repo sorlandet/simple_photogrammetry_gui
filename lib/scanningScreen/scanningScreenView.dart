@@ -21,7 +21,6 @@ import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
-import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/photo_check_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
@@ -37,7 +36,6 @@ import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
-import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
@@ -263,7 +261,10 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   }
 
   bool get _jobRunning =>
-      status != "" && !jobIsDone(status) && !status.contains("Failed");
+      status.isNotEmpty &&
+      status != meshReadyStatus &&
+      !jobIsDone(status) &&
+      !status.contains("Failed");
 
   Future<void> _selectVideo() async {
     if (_jobRunning || _checkingPhotos) return;
@@ -606,8 +607,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   @override
   Widget build(BuildContext context) {
-    bool running =
-        status != "" && !jobIsDone(status) && !status.contains("Failed");
+    final running = _jobRunning;
     if (!running) busyFolder = null;
 
     return _withMenu(
@@ -1029,11 +1029,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
-  bool get _projectBusy {
-    final running =
-        status != "" && !jobIsDone(status) && !status.contains("Failed");
-    return running && busyFolder == outputFolder;
-  }
+  bool get _projectBusy => _jobRunning && busyFolder == outputFolder;
 
   void _runScanning(
     String images,
@@ -1268,22 +1264,25 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget _jobActions() {
     final pending = resumableJobAt(outputFolder);
     final hasJob = File(path.join(outputFolder, jobFileName)).existsSync();
+    final canTexture =
+        pending != null && nextJobStep(outputFolder, pending) == jobTexture;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            startButtonWidget(
-              'Start',
-              HexColor('#458588'),
-              HexColor('#83a598'),
-              qualityLevel,
-            ),
+            if (!canTexture)
+              startButtonWidget(
+                'Start',
+                HexColor('#458588'),
+                HexColor('#83a598'),
+                qualityLevel,
+              ),
             if (pending != null) ...[
-              const SizedBox(width: 8),
+              if (!canTexture) const SizedBox(width: 8),
               _actionButton(
-                nextJobStep(outputFolder, pending) == jobTexture
+                canTexture
                     ? 'Texture the mesh'
                     : resumeActionLabel(pending),
                 () {
@@ -1315,9 +1314,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       maskDirectory(outputFolder),
     );
   }
-
-  /// Shown when the mesh is finished and texturing has not started.
-  Future<bool> confirmTexture() => showMeshTextureDialog(context);
 
   Future<void> _rebuildAfterMasks() async {
     if (outputFolder == '' || !_masksReady()) return;
@@ -1366,15 +1362,12 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     // A pin belongs to one tab set. The other mode has different panes.
     if (_tabs != null && _tabs!.length != stages.length) chosenTab = null;
     final next = record == null ? null : nextJobStep(outputFolder, record);
-    // A mesh that is waiting for texturing opens on the Scene tab.
-    final followed = next == jobTexture
-        ? stages.indexOf(ProjectStage.scene)
-        : followedStageIndex(
-            splat: splat,
-            turntable: turntable,
-            record: record,
-            nextStep: next,
-          );
+    final followed = followedStageIndex(
+      splat: splat,
+      turntable: turntable,
+      record: record,
+      nextStep: next,
+    );
     final index = chosenTab == null
         ? followed
         : chosenTab!.clamp(0, stages.length - 1);
@@ -1527,16 +1520,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget _stageBody(ProjectStage stage, JobRecord? record) {
     if (stage == ProjectStage.settings) return _projectSettings();
     if (stage == ProjectStage.status) return _processStatus();
-    if (stage == ProjectStage.scene &&
-        (texturedMeshReady(outputFolder) ||
-            sceneMeshRelative(outputFolder) != null)) {
-      return SceneView(key: ValueKey(outputFolder), outputPath: outputFolder);
-    }
     return ProjectStageView(
       stage: stage,
       outputPath: outputFolder,
       record: record,
       imageFolder: imageFolder,
+      toolDirectory: stage == ProjectStage.cameras
+          ? widget.model.toolDirectory
+          : null,
     );
   }
 

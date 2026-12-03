@@ -28,7 +28,7 @@ python3 python/turntable_poses.py --video /path/to/video.mp4 --analyze
 
 ![alt text](https://raw.githubusercontent.com/edin45/simple_photogrammetry_gui/master/readme_imgs/scanning_screen_v1.1.2.png)
 
-Lastly, choose **Photogrammetry** or **Gaussian Splatting** and click one of the Start buttons (Low, Medium or High quality). A photogrammetry result will be in the output folder with the name: **textured.obj**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
+Lastly, choose **Photogrammetry** or **Gaussian Splatting**, select a quality, and click **Start**. Photogrammetry pauses when the mesh is ready. Inspect the geometry in **Mesh**, then click **Texture the mesh** to save **textured.obj** in the output folder and preview the textured model in **Texture**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
 
 The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About, which explains each step of the pipeline, the tools it uses, and how to take photos that reconstruct well.
 

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,7 +154,6 @@ void main() {
       'Dense',
       'Mesh',
       'Texture',
-      'Scene',
       'Status',
     ]);
     expect(stagesFor(splat: true).map(stageLabel), [
@@ -161,7 +161,6 @@ void main() {
       'Sources',
       'Cameras',
       'Splat',
-      'Scene',
       'Status',
     ]);
     expect(stagesFor(splat: false, turntable: true).map(stageLabel), [
@@ -172,7 +171,6 @@ void main() {
       'Dense',
       'Mesh',
       'Texture',
-      'Scene',
       'Status',
     ]);
     expect(
@@ -192,6 +190,24 @@ void main() {
       stagesFor(splat: false).indexOf(ProjectStage.cameras),
     );
   });
+
+  test(
+    'a mesh awaiting texturing opens Mesh and a finished job opens Texture',
+    () {
+      final stages = stagesFor(splat: false);
+      final meshed = _record(images: '/photos', completed: jobDecimate);
+      final textured = _record(images: '/photos', completed: jobTexture);
+      final pendingIndex = followedStageIndex(
+        splat: false,
+        record: meshed,
+        nextStep: jobTexture,
+      );
+      final doneIndex = followedStageIndex(splat: false, record: textured);
+
+      expect(stages[pendingIndex], ProjectStage.mesh);
+      expect(stages[doneIndex], ProjectStage.texture);
+    },
+  );
 
   test(
     'the Cameras stage shows the saved turntable model in either format',
@@ -280,14 +296,6 @@ void main() {
       );
       expect(
         describeStage(
-          stage: ProjectStage.scene,
-          outputPath: root.path,
-          record: record,
-        ).message,
-        'The scene preview will show the finished model here.',
-      );
-      expect(
-        describeStage(
           stage: ProjectStage.masks,
           outputPath: root.path,
           record: record,
@@ -357,6 +365,88 @@ void main() {
     await tester.pump();
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('frame_2.jpg'), findsNWidgets(2));
+  });
+
+  testWidgets('Cameras shows turntable coverage and selects a frame', (
+    tester,
+  ) async {
+    final root = Directory.systemTemp.createTempSync('spg-camera-tab-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final sparse = Directory(path.join(root.path, 'temp', 'sparse', '0'))
+      ..createSync(recursive: true);
+    final images = Directory(path.join(root.path, 'images'))..createSync();
+    File(path.join(sparse.path, 'cameras.txt'))
+        .writeAsStringSync('1 SIMPLE_PINHOLE 1280 720 1536 577 344\n');
+    File(path.join(sparse.path, 'images.txt')).writeAsStringSync(
+      '1 1 0 0 0 -1 0 -1 1 frame_0001.png\n\n'
+      '2 1 0 0 0 0 -1 -1 1 frame_0002.png\n\n',
+    );
+    File(path.join(sparse.path, 'points3D.txt')).writeAsStringSync('# Empty\n');
+    File(path.join(root.path, 'turntable_capture.json')).writeAsStringSync(
+      '{"angles_degrees":[0,90],"tilt_degrees":45,"roll_degrees":0}',
+    );
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProjectStageView(
+              stage: ProjectStage.cameras,
+              outputPath: root.path,
+              record: _record(
+                images: images.path,
+                completed: jobAlign,
+                turntable: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 40; i++) {
+        if (find.text('2 camera poses from video').evaluate().isNotEmpty) break;
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        await tester.pump();
+      }
+    });
+
+    expect(find.text('2 camera poses from video'), findsOneWidget);
+    expect(find.text('Top view'), findsOneWidget);
+    expect(find.text('0 sparse points'), findsOneWidget);
+    expect(find.text('Reprojection error unavailable'), findsOneWidget);
+    expect(find.text('frame_0001.png'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text('frame_0001.png'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text('frame_0002.png'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(find.text('frame_0001.png'), findsOneWidget);
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.tap(find.text('2 camera poses from video'));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text('frame_0002.png'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text('frame_0002.png'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(find.text('frame_0001.png'), findsOneWidget);
+
+    await tester.ensureVisible(find.byTooltip('Next camera'));
+    await tester.tap(find.byTooltip('Next camera'));
+    await tester.pump();
+    expect(find.text('frame_0002.png'), findsOneWidget);
+    expect(find.textContaining('90.0°'), findsWidgets);
   });
 
   test('the row names the mode and the status from the job file', () async {

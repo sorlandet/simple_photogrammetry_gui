@@ -12,6 +12,7 @@ import json
 import math
 import sys
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -778,10 +779,143 @@ def check():
     print("ok")
 
 
+def _inverse_intrinsics(camera):
+    fx, fy, cx, cy = camera["calibration"]
+    return np.array([[1 / fx, 0, -cx / fx], [0, 1 / fy, -cy / fy], [0, 0, 1]])
+
+
+def pose_pair_metrics(first, second, points_a, points_b):
+    """Symmetric point-to-epipolar-line distances at the saved image resolution."""
+    points_a = np.asarray(points_a).reshape(-1, 2)
+    points_b = np.asarray(points_b).reshape(-1, 2)
+    result = {"tracks": len(points_a), "p50": None, "p90": None, "matches": []}
+    if len(points_a) < 12:
+        return result
+    ra, rb = np.asarray(first["rotation"]), np.asarray(second["rotation"])
+    tx, ty, tz = rb @ (np.asarray(first["center"]) - np.asarray(second["center"]))
+    cross = np.array([[0, -tz, ty], [tz, 0, -tx], [-ty, tx, 0]])
+    fundamental = _inverse_intrinsics(second).T @ cross @ (rb @ ra.T) @ _inverse_intrinsics(first)
+    a = np.column_stack((points_a, np.ones(len(points_a))))
+    b = np.column_stack((points_b, np.ones(len(points_b))))
+    lines_in_b = a @ fundamental.T
+    lines_in_a = b @ fundamental
+    norms_b = np.linalg.norm(lines_in_b[:, :2], axis=1)
+    norms_a = np.linalg.norm(lines_in_a[:, :2], axis=1)
+    usable = (norms_a > 1e-12) & (norms_b > 1e-12)
+    if np.count_nonzero(usable) < 12:
+        return result
+    numerator = np.abs(np.sum(b[usable] * lines_in_b[usable], axis=1))
+    distance = numerator * (1 / norms_a[usable] + 1 / norms_b[usable]) / 2
+    p50, p90 = np.percentile(distance, [50, 90])
+    result["p50"], result["p90"] = float(p50), float(p90)
+    # A small, consistently ordered set of matches for the paired preview.
+    sample = np.linspace(0, len(distance) - 1, min(16, len(distance)), dtype=int)
+    result["matches"] = np.column_stack(
+        (points_a[usable][sample] / first["size"], points_b[usable][sample] / second["size"])
+    ).tolist()
+    return result
+
+
+def _quality_frame(camera):
+    import cv2
+
+    if not camera.get("image") or not camera.get("mask"):
+        return None
+    gray = cv2.imread(camera["image"], cv2.IMREAD_GRAYSCALE)
+    mask = cv2.imread(camera["mask"], cv2.IMREAD_GRAYSCALE)
+    width, height = camera["size"]
+    if gray is None or mask is None or gray.shape != (height, width) or mask.shape != gray.shape:
+        return None
+    scale = min(1.0, 960 / max(width, height))
+    size = (round(width * scale), round(height * scale))
+    if size != (width, height):
+        gray = cv2.resize(gray, size, interpolation=cv2.INTER_AREA)
+        mask = cv2.resize(mask, size, interpolation=cv2.INTER_NEAREST)
+    return gray, _eroded_mask(mask), np.array([width, height]) / size
+
+
+def _quality_tracks(frames):
+    import cv2
+
+    first_image, first_mask, first_scale = frames[0]
+    points = _track_points(first_image, first_mask)
+    if points is None:
+        return np.empty((0, 2)), np.empty((0, 2))
+    start = points
+    previous = first_image
+    for image, mask, last_scale in frames[1:]:
+        if len(points) == 0 or previous.shape != image.shape:
+            return np.empty((0, 2)), np.empty((0, 2))
+        options = {"winSize": (21, 21), "maxLevel": 3}
+        forward, ok, _ = cv2.calcOpticalFlowPyrLK(previous, image, points, None, **options)
+        if forward is None:
+            return np.empty((0, 2)), np.empty((0, 2))
+        good = ok.ravel().astype(bool) & np.isfinite(forward.reshape(-1, 2)).all(axis=1)
+        start, points, forward = start[good], points[good], forward[good]
+        if len(forward) == 0:
+            return np.empty((0, 2)), np.empty((0, 2))
+        back, ok, _ = cv2.calcOpticalFlowPyrLK(image, previous, forward, None, **options)
+        if back is None:
+            return np.empty((0, 2)), np.empty((0, 2))
+        x, y = np.rint(forward.reshape(-1, 2)).astype(int).T
+        h, w = mask.shape
+        inside = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+        on_object = np.zeros(len(x), dtype=bool)
+        on_object[inside] = mask[y[inside], x[inside]] != 0
+        consistent = np.linalg.norm((back - points).reshape(-1, 2), axis=1) <= 1.0
+        kept = ok.ravel().astype(bool) & on_object & consistent
+        start, points = start[kept], forward[kept]
+        previous = image
+    # COLMAP measures the first pixel center at (0.5, 0.5).
+    return (start.reshape(-1, 2) + 0.5) * first_scale, (points.reshape(-1, 2) + 0.5) * last_scale
+
+
+def check_turntable_camera_pairs(request):
+    """Track each posed frame toward a view about 15° farther around the disk."""
+    import cv2
+
+    cv2.setNumThreads(2)
+    cameras = request["cameras"]
+    angles = request.get("angles")
+    count = len(cameras)
+
+    @lru_cache(maxsize=12)
+    def frame(index):
+        return _quality_frame(cameras[index])
+
+    pairs = []
+    for a in range(count if angles else count - 1):
+        if count < 2:
+            break
+        end = a + 1
+        if angles:
+            end = min(
+                range(a + 1, a + count),
+                key=lambda i: abs(angles[i % count] + 360 * (i // count) - angles[a] - 15),
+            )
+        b = end % count
+        frames = [frame(i % count) for i in range(a, end + 1)]
+        pair = {"first": a, "second": b, "tracks": 0, "p50": None, "p90": None, "matches": []}
+        if any(item is None for item in frames):
+            pair["missing_frame"] = True
+        else:
+            points_a, points_b = _quality_tracks(frames)
+            pair.update(pose_pair_metrics(cameras[a], cameras[b], points_a, points_b))
+        pairs.append(pair)
+    return {"pairs": pairs}
+
+
 def main(argv):
     if argv == ["--check"]:
         check()
         return 0
+    if argv == ["--check-camera-pairs"]:
+        try:
+            print(json.dumps(check_turntable_camera_pairs(json.load(sys.stdin))), flush=True)
+            return 0
+        except (OSError, ValueError, KeyError) as error:
+            print(error, file=sys.stderr)
+            return 1
     parser = argparse.ArgumentParser()
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--images")

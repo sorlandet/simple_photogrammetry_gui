@@ -22,6 +22,8 @@ const jobDecimate = 'decimate';
 const jobTexture = 'texture';
 const jobTrain = 'train';
 
+const meshReadyStatus = 'Mesh ready';
+
 const photoExtensions = {'.png', '.jpg', '.jpeg', '.webp', '.heic', '.bmp'};
 
 /// Steps in the order the pipeline runs them. Poisson meshing trims and
@@ -299,9 +301,7 @@ bool jobOutputReady(String outputPath, JobRecord record, String step) {
           .statSync();
       return cloud.type == FileSystemEntityType.file && cloud.size > 0;
     case jobMesh:
-      return record.meshing == 'poissonrecon'
-          ? has('temp/model_surface.ply')
-          : has('temp/model_surface.mvs');
+      return has('temp/model_surface.ply');
     case jobTrim:
       return has('temp/model_surface_cleaned.ply');
     case jobDecimate:

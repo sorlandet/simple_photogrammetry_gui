@@ -100,16 +100,18 @@ Future<Map<String, List<int>>> bundledSceneFiles() async {
   return files;
 }
 
-/// Serves the scene page and one project's textured mesh on 127.0.0.1.
-/// The page assets, `textured.obj`, `textured.mtl`, and the MTL's `map_Kd`
-/// files are the only responses. The mesh is streamed.
+/// Serves the scene page and the selected mesh on 127.0.0.1.
+/// A textured preview streams the OBJ, its MTL and the MTL's `map_Kd` files.
 Future<SceneServer> startSceneViewer(
   String outputPath, {
+  required bool textured,
   Map<String, List<int>>? pageFiles,
 }) async {
-  final meshRelative = sceneMeshRelative(outputPath);
-  if (!texturedMeshReady(outputPath) && meshRelative == null) {
-    throw StateError('The textured mesh is missing');
+  final meshRelative = textured ? null : sceneMeshRelative(outputPath);
+  if (textured ? !texturedMeshReady(outputPath) : meshRelative == null) {
+    throw StateError(
+      textured ? 'The textured mesh is missing' : 'The mesh is missing',
+    );
   }
   final files = pageFiles ?? await bundledSceneFiles();
   for (final name in _requiredPageAssets) {
@@ -117,7 +119,6 @@ Future<SceneServer> startSceneViewer(
       throw StateError('The scene viewer is missing');
     }
   }
-  final textured = texturedMeshReady(outputPath);
   final textures = textured
       ? sceneTextureNames(
           await File(path.join(outputPath, texturedMtlName)).readAsString(),
@@ -214,11 +215,12 @@ class SceneServer {
     late final File file;
     if (name == meshPreviewName) {
       final relative = _meshRelative;
-      if (_textured || relative == null) return null;
+      if (relative == null) return null;
       file = File(path.join(_outputPath, relative));
-    } else if (name == texturedObjName ||
-        name == texturedMtlName ||
-        _textures.contains(name)) {
+    } else if (_textured &&
+        (name == texturedObjName ||
+            name == texturedMtlName ||
+            _textures.contains(name))) {
       file = File(path.join(_outputPath, name));
     } else {
       return null;

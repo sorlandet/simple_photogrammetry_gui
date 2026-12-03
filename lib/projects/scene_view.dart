@@ -6,12 +6,17 @@ import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// The Scene tab. On macOS this is the only web view, and it exists only
-/// while the tab is showing. Other systems open the same page in the browser.
+/// The mesh preview in the active tab. macOS embeds it in a web view.
+/// Other systems open the same page in the browser.
 class SceneView extends StatefulWidget {
-  const SceneView({super.key, required this.outputPath});
+  const SceneView({
+    super.key,
+    required this.outputPath,
+    required this.textured,
+  });
 
   final String outputPath;
+  final bool textured;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -31,7 +36,10 @@ class _SceneViewState extends State<SceneView> {
 
   Future<void> _open() async {
     try {
-      final server = await startSceneViewer(widget.outputPath);
+      final server = await startSceneViewer(
+        widget.outputPath,
+        textured: widget.textured,
+      );
       if (!mounted || _closed) {
         await server.close();
         return;
@@ -45,8 +53,8 @@ class _SceneViewState extends State<SceneView> {
         if (!mounted || _closed) return;
         setState(() {
           _message = opened
-              ? 'The scene opened in the browser.'
-              : 'The scene could not be opened.';
+              ? 'The preview opened in the browser.'
+              : 'The preview could not be opened.';
         });
         return;
       }
@@ -59,7 +67,7 @@ class _SceneViewState extends State<SceneView> {
     } catch (error, stack) {
       debugPrint('Scene view failed: $error\n$stack');
       if (!mounted || _closed) return;
-      setState(() => _message = 'The scene could not be opened.');
+      setState(() => _message = 'The preview could not be opened.');
     }
   }
 
@@ -81,7 +89,7 @@ class _SceneViewState extends State<SceneView> {
     }
     return Center(
       child: Text(
-        _message ?? 'Loading the scene…',
+        _message ?? 'Loading preview…',
         style: TextStyle(color: HexColor('#ebdbb2'), fontSize: 16),
       ),
     );

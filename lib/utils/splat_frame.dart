@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/buffered_file_reader.dart';
+import 'package:simple_photogrammetry_gui/utils/colmap_cameras.dart';
 
 /// Drop this fraction from each end of an axis. 0.05 keeps the middle 90%.
 const sparseFocusTrimFraction = 0.05;
@@ -65,60 +67,6 @@ _Bounds _viewerBounds(_Bounds source) {
   return (values[low], values[high]);
 }
 
-class _ByteReader {
-  _ByteReader(this._file);
-
-  final RandomAccessFile _file;
-  final Uint8List _buffer = Uint8List(1 << 20);
-  int _offset = 0;
-  int _length = 0;
-
-  Uint8List read(int count) {
-    final out = Uint8List(count);
-    var filled = 0;
-    while (filled < count) {
-      if (_offset >= _length) {
-        _length = _file.readIntoSync(_buffer);
-        _offset = 0;
-        if (_length == 0) {
-          throw const FormatException('The splat could not be read');
-        }
-      }
-      final take = math.min(count - filled, _length - _offset);
-      out.setRange(filled, filled + take, _buffer, _offset);
-      _offset += take;
-      filled += take;
-    }
-    return out;
-  }
-
-  void skip(int count) {
-    if (count <= 0) return;
-    final unread = _length - _offset;
-    if (count <= unread) {
-      _offset += count;
-      return;
-    }
-    final rest = count - unread;
-    _offset = 0;
-    _length = 0;
-    _file.setPositionSync(_file.positionSync() + rest);
-  }
-
-  String readLine() {
-    final bytes = <int>[];
-    while (true) {
-      final byte = read(1)[0];
-      if (byte == 10) break;
-      if (byte != 13) bytes.add(byte);
-      if (bytes.length > 100000) {
-        throw const FormatException('The splat could not be read');
-      }
-    }
-    return String.fromCharCodes(bytes);
-  }
-}
-
 /// Middle 90% of the sparse points. Null when the model is missing or unusable.
 _Bounds? sparseSubjectBounds(String modelDirectory) {
   final file = File(path.join(modelDirectory, 'points3D.bin'));
@@ -126,7 +74,7 @@ _Bounds? sparseSubjectBounds(String modelDirectory) {
   RandomAccessFile? handle;
   try {
     handle = file.openSync();
-    final reader = _ByteReader(handle);
+    final reader = BufferedFileReader(handle);
     final count = ByteData.sublistView(
       reader.read(8),
     ).getUint64(0, Endian.little);
@@ -169,98 +117,15 @@ _Bounds? sparseSubjectBounds(String modelDirectory) {
 
 /// Mean COLMAP camera center. Null when the cameras cannot be read.
 List<double>? meanCameraCenter(String modelDirectory) {
-  final file = File(path.join(modelDirectory, 'images.bin'));
-  if (!file.existsSync()) return null;
-  RandomAccessFile? handle;
-  try {
-    handle = file.openSync();
-    final reader = _ByteReader(handle);
-    final count = ByteData.sublistView(
-      reader.read(8),
-    ).getUint64(0, Endian.little);
-    if (count == 0 || count > 1000000) return null;
-    final centers = <List<double>>[];
-    for (var index = 0; index < count; index++) {
-      final record = reader.read(64);
-      final data = ByteData.sublistView(record);
-      final quaternion = [
-        data.getFloat64(4, Endian.little),
-        data.getFloat64(12, Endian.little),
-        data.getFloat64(20, Endian.little),
-        data.getFloat64(28, Endian.little),
-      ];
-      final translation = [
-        data.getFloat64(36, Endian.little),
-        data.getFloat64(44, Endian.little),
-        data.getFloat64(52, Endian.little),
-      ];
-      final center = _cameraCenter(quaternion, translation);
-      if (center == null) return null;
-      centers.add(center);
-      var named = false;
-      for (var byte = 0; byte < 4096; byte++) {
-        if (reader.read(1)[0] == 0) {
-          named = true;
-          break;
-        }
-      }
-      if (!named) return null;
-      final points = ByteData.sublistView(
-        reader.read(8),
-      ).getUint64(0, Endian.little);
-      if (points > 100000000) return null;
-      reader.skip(points * 24);
+  final images = readColmapPoses(File(path.join(modelDirectory, 'images.bin')));
+  if (images.isEmpty) return null;
+  final sum = <double>[0, 0, 0];
+  for (final image in images) {
+    for (var axis = 0; axis < 3; axis++) {
+      sum[axis] += image.center[axis];
     }
-    if (centers.isEmpty) return null;
-    return [
-      for (var axis = 0; axis < 3; axis++)
-        centers.map((center) => center[axis]).reduce((a, b) => a + b) /
-            centers.length,
-    ];
-  } catch (_) {
-    return null;
-  } finally {
-    handle?.closeSync();
   }
-}
-
-/// COLMAP stores the world-to-camera pose. The center is `-R^T t`.
-List<double>? _cameraCenter(List<double> quaternion, List<double> translation) {
-  var qw = quaternion[0];
-  var qx = quaternion[1];
-  var qy = quaternion[2];
-  var qz = quaternion[3];
-  final norm = math.sqrt(qw * qw + qx * qx + qy * qy + qz * qz);
-  if (!norm.isFinite || norm < 1e-12) return null;
-  qw /= norm;
-  qx /= norm;
-  qy /= norm;
-  qz /= norm;
-  final rotation = [
-    [
-      1 - 2 * (qy * qy + qz * qz),
-      2 * (qx * qy - qz * qw),
-      2 * (qx * qz + qy * qw),
-    ],
-    [
-      2 * (qx * qy + qz * qw),
-      1 - 2 * (qx * qx + qz * qz),
-      2 * (qy * qz - qx * qw),
-    ],
-    [
-      2 * (qx * qz - qy * qw),
-      2 * (qy * qz + qx * qw),
-      1 - 2 * (qx * qx + qy * qy),
-    ],
-  ];
-  final center = [
-    for (var axis = 0; axis < 3; axis++)
-      -(rotation[0][axis] * translation[0] +
-          rotation[1][axis] * translation[1] +
-          rotation[2][axis] * translation[2]),
-  ];
-  if (!center.every((value) => value.isFinite)) return null;
-  return center;
+  return [for (final value in sum) value / images.length];
 }
 
 _Bounds _plyBounds(String plyPath) {
@@ -271,7 +136,7 @@ _Bounds _plyBounds(String plyPath) {
   RandomAccessFile? handle;
   try {
     handle = file.openSync();
-    final reader = _ByteReader(handle);
+    final reader = BufferedFileReader(handle);
     if (reader.readLine() != 'ply') {
       throw const FormatException('The splat could not be read');
     }

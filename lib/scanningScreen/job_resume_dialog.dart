@@ -37,30 +37,3 @@ Future<JobChoice?> showJobResumeDialog(
     ),
   );
 }
-
-/// Asks whether the mesh on screen is the one to texture.
-Future<bool> showMeshTextureDialog(BuildContext context) {
-  final text = HexColor('#ebdbb2');
-  final muted = HexColor('#bdae93');
-  return showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: HexColor('#282828'),
-      title: Text('Texture this mesh?', style: TextStyle(color: text)),
-      content: Text(
-        'The mesh is ready. Look at the Scene tab. Texturing starts when you confirm it.',
-        style: TextStyle(color: text),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text('Not yet', style: TextStyle(color: muted)),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text('Texture', style: TextStyle(color: text)),
-        ),
-      ],
-    ),
-  ).then((answer) => answer ?? false);
-}

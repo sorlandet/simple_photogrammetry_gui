@@ -31,7 +31,7 @@ map_bump bump.png
     addTearDown(() => root.deleteSync(recursive: true));
     expect(texturedMeshReady(root.path), isFalse);
     await expectLater(
-      startSceneViewer(root.path, pageFiles: _page()),
+      startSceneViewer(root.path, textured: false, pageFiles: _page()),
       throwsStateError,
     );
     await File(path.join(root.path, texturedObjName)).writeAsString('o');
@@ -53,13 +53,20 @@ map_bump bump.png
     final png = File(path.join(root.path, 'albedo.png'));
     await png.writeAsBytes(const [137, 80, 78, 71, 1]);
     await File(path.join(root.path, 'notes.txt')).writeAsString('secret');
+    await File(path.join(root.path, 'temp', 'model_surface.ply')).create(
+      recursive: true,
+    );
     final linked = File(path.join(outside.path, 'secret.png'));
     await linked.writeAsBytes(const [9, 9, 9]);
     Link(path.join(root.path, 'linked.png')).createSync(linked.path);
 
     SceneServer? server;
     addTearDown(() async => server?.close());
-    server = await startSceneViewer(root.path, pageFiles: _page());
+    server = await startSceneViewer(
+      root.path,
+      textured: true,
+      pageFiles: _page(),
+    );
     final page = server.page;
 
     expect(page.host, '127.0.0.1');
@@ -101,7 +108,7 @@ map_bump bump.png
     expect((await http(page.replace(path: '/model/mesh.ply'))).status, 404);
   });
 
-  test('a bare mesh is shown when the texture is not ready', () async {
+  test('Mesh shows the bare geometry even after texturing', () async {
     final root = Directory.systemTemp.createTempSync('spg-scene-ply-');
     addTearDown(() => root.deleteSync(recursive: true));
     final ply = File(
@@ -112,10 +119,20 @@ map_bump bump.png
     await File(
       path.join(root.path, 'temp', 'model_surface.ply'),
     ).writeAsBytes(const [1]);
+    await expectLater(
+      startSceneViewer(root.path, textured: true, pageFiles: _page()),
+      throwsStateError,
+    );
+    await File(path.join(root.path, texturedObjName)).writeAsString('o');
+    await File(path.join(root.path, texturedMtlName)).writeAsString('newmtl a');
 
     SceneServer? server;
     addTearDown(() async => server?.close());
-    server = await startSceneViewer(root.path, pageFiles: _page());
+    server = await startSceneViewer(
+      root.path,
+      textured: false,
+      pageFiles: _page(),
+    );
     final page = server.page;
     expect(page.queryParameters['ply'], '/model/mesh.ply');
     expect(page.queryParameters.containsKey('obj'), isFalse);
@@ -124,6 +141,7 @@ map_bump bump.png
       ply.readAsBytesSync(),
     );
     expect((await http(page.replace(path: '/model/notes.txt'))).status, 404);
+    expect((await http(page.replace(path: '/model/textured.obj'))).status, 404);
   });
 
   test('the bundled page is the offline Three.js viewer', () async {

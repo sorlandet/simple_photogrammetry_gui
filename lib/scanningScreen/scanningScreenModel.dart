@@ -926,12 +926,7 @@ class ScanningScreenModel {
           double decimationFactorMeshRecon = 1;
           int meshReconRetrys = 1;
 
-          while (!File(
-                path.join(outputPath, "temp", "model_surface.mvs"),
-              ).existsSync() &&
-              !File(
-                path.join(outputPath, "temp", "model_surface.ply"),
-              ).existsSync()) {
+          while (!jobOutputReady(outputPath, _job!, jobMesh)) {
             if (decimationFactorMeshRecon == 1.0) {
               _setStatus("9/$totalStepNumber Reconstructing Mesh");
             } else {
@@ -969,13 +964,9 @@ class ScanningScreenModel {
               );
             }
 
+            if (view.stop) return;
             if (meshReconRetrys == 10 &&
-                !File(
-                  path.join(outputPath, "temp", "model_surface.mvs"),
-                ).existsSync() &&
-                !File(
-                  path.join(outputPath, "temp", "model_surface.ply"),
-                ).existsSync()) {
+                !jobOutputReady(outputPath, _job!, jobMesh)) {
               _fail(
                 "mesh",
                 "${meshing_type == "poissonrecon" ? "PoissonRecon" : "ReconstructMesh"} built no mesh in 10 attempts",
@@ -1045,14 +1036,10 @@ class ScanningScreenModel {
         }
 
         if (_go(jobTexture)) {
-          // A run that stopped at the mesh asks before the long texturing step.
-          // Resume from texturing is the confirmation, so it does not ask again.
-          if (_resumeFrom != jobTexture && !await _confirmTexture()) {
+          if (_resumeFrom != jobTexture) {
             _recordStep();
-            view.status =
-                "Mesh ready. Texturing waits until you confirm it.";
+            view.status = meshReadyStatus;
             _jobLog?.write(view.status);
-            _jobLog?.flush();
             view.setState(() {});
             return;
           }
@@ -1298,18 +1285,6 @@ class ScanningScreenModel {
     } finally {
       if (await staging.exists()) await staging.delete(recursive: true);
     }
-  }
-
-  /// The real screen asks. A test view without the question continues.
-  Future<bool> _confirmTexture() async {
-    try {
-      final ask = view.confirmTexture;
-      if (ask == null) return true;
-      if (ask is Future<bool> Function()) return await ask();
-    } on NoSuchMethodError {
-      return true;
-    }
-    return true;
   }
 
   /// True when [step] is the resume point or comes after it.

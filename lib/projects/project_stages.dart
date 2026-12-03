@@ -14,7 +14,6 @@ enum ProjectStage {
   mesh,
   texture,
   splat,
-  scene,
   status,
 }
 
@@ -25,7 +24,6 @@ const photogrammetryStages = [
   ProjectStage.dense,
   ProjectStage.mesh,
   ProjectStage.texture,
-  ProjectStage.scene,
   ProjectStage.status,
 ];
 
@@ -34,7 +32,6 @@ const splatStages = [
   ProjectStage.sources,
   ProjectStage.cameras,
   ProjectStage.splat,
-  ProjectStage.scene,
   ProjectStage.status,
 ];
 
@@ -66,8 +63,6 @@ String stageLabel(ProjectStage stage) {
       return 'Texture';
     case ProjectStage.splat:
       return 'Splat';
-    case ProjectStage.scene:
-      return 'Scene';
     case ProjectStage.status:
       return 'Status';
   }
@@ -103,15 +98,15 @@ int stageIndexForStep({
   return index < 0 ? 0 : index;
 }
 
-/// The pane to show while the user has not picked one. A finished job stays
-/// on its last result. Scene is a preview, not a pipeline step.
+/// Follows the job until the user picks a tab. Shows the mesh while
+/// texturing is pending and the textured result once it is finished.
 int followedStageIndex({
   required bool splat,
   bool turntable = false,
   JobRecord? record,
   String? nextStep,
 }) {
-  final step = nextStep ?? record?.completed;
+  final step = nextStep == jobTexture ? jobMesh : nextStep ?? record?.completed;
   if (step == null) return 0;
   return stageIndexForStep(splat: splat, turntable: turntable, step: step);
 }
@@ -160,12 +155,6 @@ StageDescription describeStage({
 
   if (stage == ProjectStage.status) {
     return const StageDescription(message: 'The job log is on this tab.');
-  }
-
-  if (stage == ProjectStage.scene) {
-    return const StageDescription(
-      message: 'The scene preview will show the finished model here.',
-    );
   }
 
   if (stage == ProjectStage.sources) {
@@ -223,17 +212,13 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
   }
   final relative = switch (stage) {
     ProjectStage.dense => 'temp/model_dense.mvs',
-    ProjectStage.mesh =>
-      record.meshing == 'poissonrecon'
-          ? 'temp/model_surface.ply'
-          : 'temp/model_surface.mvs',
+    ProjectStage.mesh => 'temp/model_surface.ply',
     ProjectStage.texture => 'textured.obj',
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
     ProjectStage.cameras ||
     ProjectStage.settings ||
     ProjectStage.sources ||
     ProjectStage.masks ||
-    ProjectStage.scene ||
     ProjectStage.status => null,
   };
   if (relative == null) return null;
@@ -257,5 +242,6 @@ String projectSubtitle(
   if (saved.failed != null) {
     return '$mode · Failed during ${stepTitle(saved.failed!)}';
   }
+  if (next == jobTexture) return '$mode · $meshReadyStatus';
   return '$mode · Stopped during ${stepTitle(next)}';
 }

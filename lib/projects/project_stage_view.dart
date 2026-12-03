@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/projects/camera_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
+import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 
-/// The body of one pipeline tab. A Flutter view, not a web view.
+/// The body of one pipeline tab.
 class ProjectStageView extends StatelessWidget {
   const ProjectStageView({
     super.key,
@@ -14,15 +17,44 @@ class ProjectStageView extends StatelessWidget {
     required this.outputPath,
     required this.record,
     this.imageFolder = '',
+    this.toolDirectory,
   });
 
   final ProjectStage stage;
   final String outputPath;
   final JobRecord? record;
   final String imageFolder;
+  final String? toolDirectory;
 
   @override
   Widget build(BuildContext context) {
+    if (stage == ProjectStage.cameras && record != null) {
+      final images = cameraModelImagesFile(outputPath, record!);
+      if (images != null) {
+        final stat = images.statSync();
+        return CameraStageView(
+          key: ValueKey((images.path, stat.modified, stat.size)),
+          imagesFile: images.path,
+          outputFolder: outputPath,
+          sourceFolder: record!.images,
+          turntable: record!.usesTurntablePoses,
+          toolDirectory: toolDirectory,
+        );
+      }
+    }
+    final preview = switch (stage) {
+      ProjectStage.mesh => sceneMeshRelative(outputPath),
+      ProjectStage.texture when texturedMeshReady(outputPath) =>
+        texturedObjName,
+      _ => null,
+    };
+    if (preview != null) {
+      return SceneView(
+        key: ValueKey((outputPath, preview)),
+        outputPath: outputPath,
+        textured: stage == ProjectStage.texture,
+      );
+    }
     final described = describeStage(
       stage: stage,
       outputPath: outputPath,

@@ -6,11 +6,13 @@ import 'package:image/image.dart' as raster;
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_photogrammetry_gui/main.dart';
+import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/scanningScreenModel.dart';
 import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/feature_matching.dart';
 import 'package:simple_photogrammetry_gui/utils/job_log.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 
 // Shell scripts standing in for the helper programs. Each one logs its call to
 // calls.log and writes the files the next step reads. A file named
@@ -85,6 +87,14 @@ done
 ''',
   'OpenMVS/ReconstructMesh': r'''
 echo "ReconstructMesh" >> "$bin/calls.log"
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--working-folder" ]; then
+    printf 'mesh' > "$2/model_surface.ply"
+    exit 0
+  fi
+  shift
+done
+exit 1
 ''',
   'PoissonRecon': r'''
 echo "PoissonRecon" >> "$bin/calls.log"
@@ -134,8 +144,6 @@ class _FakeView {
   List<String> stepTimes = [];
   int denseDone = 0;
   int denseTotal = 0;
-  Future<bool> Function()? confirmTexture;
-
   void setState(void Function() update) {
     update();
     final progress = denseProgress;
@@ -187,11 +195,8 @@ void main() {
     String? modelCache,
     bool useGpu = false,
     bool resume = false,
-    Future<bool> Function()? confirmTexture,
   }) async {
-    final view = _FakeView()
-      ..useGpu = useGpu
-      ..confirmTexture = confirmTexture;
+    final view = _FakeView()..useGpu = useGpu;
     // Low quality, so the photos go through fast_downscaler.
     await ScanningScreenModel(
       executableDirectory: bin.path,
@@ -265,10 +270,10 @@ void main() {
   });
 
   group('pipeline steps', () {
-    test('a photogrammetry job runs every step and ends Done', () async {
+    test('a photogrammetry job runs every step across two runs', () async {
       final view = await run();
 
-      expect(view.status, startsWith('Done · '), reason: view.logs);
+      expect(view.status, 'Mesh ready', reason: view.logs);
       expect(view.stepTimes.join('\n'), contains('Densifying Point Cloud'));
       expect(view.denseDone, 3);
       expect(view.denseTotal, 3);
@@ -285,6 +290,8 @@ void main() {
         ),
       );
       expect(log, contains('1 of 1 photos aligned, 2,000 points'));
+      final textured = await run(resume: true);
+      expect(textured.status, startsWith('Done · '), reason: textured.logs);
       expect(resumableJobAt(output.path), isNull);
       expect(calls(), [
         'fast_downscaler',
@@ -355,15 +362,46 @@ void main() {
       },
     );
 
-    test('texturing waits until the mesh is confirmed', () async {
-      final view = await run(confirmTexture: () async => false);
+    test(
+      'the mesh is available before starting texturing separately',
+      () async {
+        final view = await run();
 
-      expect(view.status, startsWith('Mesh ready'));
-      expect(calls(), isNot(contains('texrecon')));
-      expect(
-        readJobFile(File(path.join(output.path, jobFileName)))?.completed,
-        jobDecimate,
-      );
+        expect(view.status, 'Mesh ready');
+        expect(calls(), isNot(contains('texrecon')));
+        expect(
+          sceneMeshRelative(output.path),
+          'temp/model_surface_decimated.ply',
+        );
+        final checkpoint = resumableJobAt(output.path)!;
+        expect(checkpoint.completed, jobDecimate);
+        expect(nextJobStep(output.path, checkpoint), jobTexture);
+
+        await File(path.join(bin.path, 'calls.log')).writeAsString('');
+        final textured = await run(resume: true);
+
+        expect(textured.status, startsWith('Done · '), reason: textured.logs);
+        expect(calls(), ['texrecon']);
+      },
+    );
+
+    test('an OpenMVS PLY is ready to preview and texture', () async {
+      meshing_type = 'openmvs';
+
+      final view = await run();
+
+      expect(view.status, 'Mesh ready');
+      expect(sceneMeshRelative(output.path), 'temp/model_surface.ply');
+      final checkpoint = resumableJobAt(output.path)!;
+      expect(checkpoint.completed, jobMesh);
+      expect(nextJobStep(output.path, checkpoint), jobTexture);
+      expect(projectSubtitle(output.path), 'Photogrammetry · Mesh ready');
+
+      await File(path.join(bin.path, 'calls.log')).writeAsString('');
+      final textured = await run(resume: true);
+
+      expect(textured.status, startsWith('Done · '), reason: textured.logs);
+      expect(calls(), ['texrecon']);
     });
 
     test('a limited alignment warns and continues', () async {
@@ -371,7 +409,7 @@ void main() {
 
       final view = await run();
 
-      expect(view.status, startsWith('Done · '), reason: view.logs);
+      expect(view.status, 'Mesh ready', reason: view.logs);
       expect(view.alignmentLimited, isTrue);
       expect(
         view.alignmentNote,
@@ -399,7 +437,8 @@ void main() {
     test('a failure in the last step is reported at that step', () async {
       await File(path.join(bin.path, 'fail-texrecon')).create();
 
-      final view = await run();
+      expect((await run()).status, 'Mesh ready');
+      final view = await run(resume: true);
 
       expect(view.status, 'Failed at texturing: texrecon exited with code 1');
     });
@@ -481,7 +520,7 @@ void main() {
           useGpu: true,
         );
 
-        expect(view.status, startsWith('Done · '));
+        expect(view.status, 'Mesh ready');
         expect(
           view.stepTimes.join('\n'),
           contains('Downloading feature models'),
@@ -516,7 +555,7 @@ void main() {
 
         final view = await run(modelCache: cache.path);
 
-        expect(view.status, startsWith('Done · '));
+        expect(view.status, 'Mesh ready');
         final steps = view.stepTimes.join('\n');
         expect(steps, contains('Feature extraction'));
         expect(steps, contains('Feature matching'));
@@ -566,7 +605,7 @@ void main() {
         await File(path.join(bin.path, 'calls.log')).writeAsString('');
         final again = await run(resume: true);
 
-        expect(again.status, startsWith('Done · '), reason: again.logs);
+        expect(again.status, 'Mesh ready', reason: again.logs);
         final againCalls = calls();
         expect(againCalls, isNot(contains('fast_downscaler')));
         expect(againCalls, isNot(contains('colmap feature_extractor')));
@@ -630,7 +669,7 @@ void main() {
 
         final view = await run(resume: true);
 
-        expect(view.status, startsWith('Done · '), reason: view.logs);
+        expect(view.status, 'Mesh ready', reason: view.logs);
         expect(calls().take(2), [
           'colmap image_undistorter',
           'DensifyPointCloud',
@@ -674,7 +713,7 @@ printf '# No sparse points.\n' > "$out/points3D.txt"
 
         final view = await run(resume: true);
 
-        expect(view.status, startsWith('Done · '), reason: view.logs);
+        expect(view.status, 'Mesh ready', reason: view.logs);
         expect(jobLog(), contains('Resuming from camera alignment.'));
         expect(calls().take(2), [
           'turntable poses',
