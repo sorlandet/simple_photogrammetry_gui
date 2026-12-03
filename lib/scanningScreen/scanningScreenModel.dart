@@ -359,6 +359,7 @@ class ScanningScreenModel {
             macOS: Platform.isMacOS,
             useGpu: view.useGpu,
           );
+          var placedTurntableCameras = false;
 
           if (_go(jobExtract)) {
             _currentStep = jobExtract;
@@ -439,31 +440,77 @@ class ScanningScreenModel {
             } else if (job.turntable) {
               _log("Using the masks already cut out.");
             }
-            _setStatus(
-              "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
-            );
+            if (job.turntable && !photogrammetry_or_splat) {
+              _setStatus("3/$totalStepNumber Placing cameras on the turn");
+              final posesScript = findTurntablePosesScript(
+                currentDirectory: Directory.current.path,
+                toolDirectory: appDir,
+              );
+              final python = findRembgPython(
+                windows: Platform.isWindows,
+                toolDirectory: appDir,
+                currentDirectory: Directory.current.path,
+                pathVariable: Platform.environment["PATH"],
+              );
+              if (posesScript == null) {
+                _fail(
+                  "camera alignment",
+                  "The turntable pose script was not found.",
+                );
+                return;
+              }
+              if (python.executable == null) {
+                _fail("camera alignment", missingRembgMessage(python.looked));
+                return;
+              }
+              final poseFolder = path.join(outputPath, "temp", "sparse", "0");
+              await Directory(poseFolder).create(recursive: true);
+              if (!await _runStep(
+                "camera alignment",
+                python.executable!,
+                turntablePoseArguments(
+                  script: posesScript,
+                  images: imagesPath,
+                  masks: maskDirectory,
+                  output: poseFolder,
+                ),
+                outputs: [path.join(poseFolder, "images.txt")],
+                failure:
+                    "the turn of the disk could not be read from the frames",
+              )) {
+                return;
+              }
+              _complete(jobExtract);
+              _complete(jobMatch);
+              _complete(jobAlign);
+              placedTurntableCameras = true;
+            } else {
+              _setStatus(
+                "1/$totalStepNumber ${extractionStepLabel(learned: learned, downloading: learned && !extractorReady)}",
+              );
 
-            if (!await _runStep(
-              "feature extraction",
-              colmapPath,
-              featureExtractionArguments(
-                databasePath: databasePath,
-                imagesPath: imagesPath,
-                threads: featureExtractorThreads,
-                useGpu: gpu,
-                learned: learned,
-                singleCamera: job.singleCamera,
-                maskPath: job.turntable ? maskDirectory : null,
-              ),
-              logLine: learned ? watchDownload : null,
-              explainFailure: learned ? explainDownload : null,
-            )) {
-              return;
+              if (!await _runStep(
+                "feature extraction",
+                colmapPath,
+                featureExtractionArguments(
+                  databasePath: databasePath,
+                  imagesPath: imagesPath,
+                  threads: featureExtractorThreads,
+                  useGpu: gpu,
+                  learned: learned,
+                  singleCamera: job.singleCamera,
+                  maskPath: job.turntable ? maskDirectory : null,
+                ),
+                logLine: learned ? watchDownload : null,
+                explainFailure: learned ? explainDownload : null,
+              )) {
+                return;
+              }
+              _complete(jobExtract);
             }
-            _complete(jobExtract);
           }
 
-          if (_go(jobMatch)) {
+          if (!placedTurntableCameras && _go(jobMatch)) {
             _currentStep = jobMatch;
             downloadFailed = false;
             _setStatus(
@@ -488,7 +535,7 @@ class ScanningScreenModel {
             _complete(jobMatch);
           }
 
-          if (_go(jobAlign)) {
+          if (!placedTurntableCameras && _go(jobAlign)) {
             _currentStep = jobAlign;
             _setStatus("3/$totalStepNumber Aligning Cameras with Glomap");
 
@@ -597,7 +644,9 @@ class ScanningScreenModel {
           _succeed();
           return;
         } else {
-          if (!skipFinishedColmap && _go(jobAlign)) {
+          if (!skipFinishedColmap &&
+              _go(jobAlign) &&
+              !(_job?.turntable ?? false)) {
             _currentStep = jobAlign;
             if (!await _runStep(
               "camera alignment",

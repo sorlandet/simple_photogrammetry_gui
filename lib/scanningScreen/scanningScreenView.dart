@@ -82,8 +82,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   String logs = "";
 
-
-
   BrushProgress? splatProgress;
   int? splatCount;
 
@@ -333,27 +331,32 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     } catch (_) {
       duration = null;
     }
-    final fps = extractionFps(
-      perSecond: request.perSecond,
-      framesPerSecond: request.framesPerSecond,
-      targetCount: request.targetCount,
-      durationSeconds: duration,
-    );
+    final fps = request.turntable
+        ? 10.0
+        : extractionFps(
+            perSecond: request.perSecond,
+            framesPerSecond: request.framesPerSecond,
+            targetCount: request.targetCount,
+            durationSeconds: duration,
+          );
     if (fps == null) {
       await _discardEmptyVideoProject(created);
       if (mounted) _needFolder('The video length could not be read');
       return;
     }
     if (!mounted) return;
+    final analysisDirectory = request.turntable
+        ? await Directory.systemTemp.createTemp('spg-turn-')
+        : null;
     setState(() {
       stop = false;
-      status = extractionStatus();
+      status = request.turntable ? 'Reading the turn…' : extractionStatus();
       busyFolder = created;
     });
     final result = await extractFrames(
       ffmpeg: ffmpeg,
       videoPath: chosen.path,
-      imagesDirectory: images,
+      imagesDirectory: analysisDirectory?.path ?? images,
       framesPerSecond: fps,
       durationSeconds: duration,
       shouldStop: () => stop,
@@ -362,7 +365,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       onProgress: (fraction, frames) {
         if (!mounted || stop) return;
         setState(() {
-          status = extractionStatus(fraction: fraction, frames: frames);
+          status = request.turntable
+              ? 'Reading the turn…'
+              : extractionStatus(fraction: fraction, frames: frames);
           busyFolder = created;
         });
       },
@@ -372,8 +377,16 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       status = '';
       busyFolder = null;
     });
-    if (result.stopped) return;
+    if (result.stopped) {
+      if (analysisDirectory != null && analysisDirectory.existsSync()) {
+        await analysisDirectory.delete(recursive: true);
+      }
+      return;
+    }
     if (result.frames == 0) {
+      if (analysisDirectory != null && analysisDirectory.existsSync()) {
+        await analysisDirectory.delete(recursive: true);
+      }
       await _discardEmptyVideoProject(created);
       if (mounted) {
         _needFolder(result.error ?? 'No frames were written');
@@ -381,8 +394,19 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       return;
     }
     if (result.error != null) {
+      if (analysisDirectory != null) {
+        await analysisDirectory.delete(recursive: true);
+      }
       _needFolder(result.error!);
       return;
+    }
+    if (request.turntable) {
+      final kept = await _keepTurntableDegrees(
+        created: created,
+        analysisDirectory: analysisDirectory!,
+        tools: tools,
+      );
+      if (!kept) return;
     }
     await _beginJob(
       qualityLevel,
@@ -390,6 +414,91 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       singleCamera: true,
       turntable: request.turntable,
     );
+  }
+
+  /// Measures the turn, asks for a degree step, and copies only those frames.
+  Future<bool> _keepTurntableDegrees({
+    required String created,
+    required Directory analysisDirectory,
+    required String? tools,
+  }) async {
+    try {
+      final script = findTurntablePosesScript(
+        currentDirectory: Directory.current.path,
+        toolDirectory: tools,
+      );
+      final python = findRembgPython(
+        windows: Platform.isWindows,
+        toolDirectory: tools,
+        currentDirectory: Directory.current.path,
+        pathVariable: Platform.environment['PATH'],
+      );
+      if (script == null || python.executable == null) {
+        await _discardEmptyVideoProject(created);
+        if (mounted) {
+          _needFolder(
+            script == null
+                ? 'The turntable pose script was not found.'
+                : missingRembgMessage(python.looked),
+          );
+        }
+        return false;
+      }
+      setState(() => status = 'Reading the turn…');
+      final run = await Process.run(python.executable!, [
+        script,
+        '--images',
+        analysisDirectory.path,
+        '--analyze',
+      ]);
+      final analysis = parseTurnAnalysis('${run.stdout}\n${run.stderr}');
+      if (run.exitCode != 0 || analysis == null) {
+        await _discardEmptyVideoProject(created);
+        if (mounted) _needFolder('The turn of the disk could not be read');
+        return false;
+      }
+      if (!mounted) return false;
+      setState(() {
+        status = '';
+        busyFolder = null;
+      });
+      final step = await showTurntableDegreeDialog(
+        context,
+        turnDegrees: analysis.turnDegrees,
+        degrees: analysis.degrees,
+      );
+      if (step == null) {
+        await _discardEmptyVideoProject(created);
+        return false;
+      }
+      final names =
+          analysisDirectory
+              .listSync()
+              .whereType<File>()
+              .map((file) => path.basename(file.path))
+              .where((name) => name.toLowerCase().endsWith('.jpg'))
+              .toList()
+            ..sort();
+      final indexes = indexesForDegreeStep(analysis.degrees, step.toDouble());
+      if (indexes.length < 2 || indexes.length > names.length) {
+        await _discardEmptyVideoProject(created);
+        if (mounted) _needFolder('The turn is too short for that step');
+        return false;
+      }
+      final images = importedImagesPath(created);
+      var number = 1;
+      for (final index in indexes) {
+        await File(path.join(analysisDirectory.path, names[index])).copy(
+          path.join(images, 'frame_${number.toString().padLeft(4, '0')}.jpg'),
+        );
+        number++;
+      }
+      return true;
+    } finally {
+      if (analysisDirectory.existsSync()) {
+        await analysisDirectory.delete(recursive: true);
+      }
+    }
   }
 
   /// Removes a video project that never received a frame, so the name can be
@@ -690,7 +799,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
                                               ],
                                             ),
                                           ),
-
                                   ],
                                 ),
                               ],

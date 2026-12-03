@@ -244,6 +244,87 @@ String? findTurntableScript({
   return null;
 }
 
+String? findTurntablePosesScript({
+  String? currentDirectory,
+  String? toolDirectory,
+  bool Function(String path)? exists,
+}) {
+  final present = exists ?? pathExists;
+  final candidates = <String>[
+    if (currentDirectory != null && currentDirectory.isNotEmpty)
+      path.join(currentDirectory, 'python', 'turntable_poses.py'),
+    if (toolDirectory != null && toolDirectory.isNotEmpty)
+      path.join(toolDirectory, 'turntable_poses.py'),
+  ];
+  for (final candidate in candidates) {
+    if (present(candidate)) return candidate;
+  }
+  return null;
+}
+
+/// Frames nearest each [stepDegrees] of the measured turn, in order.
+List<int> indexesForDegreeStep(List<double> degrees, double stepDegrees) {
+  if (degrees.length < 2 || stepDegrees <= 0) return const [];
+  final span = degrees.last - degrees.first;
+  if (span.abs() < stepDegrees) return const [0];
+  final sign = span > 0 ? 1.0 : -1.0;
+  final chosen = <int>[0];
+  var cursor = 0;
+  final count = span.abs() ~/ stepDegrees;
+  for (var step = 1; step <= count; step++) {
+    final target = degrees.first + sign * step * stepDegrees;
+    var best = cursor;
+    var bestError = (degrees[cursor] - target).abs();
+    for (var index = cursor + 1; index < degrees.length; index++) {
+      final error = (degrees[index] - target).abs();
+      if (error <= bestError) {
+        bestError = error;
+        best = index;
+      } else {
+        break;
+      }
+    }
+    if (best != chosen.last) chosen.add(best);
+    cursor = best;
+  }
+  return chosen;
+}
+
+class TurnAnalysis {
+  const TurnAnalysis({required this.turnDegrees, required this.degrees});
+
+  final double turnDegrees;
+  final List<double> degrees;
+}
+
+/// `turn 621.0 tilt 45.9` and `degrees 0.000 1.200 ...` from the pose script.
+TurnAnalysis? parseTurnAnalysis(String text) {
+  double? turn;
+  List<double>? degrees;
+  for (final raw in text.split(RegExp(r'\r?\n'))) {
+    final line = raw.trim();
+    if (line.startsWith('turn ')) {
+      final parts = line.split(RegExp(r'\s+'));
+      if (parts.length >= 2) turn = double.tryParse(parts[1]);
+    } else if (line.startsWith('degrees ')) {
+      degrees = [
+        for (final part in line.substring('degrees '.length).split(' '))
+          if (part.isNotEmpty) double.tryParse(part) ?? double.nan,
+      ];
+      if (degrees.any((value) => value.isNaN)) return null;
+    }
+  }
+  if (turn == null || degrees == null || degrees.length < 2) return null;
+  return TurnAnalysis(turnDegrees: turn, degrees: degrees);
+}
+
+List<String> turntablePoseArguments({
+  required String script,
+  required String images,
+  required String masks,
+  required String output,
+}) => [script, '--images', images, '--masks', masks, '--output', output];
+
 String missingTurntableScriptMessage({
   String? currentDirectory,
   String? toolDirectory,

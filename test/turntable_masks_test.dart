@@ -5,6 +5,21 @@ import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 
 void main() {
+  test('a degree step keeps one frame at each angle', () {
+    final degrees = [0.0, 2.0, 3.2, 6.1, 9.0, 12.4];
+    expect(indexesForDegreeStep(degrees, 3), [0, 2, 3, 4, 5]);
+    expect(indexesForDegreeStep(degrees, 5), [0, 3, 4]);
+  });
+
+  test('the turn report is the span and every frame angle', () {
+    final analysis = parseTurnAnalysis(
+      'turn 9.0 tilt 12.0\ndegrees 0.000 3.000 6.000 9.000\n',
+    );
+    expect(analysis?.turnDegrees, 9);
+    expect(analysis?.degrees, [0, 3, 6, 9]);
+    expect(parseTurnAnalysis('turn 1.0'), isNull);
+  });
+
   test('turntable neighbors follow the frame order, not the scene order', () {
     final scene = [
       'dense/images/frame_0002.png',

@@ -24,6 +24,49 @@ class VideoFrameRequest {
   final bool turntable;
 }
 
+const turntableDegreeSteps = [3, 4, 5];
+
+/// Asks how many degrees of the turn belong in one kept photo.
+/// The buttons show how many photos that choice keeps.
+Future<int?> showTurntableDegreeDialog(
+  BuildContext context, {
+  required double turnDegrees,
+  required List<double> degrees,
+}) {
+  final text = HexColor('#ebdbb2');
+  final muted = HexColor('#bdae93');
+  final shown = turnDegrees.abs().toStringAsFixed(0);
+  return showDialog<int>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: HexColor('#282828'),
+      title: Text('Keep a photo', style: TextStyle(color: text)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('The disk turns $shown°.', style: TextStyle(color: text)),
+          const SizedBox(height: 12),
+          for (final step in turntableDegreeSteps)
+            TextButton(
+              onPressed: () => Navigator.pop(context, step),
+              child: Text(
+                'Every $step° · ${indexesForDegreeStep(degrees, step.toDouble()).length} photos',
+                style: TextStyle(color: text),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text('Cancel', style: TextStyle(color: muted)),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Asks how to sample the video. Returns null when dismissed.
 Future<VideoFrameRequest?> showVideoDialog(BuildContext context) {
   return showDialog<VideoFrameRequest>(
@@ -58,6 +101,19 @@ class _VideoDialogState extends State<_VideoDialog> {
   void _choose() {
     if (_name.text.trim().isEmpty) {
       setState(() => _error = 'Enter a project name.');
+      return;
+    }
+    if (_turntable) {
+      Navigator.pop(
+        context,
+        VideoFrameRequest(
+          name: _name.text,
+          perSecond: true,
+          framesPerSecond: double.tryParse(_fps.text.trim()) ?? 2,
+          targetCount: int.tryParse(_count.text.trim()) ?? 40,
+          turntable: true,
+        ),
+      );
       return;
     }
     if (_perSecond) {
@@ -137,39 +193,41 @@ class _VideoDialogState extends State<_VideoDialog> {
             }),
             child: Text('Turntable', style: choice(_turntable)),
           ),
-          Row(
-            children: [
-              TextButton(
-                onPressed: () => setState(() {
-                  _perSecond = true;
-                  _error = null;
-                }),
-                child: Text('Frames per second', style: choice(_perSecond)),
-              ),
-              TextButton(
-                onPressed: () => setState(() {
-                  _perSecond = false;
-                  _error = null;
-                }),
-                child: Text('Target count', style: choice(!_perSecond)),
-              ),
-            ],
-          ),
-          TextField(
-            controller: _perSecond ? _fps : _count,
-            keyboardType: TextInputType.number,
-            style: TextStyle(color: text),
-            decoration: InputDecoration(
-              labelText: _perSecond ? 'Frames per second' : 'Frames',
-              labelStyle: TextStyle(color: muted),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: muted),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: teal),
+          if (!_turntable)
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () => setState(() {
+                    _perSecond = true;
+                    _error = null;
+                  }),
+                  child: Text('Frames per second', style: choice(_perSecond)),
+                ),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _perSecond = false;
+                    _error = null;
+                  }),
+                  child: Text('Target count', style: choice(!_perSecond)),
+                ),
+              ],
+            ),
+          if (!_turntable)
+            TextField(
+              controller: _perSecond ? _fps : _count,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: text),
+              decoration: InputDecoration(
+                labelText: _perSecond ? 'Frames per second' : 'Frames',
+                labelStyle: TextStyle(color: muted),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: muted),
+                ),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: teal),
+                ),
               ),
             ),
-          ),
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!, style: TextStyle(color: muted)),
