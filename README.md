@@ -18,6 +18,21 @@ choices yield 120, 90, 72, or 36 photos. Use 10° for a quick reconstruction
 test. The video must contain a complete revolution and enough distinct frames
 for the chosen spacing.
 
+Open **Sources → Video** to see the original file, the rotation estimate, and
+the selected frame spacing. **Open video** launches the system player.
+**Images** shows the imported frames and how the selected spacing determines
+the photo count. **Masks** shows the generated masks.
+
+**Cameras → Poses** shows the camera model. **Cameras → COLMAP** shows prepared
+and undistorted images and available model files. For a turntable project with
+saved poses, **Build feature database** runs masked SIFT, matches nearby frames
+around the turn, and triangulates sparse tracks with the saved cameras fixed.
+The database and sparse model are written to the project's `temp/colmap_features`.
+Once a binary sparse model is ready, **Inspect 3D tracks** opens the bundled
+COLMAP viewer. Double-click a point to inspect its observations and reprojection
+errors. Double-click a camera to see its image and connected views. macOS opens
+the viewer inside the app. Other desktop systems open it in the browser.
+
 With the turntable Python dependencies installed, run the video and camera
 checks without opening the app:
 
@@ -26,9 +41,61 @@ python3 python/turntable_poses.py --check
 python3 python/turntable_poses.py --video /path/to/video.mp4 --analyze
 ```
 
+The experimental depth-space mesh trim can also use PCL to protect pixels
+near an occlusion boundary. The macOS helper build installs PCL and builds
+`pcl_depth_edges`. With PCL 1.12 or newer installed, build the helper from the
+repository root.
+
+```sh
+cmake -S CPP/PclDepthEdges -B build/pcl_depth_edges -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pcl_depth_edges
+```
+
+Run it on a saved turntable holdout workspace containing `split.json` and its
+OpenMVS depth maps. Use the binary PLY mesh for that workspace and a fresh
+output path.
+
+```sh
+python3 python/turntable_mesh_free_space.py \
+  "$project_dir" "$depth_workspace" "$source_ply" "$output_ply" \
+  --depth-space-only --pcl-depth-edges build/pcl_depth_edges/pcl_depth_edges
+```
+
+The same build also provides `pcl_depth_triangles`. Use it to compare local
+depth-map triangulation with Poisson on a turntable holdout. The input workspace
+needs RGB-filtered OpenMVS maps with their original matching confidence.
+
+```sh
+python3 python/turntable_pcl_mesh.py "$depth_workspace" "$output_ply" \
+  --pcl-triangles build/pcl_depth_edges/pcl_depth_triangles
+```
+
+Save that command's JSON report along with the mesh to run the experimental
+TSDF fusion. It uses `scikit-image` for surface extraction. The example uses the
+voxel size and wider depth band from the `ssr-5` holdout experiment.
+
+```sh
+python3 python/turntable_tsdf.py "$depth_workspace" "$output_ply" "$face_report" "$fused_ply" \
+  --voxel 0.0075 --truncation 0.06
+```
+
+The boundary recovery experiment uses `--voxel 0.005 --recover-boundary observed`.
+It extracts from cells with an observed depth at each corner. Run the PCL
+depth-space trim on the result to reproduce the combined approach.
+
+To remove small edge-connected components from that mesh, pass their minimum
+surface area in squared scene units. The `ssr-5` test used a 0.005 voxel grid.
+
+```sh
+python3 python/turntable_mesh_components.py "$trimmed_ply" "$cleaned_ply" --min-area 0.0004
+```
+
 ![alt text](https://raw.githubusercontent.com/edin45/simple_photogrammetry_gui/master/readme_imgs/scanning_screen_v1.1.2.png)
 
 Lastly, choose **Photogrammetry** or **Gaussian Splatting**, select a quality, and click **Start**. Photogrammetry pauses when the mesh is ready. Inspect the geometry in **Mesh**, then click **Texture the mesh** to save **textured.obj** in the output folder and preview the textured model in **Texture**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
+
+In a turntable photogrammetry project, save the experimental mesh as
+`experiments/tsdf.ply` inside the project folder to preview it in **TSDF**.
 
 The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About, which explains each step of the pipeline, the tools it uses, and how to take photos that reconstruct well.
 

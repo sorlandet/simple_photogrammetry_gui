@@ -153,6 +153,44 @@ map_bump bump.png
   });
 
   test(
+    'the TSDF preview streams its experiment mesh in the existing viewer',
+    () async {
+      final root = Directory.systemTemp.createTempSync('spg-scene-tsdf-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final regular = File(path.join(root.path, 'temp', 'model_surface.ply'))
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1]);
+      await expectLater(
+        startSceneViewer(
+          root.path,
+          textured: false,
+          tsdf: true,
+          pageFiles: _page(),
+        ),
+        throwsStateError,
+      );
+      final tsdf = File(path.join(root.path, 'experiments', 'tsdf.ply'))
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([2]);
+
+      final server = await startSceneViewer(
+        root.path,
+        textured: false,
+        tsdf: true,
+        pageFiles: _page(),
+      );
+      addTearDown(server.close);
+      final page = server.page;
+      expect(page.path, '/viewer/index.html');
+      expect(
+        (await http(page.replace(path: '/model/mesh.ply'))).body,
+        tsdf.readAsBytesSync(),
+      );
+      expect(regular.readAsBytesSync(), [1]);
+    },
+  );
+
+  test(
     'Dense serves depth maps, prepared photos, masks and the cloud',
     () async {
       final root = Directory.systemTemp.createTempSync('spg-dense-');
@@ -210,6 +248,92 @@ map_bump bump.png
       expect((await get('/dense/images/../../model_dense.mvs')).status, 404);
     },
   );
+
+  test(
+    'COLMAP serves the sparse model and only its referenced photos',
+    () async {
+      final root = Directory.systemTemp.createTempSync('spg-colmap-viewer-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final outside = Directory.systemTemp.createTempSync(
+        'spg-colmap-outside-',
+      );
+      addTearDown(() => outside.deleteSync(recursive: true));
+      File artifact(String relative, List<int> bytes) =>
+          File(path.join(root.path, 'temp', relative))
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(bytes);
+      const model = 'colmap_features/sparse';
+      final images = artifact('$model/images.bin', _colmapImages());
+      artifact('$model/cameras.bin', [1]);
+      artifact('$model/points3D.bin', [2]);
+      artifact('$model/rigs.bin', [3]);
+      artifact('colmap_features/database.db', [4]);
+      artifact('images_scaled/frame #1.jpg', [5]);
+      artifact('images_scaled/unrelated.jpg', [9]);
+      artifact('outside.jpg', [9]);
+      final linked = File(path.join(outside.path, 'outside.jpg'))
+        ..writeAsBytesSync([9]);
+      Link(path.join(root.path, 'temp', 'images_scaled', 'linked.jpg'))
+          .createSync(linked.path);
+
+      final server = await startSparseViewer(root.path, images);
+      addTearDown(server.close);
+      final page = server.page;
+      expect(page.path, '/viewer/colmap.html');
+      expect((await http(page)).status, 200);
+      final manifest = jsonDecode(
+        utf8.decode((await http(page.resolve('/colmap/catalog.json'))).body),
+      ) as Map;
+      expect(manifest['model'], {
+        'cameras.bin': '/colmap/model/cameras.bin',
+        'images.bin': '/colmap/model/images.bin',
+        'points3D.bin': '/colmap/model/points3D.bin',
+        'rigs.bin': '/colmap/model/rigs.bin',
+      });
+      expect(manifest['photos'], {
+        '45': {'name': 'frame #1.jpg', 'url': '/colmap/photos/45'},
+      });
+      expect((await http(page.resolve('/colmap/photos/45'))).body, [5]);
+      expect((await http(page.resolve('/colmap/model/points3D.bin'))).body, [
+        2,
+      ]);
+      expect(
+        (await http(page.resolve('/colmap/model/database.db'))).status,
+        404,
+      );
+      expect((await http(page.resolve('/colmap/photos/46'))).status, 404);
+      expect((await http(page.resolve('/colmap/photos/47'))).status, 404);
+      expect(
+        (await http(page.resolve('/colmap/photos/unrelated.jpg'))).status,
+        404,
+      );
+      expect(
+        (await http(page.resolve('/viewer/assets/parser.worker-BJ1oNftR.js')))
+            .status,
+        200,
+      );
+    },
+  );
+}
+
+List<int> _colmapImages() {
+  final count = ByteData(8)..setUint64(0, 3, Endian.little);
+  final bytes = BytesBuilder()..add(count.buffer.asUint8List());
+  for (final (id, name) in [
+    (45, 'frame #1.jpg'),
+    (46, 'linked.jpg'),
+    (47, '../outside.jpg'),
+  ]) {
+    final pose = ByteData(64)
+      ..setUint32(0, id, Endian.little)
+      ..setFloat64(4, 1, Endian.little)
+      ..setUint32(60, 1, Endian.little);
+    bytes.add(pose.buffer.asUint8List());
+    bytes.add(utf8.encode(name));
+    bytes.addByte(0);
+    bytes.add(Uint8List(8));
+  }
+  return bytes.takeBytes();
 }
 
 /// OpenMVS interface v8. Point observations index this image table's order.

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:">
+  <title>COLMAP tracks</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body>
+  <main id="viewer" aria-label="COLMAP reconstruction"></main>
+  <p id="status" role="status">Loading sparse model…</p>
+  <footer>Viewer by <a href="https://colmap.github.io/" target="_blank" rel="noopener noreferrer">COLMAP</a>
+    · <a href="COLMAP_LICENSE.txt" target="_blank" rel="noopener noreferrer">BSD license</a>
+    · <a href="THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a>
+  </footer>
+  <script type="module" src="project.js"></script>
+</body>
+</html>

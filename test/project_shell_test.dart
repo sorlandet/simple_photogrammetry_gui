@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,8 +12,10 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
+import 'package:simple_photogrammetry_gui/projects/project_stage_tabs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
+import 'package:simple_photogrammetry_gui/projects/project_video.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 
 /// A 1×1 JPEG. The thumbnail test decodes a real file.
@@ -166,17 +169,59 @@ void main() {
     expect(stagesFor(splat: false, turntable: true).map(stageLabel), [
       'Settings',
       'Sources',
-      'Mask',
       'Cameras',
       'Dense',
+      'TSDF',
       'Mesh',
       'Texture',
       'Status',
     ]);
     expect(
+      stagesFor(splat: true, turntable: true).map(stageLabel),
+      isNot(contains('TSDF')),
+    );
+    expect(
       followedStageIndex(splat: false, record: null, nextStep: null),
       stagesFor(splat: false).indexOf(ProjectStage.settings),
     );
+  });
+
+  testWidgets('turntable tabs show their technologies and remain selectable', (
+    tester,
+  ) async {
+    final stages = stagesFor(splat: false, turntable: true);
+    final controller = TabController(length: stages.length, vsync: tester);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectStageTabs(
+            controller: controller,
+            stages: stages,
+            turntable: true,
+            meshing: 'poissonrecon',
+          ),
+        ),
+      ),
+    );
+
+    final dense = find.widgetWithText(Tab, 'Dense');
+    expect(
+      find.descendant(of: dense, matching: find.text('OpenMVS')),
+      findsOneWidget,
+    );
+    final tsdf = find.widgetWithText(Tab, 'TSDF');
+    expect(
+      find.descendant(of: tsdf, matching: find.text('PCL · Experiment')),
+      findsOneWidget,
+    );
+    expect(find.text('OpenCV · SciPy'), findsOneWidget);
+    expect(find.text('PoissonRecon'), findsOneWidget);
+    await tester.ensureVisible(tsdf);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TSDF'));
+    await tester.pumpAndSettle();
+    expect(stages[controller.index], ProjectStage.tsdf);
   });
 
   test('a running job is followed at its current stage', () {
@@ -367,6 +412,89 @@ void main() {
     expect(find.text('frame_2.jpg'), findsNWidgets(2));
   });
 
+  testWidgets('Sources shows the input video, photos and masks', (
+    tester,
+  ) async {
+    final root = Directory.systemTemp.createTempSync('spg-sources-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final images = Directory(path.join(root.path, 'images'))..createSync();
+    final original = File(path.join(images.path, 'original.jpg'));
+    final mask = File(path.join(maskDirectory(root.path), 'original.jpg.png'));
+    for (final file in [original, mask]) {
+      file.parent.createSync(recursive: true);
+      file.writeAsBytesSync(_tinyJpeg);
+    }
+    final video = File(path.join(root.path, 'input.mp4'))..createSync();
+    await tester.runAsync(
+      () => writeProjectVideo(
+        root.path,
+        videoPath: video.path,
+        frames: 72,
+        stepDegrees: 5,
+        analysisJson: jsonEncode({
+          'period_seconds': 7.77,
+          'turn_degrees': 443,
+          'tilt_degrees': 46.2,
+          'roll_degrees': 0.03,
+          'selections': {},
+          'frame_angles_degrees': [0, 5],
+        }),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectStageView(
+            stage: ProjectStage.sources,
+            outputPath: root.path,
+            record: _record(images: images.path, turntable: true),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('input.mp4'), findsOneWidget);
+    expect(find.text('Open video'), findsOneWidget);
+    expect(find.text('7.77 s'), findsOneWidget);
+    expect(find.text('46.2°'), findsOneWidget);
+    expect(find.text('72 photos · every 5°'), findsOneWidget);
+
+    await tester.tap(find.text('Images'));
+    await tester.pumpAndSettle();
+    expect(find.text('original.jpg'), findsOneWidget);
+    expect(
+      find.text('Turntable · one full revolution · 360° ÷ 5° = 72 photos'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Masks'));
+    await tester.pumpAndSettle();
+    expect(find.text('original.jpg.png'), findsOneWidget);
+    expect(find.text('COLMAP'), findsNothing);
+  });
+
+  test('a legacy video project shows the saved pose and frame selection', () {
+    final root = Directory.systemTemp.createTempSync('spg-video-legacy-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File(path.join(root.path, 'project.json'))
+        .writeAsStringSync('{"description":"capture.mov"}');
+    File(path.join(root.path, 'turntable_capture.json')).writeAsStringSync(
+      jsonEncode({
+        'angles_degrees': List.generate(36, (index) => index * 10),
+        'tilt_degrees': 45.5,
+        'roll_degrees': 0.1,
+      }),
+    );
+
+    final video = readProjectVideo(root.path)!;
+    expect(video.name, 'capture.mov');
+    expect(video.videoPath, isNull);
+    expect(video.analysis, isNull);
+    expect(video.tiltDegrees, 45.5);
+    expect(video.rollDegrees, 0.1);
+    expect(video.frames, 36);
+    expect(video.stepDegrees, 10);
+  });
+
   testWidgets('Cameras shows turntable coverage and selects a frame', (
     tester,
   ) async {
@@ -385,18 +513,41 @@ void main() {
     File(path.join(root.path, 'turntable_capture.json')).writeAsStringSync(
       '{"angles_degrees":[0,90],"tilt_degrees":45,"roll_degrees":0}',
     );
+    void saveDatabase() {
+      final colmap = Directory(path.join(root.path, 'temp', 'colmap_features'))
+        ..createSync();
+      File(path.join(colmap.path, 'database.db')).writeAsStringSync('database');
+      final sparse = Directory(path.join(colmap.path, 'sparse'))..createSync();
+      for (final name in ['cameras.bin', 'images.bin', 'points3D.bin']) {
+        File(path.join(sparse.path, name)).writeAsBytesSync([1]);
+      }
+      File(path.join(colmap.path, 'report.json')).writeAsStringSync(
+        jsonEncode({
+          'images': 2,
+          'keypoints': 150,
+          'verified_pairs': 1,
+          'verified_matches': 42,
+          'points': 36,
+          'observations': 72,
+          'mean_reprojection_error': 1.25,
+        }),
+      );
+    }
 
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: ProjectStageView(
-              stage: ProjectStage.cameras,
-              outputPath: root.path,
-              record: _record(
-                images: images.path,
-                completed: jobAlign,
-                turntable: true,
+            body: StatefulBuilder(
+              builder: (context, setState) => ProjectStageView(
+                stage: ProjectStage.cameras,
+                outputPath: root.path,
+                record: _record(
+                  images: images.path,
+                  completed: jobAlign,
+                  turntable: true,
+                ),
+                onBuildColmapDatabase: () => setState(saveDatabase),
               ),
             ),
           ),
@@ -447,6 +598,25 @@ void main() {
     await tester.pump();
     expect(find.text('frame_0002.png'), findsOneWidget);
     expect(find.textContaining('90.0°'), findsWidgets);
+
+    await tester.tap(find.text('COLMAP'));
+    await tester.pumpAndSettle();
+    expect(find.text('No COLMAP feature database yet.'), findsOneWidget);
+    expect(find.text('Inspect 3D tracks'), findsNothing);
+    await tester.tap(find.text('Build feature database'));
+    await tester.pumpAndSettle();
+    expect(find.text('database.db'), findsOneWidget);
+    expect(find.text('Inspect 3D tracks'), findsOneWidget);
+    expect(find.text('Keypoints'), findsOneWidget);
+    expect(find.text('150'), findsOneWidget);
+    expect(find.text('Verified matches'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text('Sparse points'), findsOneWidget);
+    expect(find.text('36'), findsOneWidget);
+    await tester.tap(find.text('Poses'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Previous camera'), findsOneWidget);
+    expect(find.text('frame_0002.png'), findsOneWidget);
   });
 
   test('the row names the mode and the status from the job file', () async {

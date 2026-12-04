@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
 
 /// One pane of a project's detail, in pipeline order. These are the files a
 /// person looks at, not the individual commands that produce them.
@@ -11,6 +12,7 @@ enum ProjectStage {
   masks,
   cameras,
   dense,
+  tsdf,
   mesh,
   texture,
   splat,
@@ -39,9 +41,10 @@ List<ProjectStage> stagesFor({required bool splat, bool turntable = false}) {
   final stages = List<ProjectStage>.of(
     splat ? splatStages : photogrammetryStages,
   );
-  if (!turntable) return stages;
-  final sources = stages.indexOf(ProjectStage.sources);
-  stages.insert(sources + 1, ProjectStage.masks);
+  if (turntable && !splat) {
+    final dense = stages.indexOf(ProjectStage.dense);
+    stages.insert(dense + 1, ProjectStage.tsdf);
+  }
   return stages;
 }
 
@@ -59,6 +62,8 @@ String stageLabel(ProjectStage stage) {
       return 'Dense';
     case ProjectStage.mesh:
       return 'Mesh';
+    case ProjectStage.tsdf:
+      return 'TSDF';
     case ProjectStage.texture:
       return 'Texture';
     case ProjectStage.splat:
@@ -188,6 +193,15 @@ StageDescription describeStage({
     return StageDescription(message: '$count $noun.', entries: names);
   }
 
+  if (stage == ProjectStage.tsdf) {
+    final mesh = tsdfMeshRelative(outputPath);
+    return StageDescription(
+      message: mesh == null
+          ? 'No TSDF mesh has been saved for this project.'
+          : 'Ready · ${path.basename(mesh)}',
+    );
+  }
+
   if (record == null) {
     return const StageDescription(
       message: 'This project has not been started.',
@@ -216,6 +230,7 @@ String? _readyFile(ProjectStage stage, String outputPath, JobRecord record) {
     ProjectStage.splat => 'export_${record.splatSteps}.ply',
     ProjectStage.cameras ||
     ProjectStage.dense ||
+    ProjectStage.tsdf ||
     ProjectStage.settings ||
     ProjectStage.sources ||
     ProjectStage.masks ||

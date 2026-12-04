@@ -33,7 +33,7 @@ cd "$WORK_DIR"
 echo "=== 1/7 Homebrew packages and COLMAP ==="
 # COLMAP on macOS runs on the CPU; there is no CUDA build. vcpkg builds GMP
 # and MPFR (for CGAL in OpenMVS) with autotools, hence the last four.
-brew install cmake ninja colmap libpng jpeg-turbo libtiff tbb libomp \
+HOMEBREW_NO_INSTALL_CLEANUP=1 brew install cmake ninja colmap pcl libpng jpeg-turbo libtiff tbb libomp \
   autoconf autoconf-archive automake libtool
 
 BREW_PREFIX="$(brew --prefix)"
@@ -55,6 +55,12 @@ echo "=== 2/7 fast_downscaler ==="
 cmake -S "$REPO_DIR/CPP/ImageDownscaler" -B "$WORK_DIR/fast_downscaler" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$WORK_DIR/fast_downscaler" -j "$JOBS"
 ln -sf "$WORK_DIR/fast_downscaler/fast_downscaler" "$TOOL_DIR/fast_downscaler"
+
+cmake -S "$REPO_DIR/CPP/PclDepthEdges" -B "$WORK_DIR/pcl_depth_edges" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$WORK_DIR/pcl_depth_edges" -j "$JOBS"
+for tool in pcl_depth_edges pcl_depth_triangles; do
+  ln -sf "$WORK_DIR/pcl_depth_edges/$tool" "$TOOL_DIR/$tool"
+done
 
 echo "=== 3/7 PoissonRecon and SurfaceTrimmer ==="
 clone_at https://github.com/mkazhdan/PoissonRecon.git PoissonRecon "$POISSON_RECON_REV"

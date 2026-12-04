@@ -1,0 +1,111 @@
+# 01 — Rotation-flow consistency for turntable depth fusion
+
+**Status:** ready-for-agent
+
+**Type:** research
+
+## Question
+
+Can the measured turntable motion distinguish reliable depth on the wheel from reflections and nearby points fused from other views?
+
+Hold the saved camera poses and input OpenMVS depth maps fixed in the first experiment. For stable OpenCV tracks, compare the measured motion with the projection of the same 3D depth hypothesis in other views. Test whether weighting depth samples by this residual improves the fused point cloud. Record occlusion and angular separation so several nearby views do not dominate the score.
+
+## Evidence to collect
+
+- [ ] Review the rotation-flow supervision in RotGS and the per-view angle refinement in OC-GS. Record which inputs are fixed, what the reported metrics measure, and which claims transfer to point-cloud accuracy. [RotGS, Eurographics 2026](https://doi.org/10.1111/cgf.70317) · [OC-GS, 2026 preprint](https://arxiv.org/abs/2609.31572)
+- [ ] Record the OpenMVS version, enabled depth confidence checks, and how the point cloud records contributing views. Compare the proposed motion residual with the signals already used by fusion. [OpenMVS depth-map confidence](https://github.com/cdcseacave/openMVS/blob/develop/docs/wiki/Modules.md#depth-map-confidence)
+- [ ] Reproduce the baseline with saved turntable poses. Compare ordinary and motion-weighted fusion on held-out tracks using the same depth maps. Document errors on spokes, spoke coverage, and points projected into independently confirmed background.
+- [ ] Keep source links, assumptions, negative results, and reproducible commands in this card.
+
+## Shared benchmark
+
+`ssr-5` is a single fixed-camera turntable video of a glossy wheel. The saved run has 72 views, 640 × 360 depth maps, and 316,509 fused points. Record median and P90 absolute depth error on tracked metal, coverage of those tracks, and false occupancy on RGB-confirmed background rays. Report the evaluated sample count and use the same lookup in both variants. Depths are in scene units. The track references were triangulated from the same video and poses, so they measure internal agreement. [Existing capture pipeline](../../fork-ideas/issues/16-turntable-background-masks.md)
+
+## Comments
+
+**2026-12-04.** On 83 tracked spoke samples, median and P90 absolute depth errors were 0.0104 and 0.0320 for the depth maps, and 0.0196 and 0.0662 for points from the full fused cloud. Cloud depth was sampled from the closest projected point within 1.5 depth-map pixels. Restricting the lookup to points that list the reference view left 67 matched samples. Their depth-map and cloud P90 values were 0.0266 and 0.0262. This motivates tracking point provenance and separating fusion error from ambiguous lookup near the surface.
+
+**2026-12-04. Practitioner and maintainer findings.**
+
+- An OpenMVS user reproduced erroneous visibility penalties near actual occluders. The maintainer’s September 2026 fix skips back-facing and extreme grazing views and checks the foreground occluder’s normal before applying a penalty. In the motion-residual test, count disagreements only where a track should remain visible. Report grazing and occluded samples separately and treat the upstream angle cutoff as specific to that visibility filter. [OpenMVS #1165](https://github.com/cdcseacave/openMVS/issues/1165)
+- The OpenMVS maintainer changed the fusion reprojection tolerance after comparing frozen depth maps against laser scans on four Tanks and Temples scenes. The same experiments found that recycling pixels from rejected clusters gave denser clouds with lower precision on all four scenes. For `ssr-5`, use identical maps and report spoke depth error, matched track count, and false occupancy together. Record the active reprojection tolerance and keep pixel recycling off for the first comparison. [OpenMVS PR #1298](https://github.com/cdcseacave/openMVS/pull/1298)
+- OpenMVS documents `--fusion-prior-weight=2` as a lower-support setting for a standalone cloud. Use it as a built-in control before coding the motion weight. The app supplies no explicit value. The installed binary contains the option and the local source at `8dad1e7` sets a default of `4`, while its usage guide lists `3`. Record the actual baseline binary and effective settings, and change one setting per comparison. [OpenMVS tuning guide](https://github.com/cdcseacave/openMVS/blob/develop/docs/wiki/Usage.md)
+- The OC-GS authors recommend fixed camera exposure and diffuse lighting because reflections can violate the assumed object motion. On the saved wheel video, check track persistence across separated angles and score obvious highlight tracks separately from tracks anchored to metal features. [OC-GS capture notes](https://github.com/JaeLee18/OC-GS-Gaussian-Splatting-for-Irregular-Turntable-Capture#3-capturing-a-turntable-video)
+
+**2026-12-04. Shared validation follow-up.**
+
+- Reserve a contiguous angular sector before tuning Dense. Exclude its frames from depth estimation, source-view lists, fusion, and RGB background estimation. Use the same fitted camera poses and remaining input views for each variant. Annotate spokes and visible openings directly on the reserved RGB frames with the cloud hidden. Report spoke coverage and false occupancy on those frames alongside the existing depth-track scores. A July 2026 3DGS preprint shows why periodically skipping frames can make a view holdout easier than withholding a sector. This motivates a stronger view check. The resulting scores still depend on the camera poses and the single video. [Mind the Gap](https://arxiv.org/abs/2607.01556) · [Agisoft support on mesh-derived image annotations](https://www.agisoft.com/forum/index.php?topic=14780.0)
+- If the same wheel is available, set scale from one physically measured and visible dimension. Use a straightedge across the rim lip and a depth gauge to measure the face at marked radii on spokes that can be identified in RGB. Reserve those readings for evaluation and report the signed depth errors in millimeters with repeat readings for measurement uncertainty. The nominal `17 × 8.0 · ET+24` specification leaves those local depths unspecified. This follows the industrial photogrammetry practice of reserving separate measured lengths for accuracy checks. [Mendikute et al., Fig. 12](https://www.mdpi.com/1424-8220/17/9/2066)
+- NeRO’s Glossy-Real includes five photographed reflective objects with COLMAP poses and reference surfaces scanned after matting each object. Test whether the held-out image checks and the scan comparisons favor the same Dense variant on one object. ShinySMVS additionally provides exact poses and depth maps for rendered metal objects. These are external tests on different geometries and capture conditions. [NeRO, §4.1](https://arxiv.org/abs/2305.17398) · [ShinySMVS dataset](https://data.mendeley.com/datasets/fhzfnwsnzf/1)
+
+**2026-12-04. First angular holdout on `ssr-5`.**
+
+The sector was `[30°, 80°)`, containing frames 7–17. The OpenMVS scene, mask directory and stereo neighbor lists used the remaining 61 frames. Neighbor selection retained the original four-frame radius on each side of the turn. Cameras were fixed to the saved project poses and the sparse point cloud was empty. Frames 10, 12 and 14 were annotated from RGB with the clouds hidden. A labeled pixel counts as occupied when a projected point is within 1.5 pixels on the 640 × 360 grid. [Manual annotations](../ssr-5-sector-annotations.json)
+
+Results from a fresh CPU run with OpenMVS 2.4.0 (`8dad1e7`). All 61 depth map headers named input views exclusively, including their stereo source IDs. SHA-256 checks matched for every map after each fusion.
+
+| Fusion prior weight | Cloud points | Spoke pixels with support | Opening pixels occupied |
+| --- | ---: | ---: | ---: |
+| 4 | 206,229 | 3,581 / 3,644 (98.3%) | 1,108 / 1,568 (70.7%) |
+| 2 | 97,528 | 3,348 / 3,644 (91.9%) | 879 / 1,568 (56.1%) |
+
+Five uniform random samples of 97,528 points from the weight-4 cloud retained 93.0–94.9% spoke support and occupied 62.4–64.8% of the opening pixels. Weight 2 cleared more opening pixels than random sampling at equal point count and lost more spoke support. An exploratory comparison on maps that had gone through a second geometric refinement showed the same direction (opening occupancy 76.3% to 55.0% and spoke support 99.2% to 93.3%). These figures describe 2D projection coverage in manually labeled patches on one sector, conditional on the saved poses. The measured trade-off supports a comparison with local RGB free-space evidence while retaining weight 4 as the control.
+
+Reproduce from the repository root with Python, NumPy, OpenCV and SciPy. Set `project_dir` to the existing `ssr-5` project, `openmvs_bin` to the directory of the installed OpenMVS tools and `run_dir` to a new absolute path. The run writes into that new directory.
+
+```bash
+repo_dir="$PWD"
+python3 python/turntable_holdout.py prepare "$project_dir" "$run_dir" --start 30 --width 50
+cd "$run_dir"
+"$openmvs_bin/InterfaceCOLMAP" --working-folder "$run_dir/dense" \
+    --input-file "$run_dir/dense" --output-file "$run_dir/model_colmap.mvs"
+common_args=(--input-file model_colmap.mvs --working-folder "$run_dir" \
+    --max-resolution 1024 --roi-border 10 --mask-path openmvs_masks \
+    --ignore-mask-label 0 --view-neighbors-file turntable_neighbors.txt --gpu-device cpu)
+"$openmvs_bin/DensifyPointCloud" "${common_args[@]}" --output-file maps.mvs --fusion-mode 1
+shasum -a 256 depth*.dmap > frozen.sha256
+for weight in 4 2; do
+    "$openmvs_bin/DensifyPointCloud" "${common_args[@]}" --output-file "prior$weight.ply" \
+        --geometric-iters 0 --postprocess-dmaps 0 --fusion-prior-weight "$weight"
+    shasum -a 256 -c frozen.sha256
+done
+python3 "$repo_dir/python/turntable_holdout.py" score "$project_dir" "$run_dir" \
+    "$repo_dir/.scratch/turntable-dense-accuracy/ssr-5-sector-annotations.json" \
+    prior4.ply prior2.ply > scores.json
+```
+
+**2026-12-04. Follow-up.** Keep weight 4 as the control for motion weighting. With weight 4 fixed, RGB free-space rejection reduced opening occupancy on two held-out sectors while leaving spoke projection coverage within 0.2 percentage points. Use the same annotations and report the independent contribution of motion weights before combining them with RGB evidence. [RGB A/B results](02-rgb-free-space-depth.md#comments)
+
+**2026-12-04. Stage diagnosis on tracked spokes.**
+
+Reused 83 spoke probes on eight images from the earlier RGB track experiment. The probes were tracked through adjacent video frames with forward and backward OpenCV optical flow and triangulated with the saved poses. Compare depth in scene units with the reference from each probe. The nearest cloud sample minimizes 2D distance within 1.5 pixels. The frontmost cloud sample minimizes camera depth in that same neighborhood. The mesh depth is the first triangle hit, measured with a depth buffer. [Spoke probes](../ssr-5-spoke-tracks.json)
+
+| Stage | Paired probes | Baseline median / P90 | RGB free space median / P90 |
+| --- | ---: | ---: | ---: |
+| Saved depth map | 83 | 0.0104 / 0.0320 | 0.0104 / 0.0320 |
+| Cloud, nearest projection | 83 | 0.0196 / 0.0662 | 0.0196 / 0.0662 |
+| Cloud, frontmost in the neighborhood | 83 | 0.0659 / 0.1089 | 0.0659 / 0.1119 |
+| Trimmed Poisson mesh | 83 | 0.0487 / 0.0812 | 0.0487 / 0.0815 |
+
+For the 67 probes with support from the reference view in both clouds, the RGB branch P90 was 0.0266 in the depth maps, 0.0262 for the nearest cloud sample supported by that view, and 0.0811 in the mesh. On all 83 RGB-branch probes, the frontmost cloud sample lay closer to the camera than the triangulated track and had no contribution from the reference view. Its closest contributing view was 129.5° away at the median. Rotation to the tracked endpoint gave P90 errors of 2.58 pixels for the raw depth, 2.57 for the view-supported cloud sample, and 10.90 for the frontmost cloud sample on the common 67 probes. These figures use the 640 × 360 grid and the full-turn reconstruction. The observations share the fitted poses and video.
+
+Next compare motion-consistency weighting with the RGB-only branch using the same depth maps. Test whether corroborated motion helps distinguish the material surface from nearer projections contributed by other views. Gate the motion comparison on track visibility and record the angular distance to supporting views. Evaluate the two reserved sectors and report depth error together with spoke support and opening coverage. Use the depth-estimator comparison from card 03 if the raw maps still dominate error on regions with consistent motion. [RGB control](02-rgb-free-space-depth.md#comments) · [Pose-conditioned depth](03-pose-conditioned-depth-benchmark.md)
+
+**2026-12-04. Rotation-flow confidence A/B on both held-out sectors.**
+
+Re-fused the RGB-filtered maps. OpenCV DIS flow followed four consecutive input frames in each direction at 640 × 360. Both paths had to pass foreground, texture, photometric, forward-backward, epipolar, and projected-depth visibility checks. No held-out RGB or depth contributed to the confidence maps. The soft branch passed the smaller of the two residuals through a linear confidence multiplier between 1 at 1.5 px and 0.2 at 5 px. A second branch set confidence to zero when both reliable residuals reached 5 px. [Experiment script](../../../python/turntable_motion_fusion.py)
+
+The installed OpenMVS build (`8dad1e7`) uses the confidence threshold for seed and join decisions. The dense point positions use the coordinate-wise median, and the stored weights do not shift that median. The soft branch changed 4,459 and 5,105 values, with zero and one crossing the raw confidence threshold of 0.1. The stronger branch zeroed 467 and 673 valid confidence values. Both paths passed the evidence checks at about 0.63% of valid depths in each fold. All map bytes outside the confidence channel matched the source, and the candidate maps kept their hashes through fusion.
+
+| Held-out sector | Paired spoke probes | Trimmed mesh P90, RGB control → strong motion gate | Opening pixels covered by the trimmed mesh | Spoke pixels covered |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° | 11 | 0.0715349 → 0.0715354 | 1,568 / 1,568 → 1,568 / 1,568 | 3,644 / 3,644 in both |
+| 300–350° | 25 | 0.0574918 → 0.0574916 | 2,309 / 2,339 → 2,309 / 2,339 | 4,535 / 4,535 in both |
+
+The soft branch also left these metrics unchanged. On all 36 probes, the measured nearest and frontmost point depths were the same as the RGB control in both motion branches. An audit looked up the stored contributing views of each RGB-control frontmost point. The strong gate zeroed no confidence within one pixel of its projected location in any contributing view. Confidence changed near three of the 36 frontmost points without falling to zero. The result supports retaining the RGB-only control. Future motion tests need to cover the contributing pixels of known foreground overlaps before another full fusion run. [Spoke probes](../ssr-5-spoke-tracks.json) · [Held-out meshing observation](02-rgb-free-space-depth.md#comments)
+
+Reproduce by preparing the two RGB control workspaces in card 02, then writing a new motion workspace from each. Re-fuse and mesh with the RGB control settings and use the same held-out annotations. Omit `--reject-strong` for the soft branch.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_motion_fusion.py "$rgb_dir" "$motion_dir" --reject-strong
+```

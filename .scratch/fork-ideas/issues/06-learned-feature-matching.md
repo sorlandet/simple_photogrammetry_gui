@@ -30,3 +30,7 @@ Measured on the original photos with Homebrew COLMAP 4.2.1, GPU off, all cores. 
 | uCO3D wheel 19-28244-84458 | 58 | 56 aligned, 1,133 points, 13 s | 58 aligned, 1,725 points, 3 min 36 s |
 
 On the second wheel set SIFT left two photos out. Learned matching placed all 58. It is much slower on the CPU, and it produces fewer points than SIFT when SIFT already places every photo.
+
+**2026-12-04, upstream feature documentation review.** The online guide reports COLMAP 4.3.0.dev0. The macOS helper resolves to Homebrew COLMAP 4.2.1. Its `feature_extractor --help` lists `LomaExtraction` options, and `sequential_matcher --help` lists the `LomaMatching.r_model_path` option. The local help exposes no FlexGlue options. LoMa model inference was outside this check. The guide describes `LOMA_B` paired with rotation-augmented `LOMA_R`. For a comparison against SIFT or ALIKED, use the same masked input images and pair list, and create a fresh database for each extractor/matcher combination. [COLMAP feature extraction and matching](https://colmap.github.io/features.html)
+
+The current `ssr-5` job used `turntable_poses.py` for camera placement and COLMAP for image undistortion. Its `temp/database.db` is zero bytes. In the COLMAP source tab, the job log and saved sparse camera files can identify this path. For jobs with matching results, use SQLite `keypoints` and `two_view_geometries` to report detected features and geometrically verified pairs. [COLMAP database format](https://colmap.github.io/database.html#matches-and-two-view-geometries)

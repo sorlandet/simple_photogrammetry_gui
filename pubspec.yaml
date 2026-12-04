@@ -80,6 +80,9 @@ flutter:
   uses-material-design: true
 
   assets:
+    - python/turntable_colmap_features.py
+    - assets/colmap_viewer/
+    - assets/colmap_viewer/assets/
     - assets/supersplat_viewer/index.html
     - assets/supersplat_viewer/index.css
     - assets/supersplat_viewer/index.js

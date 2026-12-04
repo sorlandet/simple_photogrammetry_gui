@@ -41,11 +41,15 @@ class CameraStageView extends StatefulWidget {
   State<CameraStageView> createState() => _CameraStageViewState();
 }
 
-class _CameraStageViewState extends State<CameraStageView> {
+class _CameraStageViewState extends State<CameraStageView>
+    with AutomaticKeepAliveClientMixin<CameraStageView> {
   final _focus = FocusNode(debugLabel: 'Cameras');
   late final Future<_CameraData> _cameraData;
   var _selectedIndex = 0;
   var _side = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -90,6 +94,7 @@ class _CameraStageViewState extends State<CameraStageView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return FutureBuilder<_CameraData>(
       future: _cameraData,
       builder: (context, snapshot) {

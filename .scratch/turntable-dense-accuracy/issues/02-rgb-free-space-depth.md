@@ -1,0 +1,386 @@
+# 02 — RGB-confirmed free space for depth estimation and fusion
+
+**Status:** ready-for-agent
+
+**Type:** research
+
+## Question
+
+Can RGB-confirmed background seen through the wheel rule out incorrect depth hypotheses in the openings between spokes?
+
+Project reliable background rays into the wheel volume using the saved turntable poses. Keep evidence from the RGB sequence, the BRIA/rembg mask, the prepared OpenMVS mask, and the depth map separately traceable. Treat the two masks as related inputs. Where a ray has no usable depth or reliable RGB evidence, leave its occupancy unknown.
+
+## Evidence to collect
+
+- [ ] Review how VHS uses a multi-view visual hull to set depth bounds. Record how to adapt those bounds to the turntable video and how mask errors and occlusions affect the bounds. [VHS, WACV 2025](https://kandel.informatik.uni-bonn.de/publications/plack-2025-vhs)
+- [ ] Review cases where consistent segmentation errors survive multi-view filtering. Collect candidate checks for stable background texture, sufficient angular separation, and registration and mask-edge uncertainty. [MaRO-GS, 2026 preprint, Appendix F](https://arxiv.org/html/2610.06472v1#A6)
+- [ ] First test the free-space evidence on saved depth samples before fusion. Evaluate depth-search bounds separately so a change in estimation can be distinguished from a change in fusion. Reuse the [shared benchmark](01-rotation-flow-fusion.md#shared-benchmark), with evaluation frames excluded from building and tuning the RGB evidence.
+- [ ] Keep source links, test data provenance, configuration, and positive and negative findings in this card.
+
+## Comments
+
+**2026-12-04.** The strict background sample contains 268 RGB-confirmed pixels in frames 12 and 67. It is concentrated in two small areas. On the inspected bridge-point observation in frame 60, BRIA marks background while the prepared OpenMVS mask marks foreground. Record projected pixel coordinates and the mask preparation step when investigating this disagreement.
+
+**2026-12-04. Practitioner and maintainer findings.**
+
+- An Agisoft forum participant reports that subtraction against an empty image works well for a static wall, gets confused by the rotating platform, and can erase object regions that resemble the background. On `ssr-5`, require a repeatable patch of registered static background and exclude wheel highlights and uncertain boundary pixels from the free-space votes. For a repeat capture, include an empty reference at the same camera settings as a direct control. [Agisoft turntable thread](https://www.agisoft.com/forum/index.php?topic=16141.0) · [Agisoft capture guide](https://agisoft.freshdesk.com/support/solutions/articles/31000163268-turntable-capturing-scenario-and-processing-workflow)
+- A COLMAP user reproduced different mask lookup behavior across stages. `view.png` blocked all extracted features for `view.jpg` and left all stereo-fusion points, while `view.jpg.png` blocked both on the same test. This motivates checking the raster consumed by each stage. Start with frame 60 and trace the same projected ray through BRIA, the prepared OpenMVS mask, the effective ignore label, and the depth pixel. Record the file name and pixel coordinates at each resolution so we can locate where the labels diverge in our pipeline. [COLMAP #5185](https://github.com/colmap/colmap/issues/5185)
+- A SAM 2 user reported false holes in foreground masks and pointed out that a size-based hole fill can erase a real opening. For the wheel, keep annotated examples of both a narrow spoke opening and a false hole on shiny metal. Check that mask processing preserves the opening and that a segmentation hole by itself contributes no free-space vote. Extend the held-out RGB checks across several gaps and angles before measuring the effect on spoke coverage. [SAM 2 #316](https://github.com/facebookresearch/sam2/issues/316)
+
+**2026-12-04. RGB free-space holdout A/B.**
+
+Two CPU runs used OpenMVS 2.4.0 (`8dad1e7`), saved camera poses, the same input maps per fold, and `--fusion-prior-weight 4` for both variants. The experiment read RGB and BRIA mask seeds only for input views. At 640 × 360, a 5 × 5 patch with local grayscale standard deviation of at least 6 and average luminance-weighted RGB difference of at most 8 had to match textured background within two BRIA seed views. The seed views had to be at least 20° from the checked frame and in nonadjacent 30° sectors. A depth sample was cleared only when its world position projected into RGB-confirmed background in two angularly separated input views. The original OpenMVS masks and all other map channels were reused. [Experiment script](../../../python/turntable_free_space.py)
+
+| Sector | Labeled frames | Opening pixels occupied | Spoke pixels with support | Cloud points |
+| --- | --- | ---: | ---: | ---: |
+| 30–80° | 10, 12, 14 | 1,108 / 1,568 → 831 / 1,568 (70.7% → 53.0%) | 3,581 / 3,644 → 3,584 / 3,644 (98.3% → 98.4%) | 206,229 → 175,161 |
+| 300–350° | 63, 65, 67 | 1,508 / 2,339 → 557 / 2,339 (64.5% → 23.8%) | 4,442 / 4,535 → 4,435 / 4,535 (97.9% → 97.8%) | 210,611 → 179,004 |
+
+The first fold removed 575,148 of 4,806,744 valid depth samples. The second removed 615,574 of 4,927,710 with the same thresholds. In five samples of the baseline cloud at the same point count as the corresponding RGB cloud, opening occupancy was 1,073–1,096 and 1,422–1,471 pixels. The first fold found 174,824 RGB-confirmed background pixels in prepared OpenMVS foreground, including 183 in frame 60. The BRIA seed uses exact black pixels before downsampling and erosion. This audit does not revisit the earlier single-pixel threshold disagreement. These are projection scores in annotated patches from a single video with fixed saved poses. [First sector labels](../ssr-5-sector-annotations.json) · [Second sector labels](../ssr-5-sector-300-annotations.json)
+
+Reproduce from the repository root. Use the [holdout setup](01-rotation-flow-fusion.md#comments) to generate `source_dir` with `[30°, 80°)` or `[300°, 350°)` excluded and a baseline `prior4.ply`. Set `rgb_dir` to a new absolute path, `annotations` to the matching file above, and use the same `project_dir` and `openmvs_bin`.
+
+```bash
+repo_dir="$PWD"
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_free_space.py "$project_dir" "$source_dir" "$rgb_dir"
+cd "$rgb_dir"
+shasum -a 256 depth*.dmap > frozen.sha256
+"$openmvs_bin/DensifyPointCloud" --input-file model_colmap.mvs --working-folder "$rgb_dir" \
+    --output-file prior4-rgb.ply --max-resolution 1024 --roi-border 10 \
+    --mask-path openmvs_masks --ignore-mask-label 0 --view-neighbors-file turntable_neighbors.txt \
+    --gpu-device cpu --geometric-iters 0 --postprocess-dmaps 0 --fusion-prior-weight 4
+shasum -a 256 -c frozen.sha256
+python3 "$repo_dir/python/turntable_holdout.py" score "$project_dir" "$rgb_dir" \
+    "$annotations" "$source_dir/prior4.ply" prior4-rgb.ply > scores.json
+```
+
+**2026-12-04. Full-turn fusion and meshing on `ssr-5`.**
+
+Copied all 72 saved 640 × 360 OpenMVS maps into a separate run directory. The full-turn split contained every registered frame and had an empty `held_out` list. Re-fusing the untouched copies gave a cloud byte-for-byte identical to the saved project cloud. The RGB filter cleared 925,259 of 5,754,805 valid depth samples with the holdout thresholds. The original maps stayed byte-for-byte intact. Only the depth values at rejected pixels changed in the candidate maps.
+
+Both clouds used `--fusion-prior-weight 4` and the same saved maps, poses, neighbors, and masks. Poisson was run on each cloud with `--depth 10 --density --pointWeight 10 --samplesPerNode 2 --confidence`, followed by `SurfaceTrimmer --trim 4 --removeIslands`. For the density control, uniformly sampled 259,551 complete baseline PLY vertices with NumPy `default_rng(0)` and kept the same meshing settings.
+
+| Stage | Baseline | RGB free space | Density control |
+| --- | ---: | ---: | ---: |
+| Fused points | 316,509 | 259,551 | 259,551 |
+| Opening pixels covered by points (within 1.5 px) | 3,386 / 3,907 (86.7%) | 1,010 / 3,907 (25.9%) | 3,310 / 3,907 (84.7%) |
+| Opening pixels covered by raw Poisson triangles | 3,907 / 3,907 (100%) | 1,725 / 3,907 (44.2%) | |
+| Opening pixels covered by trimmed mesh triangles | 3,907 / 3,907 (100%) | 1,616 / 3,907 (41.4%) | 3,907 / 3,907 (100%) |
+| Spoke pixels covered by trimmed mesh triangles | 8,179 / 8,179 | 8,179 / 8,179 | 8,179 / 8,179 |
+| Trimmed mesh triangles | 2,257,766 | 1,876,079 | 1,863,343 |
+
+Triangle coverage was measured at pixel centers with a depth buffer and the saved poses. On 981 common triangulated tracks, the cleaned-mesh median absolute depth residual went from 0.0913 to 0.0846 scene units and P90 went from 0.3231 to 0.3202. The filter improved the openings while much of the noise on the metal remained visible. These are in-sample projection and depth checks. All six annotated views contributed to the full-turn reconstruction. [First sector labels](../ssr-5-sector-annotations.json) · [Second sector labels](../ssr-5-sector-300-annotations.json)
+
+**2026-12-04. Meshing the RGB-only holdout controls.** Used the same Poisson and `SurfaceTrimmer` settings on the existing 61- and 63-view RGB-filtered clouds. Projected points covered 53.0% and 23.8% of the annotated opening pixels in the two excluded sectors. The cleaned meshes covered 100% and 98.7% of those pixels. Spoke coverage was 100% in both meshes. The full-turn opening improvement therefore needs a separate holdout mesh check before adoption. Test a mesh correction against trusted input RGB rays while preserving the spoke coverage benchmark. [Rotation-flow A/B and paired depth measurements](01-rotation-flow-fusion.md#comments)
+
+**2026-12-04. Mesh trim using RGB rays and Dense support.** Reused the three RGB-filtered point clouds and cleaned Poisson meshes. For the RGB trim, a triangle's corners, edge midpoints, and centroid had to project within eroded, RGB-confirmed background in two nonadjacent 30° sectors. Both holdouts only used training RGB and masks for this step. For the Dense-support trim, use SciPy `cKDTree` to find the nearest cloud point for each mesh vertex. The support radius is 1.5 times the distance from that cloud point to its sixth other nearest point. Remove a triangle if all three corners fall outside their local support radii. The combined pass removes the union of RGB-contradicted and unsupported triangles. All retained vertices stay in place. [Mesh trim script](../../../python/turntable_mesh_free_space.py)
+
+| Evaluation | Opening pixels | RGB cloud + Poisson | RGB rays trim | Dense support trim | Combined trim |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Held out 30–80° | 1,568 | 1,568 (100%) | 1,568 (100%) | 1,265 (80.7%) | 1,229 (78.4%) |
+| Held out 300–350° | 2,339 | 2,309 (98.7%) | 2,309 (98.7%) | 2,073 (88.6%) | 2,071 (88.5%) |
+| Full turn | 3,907 | 1,616 (41.4%) | 1,609 (41.2%) | 1,329 (34.0%) | 1,322 (33.8%) |
+
+All counts in the table are covered opening pixels. The combined pass removed 40,904, 39,364, and 32,178 triangles respectively. Every labeled spoke pixel stayed covered in all three experiments. The same 11 and 25 held-out spoke probes were matched, with mesh P90 depth residuals unchanged at 0.0715 and 0.0575 scene units. The full-turn result is in-sample. All three runs used the same trim thresholds. Dense support accounted for most of the recovered openings, and substantial occlusion remains in the two reserved sectors.
+
+Reproduce from the repository root using the RGB-fusion workspace as `rgb_dir`, its trimmed Poisson mesh as `cleaned_ply`, and a new output path. Omit `--dense-cloud` for the RGB-only trim. For the support-only control, call `trim_ply` with an empty list of views and the same decoded Dense cloud.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$rgb_dir" "$cleaned_ply" "$output_ply" \
+    --dense-cloud "$rgb_dir/prior4-rgb.ply"
+```
+
+**2026-12-04. Free space in front of observed depth.** Started from the combined RGB and Dense-support meshes. At 640 × 360, a saved input depth patch can bound clear space when all nine samples in its 3 × 3 neighborhood are valid, have confidence at least 0.65, and span at most 1% of the closest sample's depth. The closest sample must be more than 2% deeper than the triangle's corners, edge midpoints, and centroid in each of two nonadjacent 30° sectors. The 2% margin uses the installed OpenMVS build's 1% depth-agreement threshold and 2× visibility margin as a starting point. Held-out views contributed no depth to the pass. [Mesh trim script](../../../python/turntable_mesh_free_space.py)
+
+| Evaluation | Triangles removed | Opening pixels covered | Spoke pixels covered | Paired spoke depth P90 |
+| --- | ---: | ---: | ---: | ---: |
+| Held out 30–80° | 257,180 | 1,229 → 1,217 / 1,568 (78.4% → 77.6%) | 3,644 → 3,635 / 3,644 | 0.0715 → 0.0420 on 11 probes |
+| Held out 300–350° | 289,642 | 2,071 → 1,849 / 2,339 (88.5% → 79.1%) | 4,535 → 4,502 / 4,535 | 0.0575 → 0.0575 on 25 probes |
+| Full turn | 376 | 1,322 → 1,322 / 3,907 | 8,179 → 8,179 / 8,179 | 0.0771 → 0.0771 on 83 probes |
+
+All previously matched probes remained measurable. The held-out effect is mixed across sectors, with visible spoke loss on the second. The full-turn maps store recalibrated OpenMVS confidence, whereas the two CPU holds store raw matching confidence. The same 0.65 cutoff left 28,722 reliable depth patches on the full turn and 1,826,328 and 1,852,575 on the held-out folds. The full-turn result therefore cannot establish that denser angular sampling made the trim unnecessary. Retain the RGB plus Dense-support mesh as the control while validating any confidence calibration change on independent data.
+
+Run the depth-only pass on the combined trimmed mesh from the preceding experiment. Use its original RGB-fusion workspace for the depth maps.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$rgb_dir" "$combined_ply" "$output_ply" --depth-space-only
+```
+
+**2026-12-04. OpenMVS confidence recalibration on frozen depth.** Copied the 61 and 63 RGB-filtered training maps from the two holdouts and ran the OpenMVS 2.4.0 (`8dad1e7`) confidence postprocess. The saved confidence flag changed in all 124 maps. Decoded depth samples, camera projections, and frame angles were identical within each pair. The same RGB plus Dense-support mesh, 3 × 3 patch rule, depth margin, and sector votes were used in every comparison.
+
+At the common threshold of 0.65, the original maps admitted 1,826,328 and 1,852,575 coherent patches. After recalibration they admitted 14,022 and 11,436. The recalibrated pass removed only 119 and 177 triangles, with the same measured coverage and depth residuals as the starting meshes. For a matched-count comparison, apply the 0.65 floor to raw confidence and the installed OpenMVS 0.07 admission floor to recalibrated confidence. Rank each view's eligible patches by minimum confidence in the patch and use the smaller eligible count for both maps. This gave 1,209,011 patches per variant in the first fold and 1,237,374 in the second, with counts matched for every view.
+
+| Held-out sector | Variant | Triangles removed | Opening pixels covered | Spoke pixels covered | Paired spoke depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | RGB + Dense support | — | 1,229 / 1,568 | 3,644 / 3,644 | 0.0715 |
+| 30–80° | Raw confidence, matched count | 179,777 | 1,219 / 1,568 | 3,642 / 3,644 | 0.0581 |
+| 30–80° | Recalibrated confidence, matched count | 198,754 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 300–350° | RGB + Dense support | — | 2,071 / 2,339 | 4,535 / 4,535 | 0.0575 |
+| 300–350° | Raw confidence, matched count | 203,978 | 1,851 / 2,339 | 4,519 / 4,535 | 0.0575 |
+| 300–350° | Recalibrated confidence, matched count | 214,763 | 1,852 / 2,339 | 4,525 / 4,535 | 0.0575 |
+
+P90 uses the same 11 and 25 paired triangulated spoke probes and is expressed in scene units. Recalibration preserved two and six additional spoke pixels at the matched patch count. Opening coverage moved by two and one pixels and P90 was identical with both confidence sources. The second fold still lost ten spoke pixels relative to the starting mesh. Keep RGB plus Dense support as the control. Trace the losses to the training rays that voted against those triangles before adjusting the filter. These results cover one capture and two excluded sectors. [Annotations](../ssr-5-sector-annotations.json) · [Second sector annotations](../ssr-5-sector-300-annotations.json) · [Spoke probes](../ssr-5-spoke-tracks.json)
+
+For each fold, copy the saved RGB-filtered `.dmap` files, `split.json`, `model_colmap.mvs`, and `turntable_neighbors.txt` from the preceding run to a fresh absolute `calibrated_dir`. Link that run's `dense` and `openmvs_masks` into the copy. Run the confidence postprocess and the two matched-count variants from the repository root, with distinct output paths.
+
+```bash
+"$openmvs_bin/DensifyPointCloud" --input-file model_colmap.mvs --working-folder "$calibrated_dir" \
+    --output-file recalibrated.mvs --max-resolution 1024 --roi-border 10 \
+    --mask-path openmvs_masks --ignore-mask-label 0 --view-neighbors-file turntable_neighbors.txt \
+    --gpu-device cpu --fusion-mode 1 --geometric-iters 0 --postprocess-dmaps 8
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$combined_ply" "$calibrated_ply" \
+    --depth-space-only --match-raw-confidence "$rgb_dir"
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$combined_ply" "$raw_ply" \
+    --depth-space-only --match-raw-confidence "$rgb_dir" --raw-at-matched-budget
+```
+
+Omit `--match-raw-confidence` for the recalibrated pass at 0.65. Score the frontmost mesh surface in the held-out views by rasterizing triangles at 640 × 360 with the saved COLMAP poses. Count covered pixels in the opening and spoke polygons. For depth P90, sample that surface at the source locations of probe tracks with both views inside the excluded sector, and compare to the triangulated reference depths on the probes measurable in both meshes.
+
+**2026-12-04. PCL candidates.**
+
+- `OrganizedEdgeBase` labels the near and far sides of discontinuities in camera-space depth. It handles missing depth separately. `OrganizedEdgeFromNormals` adds high-curvature evidence. Use these labels on individual OpenMVS maps with their original pixel grids and poses. A fused PLY has already lost the image grid. OpenMVS zeros and non-finite depths denote unknown space in this experiment. [PCL organized edge API](https://pointclouds.org/documentation/classpcl_1_1_organized_edge_base.html) · [Implementation](https://pointclouds.org/documentation/organized__edge__detection_8hpp_source.html)
+- `OrganizedFastMesh` connects neighbors in a single depth image and can omit shadowed faces and limit edge length. A useful meshing control would reconstruct local triangles from the saved training maps, transform them into the wheel frame with the saved poses, and retain only triangles supported by another angular sector. Score it against Poisson on both openings and spoke coverage. The PCL method covers per-view meshing. The cross-view consensus would belong to this experiment. [PCL OrganizedFastMesh](https://pointclouds.org/documentation/classpcl_1_1_organized_fast_mesh.html)
+- `SupervoxelClustering` returns connected 3D regions and an adjacency graph that can summarize point geometry and normals. Wheel-specific per-node data could include distance to the rim and bolt circle, voting views, and the original mask observations. Keep vote provenance attached to the underlying points. A coarse voxel size can group geometry across a narrow gap. [PCL supervoxel guide](https://pointclouds.org/documentation/tutorials/supervoxel_clustering.html)
+- `SampleConsensusModelCircle3D` and cylinder segmentation can fit a physical reference on selected rim points to check center, axis, and radial deviation. Compare the fitted radius to the dimension of the corresponding physical surface. The nominal wheel diameter alone does not give the outside lip diameter. [PCL 3D circle](https://pointclouds.org/documentation/classpcl_1_1_sample_consensus_model_circle3_d.html) · [PCL cylinder segmentation](https://pointclouds.org/documentation/tutorials/cylinder_segmentation.html)
+
+**2026-12-04. Audit of removed spoke pixels and a signed depth-edge guard.** Mapped the ten disappeared spoke pixels from frames 63, 65 and 67 to the frontmost triangle IDs in the RGB plus Dense-support control at the same 640 × 360 sample centers. They correspond to ten distinct triangles. For those IDs, replayed each training view's seven-point vote using the same matched-count recalibrated confidence maps. The ten faces received 52 votes across 14 training frames. For seven affected pixels, frames 47, 48, 56 and 57 supplied 29 votes with sampled depths about 3–4% behind the mesh. The projected centroid for the inspected example fell inside the visible spoke in all three RGB crops. Three other affected pixels received training votes near a depth edge. Across all actual votes, 45 of 52 vote centroids were more than two pixels from the far side of a depth discontinuity. The two patterns point to both edge-adjacent errors and repeated deeper depth estimates on the spoke.
+
+Tested a simplified PCL-inspired signed edge mask in OpenCV. In each training map, mark a valid pixel on the far side when the nearest valid depth in its 3 × 3 neighborhood is less than center depth divided by 1.02. Ignore missing values in the neighborhood minimum. Use `cv2.distanceTransform` with `DIST_C` for distance to that mask. Set the trusted depth limit to zero within the specified number of pixels of the mask, then replay the original triangle and sector rules. The edge definition and guard use only training depth.
+
+| Held-out sector | Excluded distance | Triangles removed | Opening pixels covered | Spoke pixels covered | Paired spoke depth P90 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30–80° | No edge guard | 198,754 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 30–80° | 1 pixel | 180,856 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 30–80° | 2 pixels | 157,386 | 1,218 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 300–350° | No edge guard | 214,763 | 1,852 / 2,339 | 4,525 / 4,535 | 0.0575 |
+| 300–350° | 1 pixel | 193,766 | 1,852 / 2,339 | 4,527 / 4,535 | 0.0575 |
+| 300–350° | 2 pixels | 165,001 | 1,860 / 2,339 | 4,528 / 4,535 | 0.0575 |
+
+At a distance of zero, removal matched the original experiment. The existing 3 × 3 coherence test already rejects those pixels. All 36 paired probes remained measurable with both guards. An additional diagnostic checked whether any training camera saw a triangle centroid on the control mesh front surface within 0.5% and had trusted D2 depth within 1% of that centroid. This found one of the ten removed spoke faces and two of the 96 frontmost faces exposed in openings in the same sector. An unconditional veto based on that check would also protect some false surfaces. Keep both diagnostics off the default pipeline. For the remaining spoke losses, inspect which stereo neighbors support the deeper observations across frames 47, 48, 56 and 57. [Per-view vote function](../../../python/turntable_mesh_free_space.py) · [Second sector annotations](../ssr-5-sector-300-annotations.json)
+
+The raw and recalibrated map headers list the same view IDs for each of those four cameras. Frames 47 and 48 share three stereo neighbors, as do frames 56 and 57. Within each pair, the two reference cameras are also stereo neighbors of each other. The original audit counted one extra ID by reading part of the first intrinsic coefficient and incorrectly reported frame 1 as a shared neighbor. The count includes the reference ID. A regression test now covers this layout for both `D2` and `DR`. The maps lack a per-pixel view channel, so their header lists cannot establish which neighbor contributed to a disputed depth. [OpenMVS depth-map serialization](https://github.com/cdcseacave/openMVS/blob/develop/libs/MVS/DepthMap.cpp) · [Decoder test](../../../python/test_turntable_free_space.py)
+
+**2026-12-04. Native PCL edge guard on both `ssr-5` holdouts.** Built `pcl_depth_edges` against Homebrew PCL 1.15.1 on Apple Silicon. The helper uses PCL `OrganizedEdgeBase<PointXYZ, Label>` and its `EDGELABEL_OCCLUDED` edges with a 2% camera-space depth threshold. Zero and non-finite depth are passed to PCL as NaN. OpenCV dilates the far-side edge mask by the chosen radius, and the trim withdraws clear-space votes at those pixels. The frozen maps, confidence admission, baseline mesh, and vote rules match the preceding experiment. [Native helper](../../../CPP/PclDepthEdges/main.cpp) · [PCL edge API](https://pointclouds.org/documentation/classpcl_1_1_organized_edge_base.html)
+
+| Held-out sector | Guard | Triangles removed | Opening pixels covered | Spoke pixels covered | Paired spoke depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | None | 198,754 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 30–80° | PCL 1 pixel | 178,683 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 30–80° | PCL 2 pixels | 153,536 | 1,218 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 300–350° | None | 214,763 | 1,852 / 2,339 | 4,525 / 4,535 | 0.0575 |
+| 300–350° | PCL 1 pixel | 191,349 | 1,852 / 2,339 | 4,527 / 4,535 | 0.0575 |
+| 300–350° | PCL 2 pixels | 160,912 | 1,860 / 2,339 | 4,528 / 4,535 | 0.0575 |
+
+PCL and the OpenCV prototype give the same held-out coverage and P90 at each radius. The different triangle counts reflect different edge masks. A one-pixel radius is the default when selecting PCL for this experimental trim. The native test checks that PCL suppresses a trusted patch on the far side of a synthetic depth step and preserves trusted patches on the near side and beyond the guard.
+
+Also applied the one-pixel guard to the 72-map full-turn RGB workspace and the full RGB plus Dense-support mesh. Used the same 0.65 cutoff as the full-turn depth-space comparison and omitted `--match-raw-confidence`. The resulting mesh is byte-for-byte identical to the full-turn depth trim without PCL. Both removed 376 faces and covered 1,322 of 3,907 opening pixels and all 8,179 spoke pixels. The full-turn labels are in-sample and use a confidence cutoff with a much smaller patch count.
+
+Reproduce using the calibrated and raw workspaces and combined mesh from the previous experiment.
+
+```bash
+cmake -S CPP/PclDepthEdges -B build/pcl_depth_edges -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pcl_depth_edges
+SPG_PCL_DEPTH_EDGES="$PWD/build/pcl_depth_edges/pcl_depth_edges" \
+    python3 -m unittest discover -s python -p 'test_*.py'
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$combined_ply" "$pcl_ply" \
+    --depth-space-only --match-raw-confidence "$rgb_dir" \
+    --pcl-depth-edges build/pcl_depth_edges/pcl_depth_edges --pcl-edge-radius 1
+```
+
+**2026-12-04. Stereo neighbor spacing on four `ssr-5` views.** Re-estimated the 63 training maps for the `[300°, 350°)` holdout on the same OpenMVS CPU build. Made two runs with the original neighbors, one with a moderate angular baseline, and one with a wider baseline. Only the rows for frames 47, 48, 56 and 57 changed between configurations. All four reference images, masks, poses and image resolution were fixed. Each map used five stereo neighbors. The two alternatives excluded the four target frames from one another's neighbor lists and used disjoint lists within each adjacent pair. Decoded the raw map headers before calibration to verify the actual assignments and checked that the other 59 lists were identical.
+
+| Reference | Original neighbors in order | Moderate | Wide |
+| --- | --- | --- | --- |
+| 47 | 46, 48, 45, 49, 44 | 45, 49, 43, 51, 41 | 43, 51, 41, 53, 39 |
+| 48 | 47, 49, 46, 50, 45 | 46, 50, 44, 52, 42 | 44, 52, 42, 54, 40 |
+| 56 | 55, 57, 54, 58, 53 | 54, 58, 52, 60, 50 | 52, 60, 50, 46, 44 |
+| 57 | 56, 58, 55, 59, 54 | 55, 59, 53, 61, 51 | 53, 61, 51, 49, 45 |
+
+The median absolute angular separation was 9.2° in the control, 19.6° in the moderate variant, and 30.2° in the wide variant. The maximum separations were 15.2°, 30.3°, and 60.6° respectively. The two geometric iterations let a changed map affect other maps. Comparing common valid raw depths across the two control runs, median per-map relative change P90 across the other 59 views was 1.79%. It was 1.85% for the moderate run and 1.90% for the wide run against the first control. On the four modified maps, this P90 ranged from 1.54–2.93% on the repeat, 3.57–6.60% on the moderate run, and 18.29–33.78% on the wide run.
+
+| Re-estimation | Median signed centroid depth vs fixed mesh | Centroids within 1% | All seven raw samples deeper by over 2% | Votes after confidence and PCL checks |
+| --- | ---: | ---: | ---: | ---: |
+| Control | +3.49% | 0 / 29 | 29 / 29 | 25 / 29 |
+| Control repeat | +3.44% | 0 / 29 | 29 / 29 | 26 / 29 |
+| Moderate | +3.50% | 0 / 29 | 27 / 29 | 7 / 29 |
+| Wide | +3.22% | 11 / 29 | 17 / 29 | 7 / 29 |
+
+The 29 face/view pairs are the previously observed votes on the marked spokes. All 29 centroids had valid raw depth in every run. These correlated measurements diagnose the selected failure and compare against the fixed mesh. They do not establish global or absolute shape accuracy.
+
+Applied the same RGB filtering, downstream stereo graph and fusion flags to all four runs. For the fixed-mesh trim used a separate confidence recalibration with the original neighbor graph, the same within-view raw/calibrated patch budget rule and the one-pixel PCL guard. In the fused cloud and on the fixed mesh, scored the labeled held-out frames and the same 25 triangulated spoke probes. Depth P90 is in scene units.
+
+| Variant | Dense points | Opening pixels with Dense points / 2,339 | Spoke pixels with Dense points / 4,535 | Nearest Dense point P90 | Frontmost Dense point P90 | Opening pixels covered after trim / 2,339 | Spoke pixels covered after trim / 4,535 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control | 185,801 | 656 | 4,502 | 0.0654 | 0.0887 | 1,849 | 4,524 |
+| Control repeat | 177,310 | 666 | 4,513 | 0.0491 | 0.1053 | 1,862 | 4,521 |
+| Moderate | 167,956 | 657 | 4,474 | 0.0470 | 0.1040 | 1,849 | 4,527 |
+| Wide | 174,132 | 561 | 4,488 | 0.0974 | 0.0789 | 1,897 | 4,531 |
+
+P90 of the frontmost surface on the trimmed fixed mesh was 0.0575 in all four runs. In five random subsamples at the wide cloud's point count, the control covered 621–655 opening pixels and the repeat covered 643–666. The wide cloud therefore cleared more of the openings than the equal-count samples. Its nearest-projection error increased and some spoke support was lost. The direction of the effect depends on which layer of the projected cloud is measured.
+
+Swapped only the four complete RGB-filtered maps between the original and wide runs. With the wide maps for just those four frames, the control cloud covered 660 opening pixels and 4,503 spoke pixels. With the original maps for those four frames, the wide cloud still covered only 557 opening pixels and 4,480 spoke pixels. The change in projected opening coverage depends on maps outside the four modified neighbor rows. Their two geometric passes and stochastic re-estimation were both active. In a separate swap of the raw/calibrated pairs for the fixed-mesh trim, the control plus four wide maps covered 1,857 opening and 4,529 spoke pixels. The wide run plus four control maps covered 1,849 opening and 4,521 spoke pixels. Leave the original neighbor policy in the pipeline. The wider angle merits local comparison where false foreground layers are measurable.
+
+Reproduce with fresh copies of the `300–350` split, `model_colmap.mvs`, `dense` images, masks and `turntable_neighbors.txt`. Replace the four rows using the table and the OpenMVS image indices from the split's training order. Keep the other rows and start each estimator run without cached depth maps. Run inside each workspace so the relative mask and neighbor paths resolve.
+
+```bash
+"$openmvs_bin/DensifyPointCloud" --input-file model_colmap.mvs --working-folder "$PWD" \
+    --output-file maps.mvs --view-neighbors-file turntable_neighbors.txt \
+    --mask-path openmvs_masks --ignore-mask-label 0 --max-resolution 1024 --roi-border 10 \
+    --gpu-device cpu --max-threads 6 --fusion-mode 1 --geometric-iters 2
+```
+
+Use the preceding RGB and calibration commands with a common copy of the original neighbor file for downstream processing. The fixed-mesh comparison uses the same `combined_ply` throughout, and the fused comparison uses freshly fused points from each RGB-filtered workspace. Compare nearest and frontmost cloud depth within a 1.5-pixel radius of the same 25 reserved spoke tracks. [Depth view ID decoder](../../../python/turntable_free_space.py) · [Holdout setup and scores](01-rotation-flow-fusion.md#comments)
+
+**2026-12-04. Triangulation directly on the depth maps with PCL.** Used the original RGB-filtered 640 × 360 OpenMVS maps from both holdouts. Valid depth with raw confidence of at least 0.65 was backprojected into the source camera frame. The native PCL 1.15.1 helper used `OrganizedFastMesh` with an adaptive diagonal, adjacent pixels, and a maximum 3D edge length of 2% of the larger camera Z at the edge ends. In this PCL version, the maximum edge length determines acceptance in its shadow check. Missing depth was passed as NaN. The local meshes were transformed into the wheel frame with the saved poses. A second variant kept triangles only when all three vertices matched valid trusted depth within 1% in the same input view 30–60° away. The check samples the nearest depth pixel. Both variants assemble triangles from the input views. They can retain separate surfaces at the same location. [PCL implementation](https://pointclouds.org/documentation/organized__fast__mesh_8h_source.html) · [Native helper](../../../CPP/PclDepthEdges/triangles.cpp) · [Reconstruction script](../../../python/turntable_pcl_mesh.py)
+
+| Held-out sector | Mesh | Triangles | Opening pixels covered | Spoke pixels covered | Paired spoke depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | Poisson + depth trim with PCL edge guard | 1,296,775 | 1,217 / 1,568 | 3,644 / 3,644 | 0.0581 |
+| 30–80° | PCL local triangles | 6,201,498 | 1,280 / 1,568 | 3,644 / 3,644 | 0.2846 |
+| 30–80° | PCL + second-view agreement | 3,155,439 | 637 / 1,568 | 3,632 / 3,644 | 0.0843 |
+| 30–80° | PCL + second-view agreement + free-space trim | 2,805,606 | 450 / 1,568 | 3,632 / 3,644 | 0.0765 |
+| 300–350° | Poisson + depth trim with PCL edge guard | 1,317,807 | 1,852 / 2,339 | 4,527 / 4,535 | 0.0575 |
+| 300–350° | PCL local triangles | 6,311,424 | 1,652 / 2,339 | 4,535 / 4,535 | 0.2496 |
+| 300–350° | PCL + second-view agreement | 3,375,713 | 465 / 2,339 | 4,523 / 4,535 | 0.1019 |
+| 300–350° | PCL + second-view agreement + free-space trim | 3,009,827 | 261 / 2,339 | 4,520 / 4,535 | 0.0834 |
+
+All variants kept the same 11 and 25 triangulated probes measurable. The PCL mesh with agreement and free-space trim had substantially fewer blocked opening pixels, with slightly lower spoke coverage and higher frontmost depth P90 in scene units. Applied the same original RGB-filtered fused cloud as an independent support filter to the agreement-only meshes. That removed 7,719 and 5,867 triangles, reduced opening coverage by 2 and 18 pixels, and left spoke coverage and P90 unchanged.
+
+Measured the frontmost intersection from each input view separately at every held-out spoke probe. After agreement, 10 of 11 and 25 of 25 probes still had at least one intersection deeper by more than 1% than the first intersection. The median number of contributing source views within 1% of the first intersection was 7 and 19. The older Poisson mesh has lower frontmost depth error. The local triangle meshes remain an experimental control while a method for merging compatible depth layers is evaluated.
+
+Reproduce using the original RGB-filtered workspace for each fold and the existing native PCL build. The two reprojection checks use training views only.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_pcl_mesh.py \
+    "$rgb_dir" "$confirmed_ply" --pcl-triangles build/pcl_depth_edges/pcl_depth_triangles
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_pcl_mesh.py \
+    "$rgb_dir" "$local_ply" --pcl-triangles build/pcl_depth_edges/pcl_depth_triangles --single-view
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$confirmed_ply" "$trimmed_ply" \
+    --depth-space-only --match-raw-confidence "$rgb_dir" \
+    --pcl-depth-edges build/pcl_depth_edges/pcl_depth_edges
+```
+
+The mesh command reports triangle counts by input view in file order, so a scorer can reconstruct which view contributed each depth layer. The native and Python tests exercise missing depth, a large depth step, agreement in the same separated view, and a source view with zero faces. [Tests](../../../python/test_turntable_pcl_mesh.py)
+
+**2026-12-04. Narrow-band TSDF fusion of the confirmed PCL depths.** Used the agreement-only PCL mesh and its per-view triangle counts for each fold. Reprojected each view's retained vertices into its original training depth map, verified the camera-Z values, and kept those depth pixels. The fusion volume follows the 3D bounds of those vertices. Only voxels within a dilated neighborhood of the samples are evaluated. A training view contributes measured camera Z minus voxel camera Z when the nearest projected depth pixel has a retained measurement and the magnitude of the residual is within the band. Each 30° sector contributes its own average residual to the field. A voxel needs samples from two nonadjacent sectors. Marching Cubes from scikit-image 0.26.0 extracts the zero surface in cells whose eight corners all meet this support rule. The two holdout sectors contributed no input depths. [Volumetric integration](https://graphics.stanford.edu/papers/volrange/paper_1_level/paper.html) · [Marching Cubes mask implementation](https://raw.githubusercontent.com/scikit-image/scikit-image/v0.26.0/src/skimage/measure/_marching_cubes_lewiner_cy.pyx) · [TSDF experiment](../../../python/turntable_tsdf.py)
+
+| Held-out sector | Mesh or voxel / band half-width | Triangles | Opening pixels covered | Spoke pixels covered | Measurable probes | Paired depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 30–80° | Poisson + depth trim | 1,296,775 | 1,217 / 1,568 | 3,644 / 3,644 | 11 / 11 | 0.0534 |
+| 30–80° | PCL + agreement + free-space trim | 2,805,606 | 450 / 1,568 | 3,632 / 3,644 | 11 / 11 | 0.0781 |
+| 30–80° | TSDF 0.0075 / 0.03 | 317,426 | 129 / 1,568 | 3,088 / 3,644 | 10 / 11 | 0.0725 |
+| 30–80° | TSDF 0.0075 / 0.06 | 391,971 | 176 / 1,568 | 3,512 / 3,644 | 10 / 11 | 0.0451 |
+| 30–80° | TSDF 0.005 / 0.06 | 1,169,405 | 206 / 1,568 | 3,538 / 3,644 | 10 / 11 | 0.0425 |
+| 300–350° | Poisson + depth trim | 1,317,807 | 1,852 / 2,339 | 4,527 / 4,535 | 25 / 25 | 0.0575 |
+| 300–350° | PCL + agreement + free-space trim | 3,009,827 | 261 / 2,339 | 4,520 / 4,535 | 25 / 25 | 0.0834 |
+| 300–350° | TSDF 0.0075 / 0.03 | 331,581 | 76 / 2,339 | 3,925 / 4,535 | 25 / 25 | 0.0414 |
+| 300–350° | TSDF 0.0075 / 0.06 | 397,845 | 47 / 2,339 | 4,267 / 4,535 | 25 / 25 | 0.0500 |
+| 300–350° | TSDF 0.005 / 0.06 | 1,182,609 | 59 / 2,339 | 4,351 / 4,535 | 25 / 25 | 0.0500 |
+
+Depth P90 uses the same measurable intersection of 10 and 25 probes across all methods. The first sector has one probe visible in both reference meshes with no TSDF intersection. Its reference P90 values differ from the preceding table, which used all 11 probes. Distances are in scene units.
+
+Widening the band at fixed voxel size increased spoke coverage from 84.7% and 86.5% to 96.4% and 94.1%. The finer grid at the wider band added 26 and 84 more spoke pixels and tripled the triangle count. Both wider-band variants kept more of the openings visible and had lower paired spoke P90 than the two controls. They also had lower spoke coverage. The wider-band 0.0075 meshes had 5,834 and 5,948 connected components, with 85.8% and 86.8% of faces in the largest component. The finer meshes had 15,648 and 16,035 components, and 85.0% and 85.2% of their faces in the largest component. TSDF remains a separate experiment. The remaining gaps and fragments should be evaluated with sector provenance at the zero crossing before deciding how to recover spoke coverage.
+
+Reproduce with the agreement-only `confirmed_ply` and its JSON report from the previous experiment. Use the same original RGB-filtered map workspace. The two other variants in the table use `--truncation 0.03` or `--voxel 0.005`, with distinct output paths.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_tsdf.py \
+    "$rgb_dir" "$confirmed_ply" "$confirmed_report" "$tsdf_ply" \
+    --voxel 0.0075 --truncation 0.06
+```
+
+The regression tests exercise sector weighting and preservation of an unobserved gap during extraction. [Tests](../../../python/test_turntable_tsdf.py)
+
+**2026-12-04. TSDF boundary recovery and free-space trim.** Kept the same confirmed input maps, voxel size 0.005, band half-width 0.06, sector-weighted distance field, and held-out views. Varied the extraction mask before Marching Cubes. All variants require a measured TSDF at every cube corner. The baseline also requires nonadjacent sector support at every corner.
+
+- **Edge corroboration** adds a cell if each sign-changing edge shares two nonadjacent sectors at both ends and at least one shared sector independently changes sign in the aggregate field's direction.
+- **Cell corroboration** also admits a single unambiguous surface within the cell when each crossing has an independent sign change and the crossings together draw support from two nonadjacent sectors. Cells with ambiguous face connections or multiple crossing loops require the original edge rule.
+- **Observed corners** allows a single sector at a corner. Ran a separate free-space trim on that mesh with the saved raw and calibrated depth maps and the one-pixel PCL edge guard. This checks each triangle against depth that is reliably farther in two nonadjacent sectors.
+
+| Held-out sector | Variant | Triangles | Opening pixels covered | Spoke pixels covered | Measurable probes | Paired depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 30–80° | Baseline TSDF | 1,169,405 | 206 / 1,568 | 3,538 / 3,644 | 10 / 11 | 0.0425 |
+| 30–80° | Edge corroboration | 1,172,559 | 206 / 1,568 | 3,540 / 3,644 | 10 / 11 | 0.0425 |
+| 30–80° | Cell corroboration | 1,177,357 | 209 / 1,568 | 3,546 / 3,644 | 10 / 11 | 0.0425 |
+| 30–80° | Observed corners | 1,841,268 | 400 / 1,568 | 3,633 / 3,644 | 11 / 11 | 0.0453 |
+| 30–80° | Observed corners + free-space trim | 1,364,641 | 155 / 1,568 | 3,617 / 3,644 | 11 / 11 | 0.0207 |
+| 300–350° | Baseline TSDF | 1,182,609 | 59 / 2,339 | 4,351 / 4,535 | 25 / 25 | 0.0500 |
+| 300–350° | Edge corroboration | 1,185,666 | 59 / 2,339 | 4,354 / 4,535 | 25 / 25 | 0.0500 |
+| 300–350° | Cell corroboration | 1,190,622 | 61 / 2,339 | 4,355 / 4,535 | 25 / 25 | 0.0500 |
+| 300–350° | Observed corners | 1,852,918 | 178 / 2,339 | 4,522 / 4,535 | 25 / 25 | 0.0500 |
+| 300–350° | Observed corners + free-space trim | 1,379,776 | 129 / 2,339 | 4,447 / 4,535 | 25 / 25 | 0.0492 |
+
+P90 in the table uses the same 10 and 25 probes across variants. Using all 11 and 25 probes shared with the trimmed Poisson and PCL meshes, observed corners plus free-space trim gives P90 of 0.0402 and 0.0492 scene units. Trimmed Poisson gives 0.0581 and 0.0575, and trimmed PCL gives 0.0765 and 0.0834. The previously missing probe at frame 12, pixel (357, 210), was recovered at depth 3.2589 against reference depth 3.3055. At the reference 3D position, five views from three angular bins contributed within the TSDF band. Their source depths lay 0.009–0.044 scene units in front of the reference along their camera axes.
+
+The strict edge rule recovered 2,358 and 2,250 cells. Cell corroboration recovered 4,687 and 4,673. Among 312,119 and 311,323 fully observed boundary cells with a sign change, 296,360 and 295,923 lacked two shared nonadjacent sectors on at least one intersected edge. Another 13,401 and 13,150 had the sector pairs but lacked a matching individual sign change. About 199,000 and 194,000 other cells had both observed signs and at least one unknown corner. These counts cover the complete reconstructed training volume. The free-space trim of the observed-corner mesh retained approximately 84% of faces in the largest connected component in each fold. Fragments and a coverage tradeoff remain. The benchmark uses two angular sectors from one recording.
+
+Reproduce from the frozen PCL depth workspaces and the previous TSDF command. Pass `--recover-boundary edge`, `--recover-boundary cell`, or `--recover-boundary observed` for the extraction comparisons. For the last table row of each sector, use its observed-corner output in the existing trim.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_tsdf.py \
+    "$rgb_dir" "$confirmed_ply" "$confirmed_report" "$observed_ply" \
+    --voxel 0.005 --truncation 0.06 --recover-boundary observed
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$observed_ply" "$trimmed_ply" \
+    --depth-space-only --match-raw-confidence "$rgb_dir" \
+    --pcl-depth-edges build/pcl_depth_edges/pcl_depth_edges
+```
+
+Tests cover recovery with single-sector corners, rejection of aggregate sign changes without direct sector evidence, and cell corroboration on a single crossing surface. The direct CLI observed mode reproduced the observed-corner control byte-for-byte on the first fold. [Tests](../../../python/test_turntable_tsdf.py)
+
+**2026-12-04. Edge-connected component cleanup after TSDF.** Used the two observed-corner meshes after the PCL-guarded free-space trim above. First replayed the RGB-only free-space test against the training maps. It removed 1,334 and 1,710 faces with identical held-out opening coverage, spoke coverage, and P90. Then grouped faces by shared edges and measured the sum of their 3D triangle areas. One shared vertex does not connect two components. Tested area cutoffs of 4, 16, and 64 times the square of the 0.005 voxel size. The largest-component control uses the greatest total surface area. Vertex locations and properties are preserved. [Component filter](../../../python/turntable_mesh_components.py) · [Tests](../../../python/test_turntable_mesh_components.py)
+
+| Held-out sector | Variant | Components | Triangles | Opening pixels covered | Spoke pixels covered |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | TSDF control | 18,839 | 1,364,641 | 155 / 1,568 | 3,617 / 3,644 |
+| 30–80° | RGB trim | 18,821 | 1,363,307 | 155 / 1,568 | 3,617 / 3,644 |
+| 30–80° | RGB trim + area ≥ 0.0001 | 1,913 | 1,267,177 | 146 / 1,568 | 3,615 / 3,644 |
+| 30–80° | RGB trim + area ≥ 0.0004 | 432 | 1,228,906 | 136 / 1,568 | 3,607 / 3,644 |
+| 30–80° | RGB trim + area ≥ 0.0016 | 100 | 1,197,873 | 129 / 1,568 | 3,593 / 3,644 |
+| 30–80° | RGB trim + largest | 1 | 1,133,778 | 128 / 1,568 | 3,591 / 3,644 |
+| 300–350° | TSDF control | 18,580 | 1,379,776 | 129 / 2,339 | 4,447 / 4,535 |
+| 300–350° | RGB trim | 18,557 | 1,378,066 | 129 / 2,339 | 4,447 / 4,535 |
+| 300–350° | RGB trim + area ≥ 0.0001 | 1,798 | 1,283,207 | 119 / 2,339 | 4,436 / 4,535 |
+| 300–350° | RGB trim + area ≥ 0.0004 | 415 | 1,247,939 | 111 / 2,339 | 4,428 / 4,535 |
+| 300–350° | RGB trim + area ≥ 0.0016 | 100 | 1,218,244 | 111 / 2,339 | 4,409 / 4,535 |
+| 300–350° | RGB trim + largest | 1 | 1,141,272 | 111 / 2,339 | 4,378 / 4,535 |
+
+The same 11 and 25 probes stayed measurable in every variant. Frontmost depth P90 stayed at 0.0402 and 0.0492 scene units. The largest component alone still covers 83% and 86% of the pixels blocked in the TSDF control. Binary raster coverage counts any triangle intersecting the ray, including a main-component face behind a small fragment. The component filter therefore addresses detached fragments and leaves most of the opening obstruction to a separate surface audit.
+
+Mapped retained faces back to their pre-RGB component IDs. The RGB pass separated 223 and 157 faces from the original largest component. Of those, 153 and 78 entered components below the 0.0004 cutoff. Applying that cutoff directly to the TSDF control gave 432 and 412 components, with the same spoke coverage, opening coverage, and P90 as applying it after RGB. Use the direct component filter for this cleanup benchmark. These are projection measurements on two sectors of a single recording.
+
+Reproduce from the observed-corner TSDF mesh after the PCL-guarded depth trim. The area threshold is in squared scene units. Run the RGB-only command from the earlier mesh experiment as a separate control.
+
+```bash
+python3 python/turntable_mesh_components.py "$trimmed_ply" "$filtered_ply" --min-area 0.0004
+python3 python/turntable_mesh_components.py "$trimmed_ply" "$largest_ply" --largest
+```
+
+### Mixed RGB and depth free-space votes
+
+**2026-12-04.** For each face, merge the RGB and depth free-space sector masks before checking for nonadjacent 30° sectors. Each source still requires all seven face samples to pass in a single view. In the two training folds, 16,462 and 24,504 faces met the angular requirement only after merging the masks. Before component filtering, the ray audit attributed 5 and 8 fully reopened labeled pixels to those faces. It found no affected opening pixel with a removed first hit and a surviving deeper hit. Six pixels in the second fold had a removed layer behind surviving geometry. No labeled spoke pixels became uncovered in that audit.
+
+| Held-out sector | Votes before area filter | Triangles after area filter | Opening pixels covered | Spoke pixels covered | Matched depth probes | P90 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 30–80° | Depth | 1,230,204 | 136 / 1,568 | 3,607 / 3,644 | 11 / 11 | 0.0402 |
+| 30–80° | RGB and depth | 1,212,529 | 130 / 1,568 | 3,607 / 3,644 | 11 / 11 | 0.0402 |
+| 300–350° | Depth | 1,249,472 | 111 / 2,339 | 4,428 / 4,535 | 25 / 25 | 0.0492 |
+| 300–350° | RGB and depth | 1,223,240 | 100 / 2,339 | 4,428 / 4,535 | 25 / 25 | 0.0492 |
+
+Use the same observed-corner meshes and frozen RGB-filtered and calibrated depth maps from the previous holdout. Compare with `--depth-space-only`, applying the same squared-area cutoff to both outputs.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_mesh_free_space.py \
+    "$project_dir" "$calibrated_dir" "$observed_ply" "$mixed_ply" \
+    --combine-free-space --match-raw-confidence "$rgb_dir" \
+    --pcl-depth-edges build/pcl_depth_edges/pcl_depth_edges
+python3 python/turntable_mesh_components.py "$mixed_ply" "$cleaned_ply" --min-area 0.0004
+```
+
+For visual review, reconstructed the full 72-view `ssr-5` rotation with OpenMVS 2.4.0 (`8dad1e7`), using the saved poses, masks, and stereo neighbors. Depth generation used `--gpu-device cpu --max-threads 8 --fusion-mode 1 --geometric-iters 2`. Applied RGB filtering, PCL depth-map corroboration, observed-corner TSDF at voxel size 0.005 and truncation 0.06, then the mixed trim and the 0.0004 component cutoff. Confidence recalibration used `--geometric-iters 0 --postprocess-dmaps 8` on copied RGB-filtered maps. The project’s `experiments/tsdf.ply` contains 626,906 vertices and 1,148,307 triangles in 469 components. The **TSDF** tab loads that file after **Dense**. The project’s **Mesh** tab shows the geometry used by **Texture**. The full rotation supplies a visual comparison. The quantitative comparison above uses two reserved sectors from one recording. [Mixed vote test](../../../python/test_turntable_mesh_free_space.py) · [Preview test](../../../test/scene_viewer_test.dart)

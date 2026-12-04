@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
+import 'package:simple_photogrammetry_gui/utils/colmap_cameras.dart';
 import 'package:simple_photogrammetry_gui/utils/openmvs_images.dart';
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 
@@ -21,6 +22,7 @@ const _pageAssetNames = [
 ];
 
 const meshPreviewName = 'mesh.ply';
+const _tsdfMeshRelative = 'experiments/tsdf.ply';
 const denseCloudName = 'model_dense.ply';
 
 File denseCloudFile(String outputPath) =>
@@ -40,6 +42,20 @@ const _requiredPageAssets = [
 ];
 
 Map<String, List<int>>? _bundled;
+Map<String, List<int>>? _bundledColmap;
+
+const _sparseFiles = ['cameras.bin', 'images.bin', 'points3D.bin'];
+const _colmapViewerAssets = [
+  'colmap.html',
+  'project.js',
+  'project.css',
+  'component.js',
+  'main-DqNPpubC.js',
+  'viewer.css',
+  'assets/parser.worker-BJ1oNftR.js',
+  'COLMAP_LICENSE.txt',
+  'THIRD_PARTY_LICENSES.txt',
+];
 
 /// The surface mesh the scene can show before texturing. The decimated mesh
 /// is the one texturing will use. The raw surface is the fallback.
@@ -48,6 +64,12 @@ String? sceneMeshRelative(String outputPath) {
     if (File(path.join(outputPath, relative)).existsSync()) return relative;
   }
   return null;
+}
+
+String? tsdfMeshRelative(String outputPath) {
+  if (outputPath.isEmpty) return null;
+  final mesh = File(path.join(outputPath, _tsdfMeshRelative));
+  return mesh.existsSync() ? _tsdfMeshRelative : null;
 }
 
 /// True when the project has the textured mesh the scene page can open.
@@ -113,9 +135,14 @@ Future<Map<String, List<int>>> bundledSceneFiles() async {
 Future<SceneServer> startSceneViewer(
   String outputPath, {
   required bool textured,
+  bool tsdf = false,
   Map<String, List<int>>? pageFiles,
 }) async {
-  final meshRelative = textured ? null : sceneMeshRelative(outputPath);
+  final meshRelative = textured
+      ? null
+      : tsdf
+      ? tsdfMeshRelative(outputPath)
+      : sceneMeshRelative(outputPath);
   if (textured ? !texturedMeshReady(outputPath) : meshRelative == null) {
     throw StateError(
       textured ? 'The textured mesh is missing' : 'The mesh is missing',
@@ -231,8 +258,104 @@ Future<SceneServer> startDenseViewer(String outputPath) async {
     const {},
     textured: false,
     meshRelative: null,
-    denseArtifacts: artifacts,
-    denseCatalog: manifest,
+    pageAsset: 'dense.html',
+    artifacts: artifacts,
+    catalogPath: '/dense/catalog.json',
+    catalog: manifest,
+  );
+  server.listen(live._handle);
+  return live;
+}
+
+bool sparseViewerReady(File imagesFile) =>
+    path.basename(imagesFile.path) == 'images.bin' &&
+    _sparseFiles.every(
+      (name) =>
+          File(path.join(imagesFile.parent.path, name)).statSync().size > 0,
+    );
+
+Future<Map<String, List<int>>> bundledColmapViewerFiles() async {
+  final cached = _bundledColmap;
+  if (cached != null) return cached;
+  final files = <String, List<int>>{};
+  for (final name in _colmapViewerAssets) {
+    final data = await rootBundle.load('assets/colmap_viewer/$name');
+    files[name] = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+  }
+  return _bundledColmap = files;
+}
+
+/// Serves the selected binary reconstruction and its prepared source images.
+Future<SceneServer> startSparseViewer(
+  String outputPath,
+  File imagesFile,
+) async {
+  final root = await Directory(outputPath).resolveSymbolicLinks();
+  Future<bool> inside(File file) async {
+    try {
+      return await file.exists() &&
+          path.isWithin(root, await file.resolveSymbolicLinks());
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  if (!sparseViewerReady(imagesFile)) {
+    throw StateError('The binary COLMAP model is missing');
+  }
+  final artifacts = <String, File>{};
+  final model = <String, String>{};
+  for (final name in [..._sparseFiles, 'rigs.bin', 'frames.bin']) {
+    final file = File(path.join(imagesFile.parent.path, name));
+    if (await inside(file)) {
+      final url = '/colmap/model/$name';
+      artifacts[url] = file;
+      model[name] = url;
+    } else if (_sparseFiles.contains(name)) {
+      throw StateError('The COLMAP model must be inside the project');
+    }
+  }
+  final imagesPath = artifacts[model['images.bin']]!.path;
+  final views = await Isolate.run(() => readColmapPoses(File(imagesPath)));
+  final photos = <String, Map<String, String>>{};
+  final prepared = path.join(outputPath, 'temp', 'images_scaled');
+  for (final view in views) {
+    final id = view.imageId;
+    final segments = view.name.split('/');
+    if (id == null ||
+        view.name.contains('\\') ||
+        segments.any(
+          (segment) => segment.isEmpty || segment == '.' || segment == '..',
+        ) ||
+        !RegExp(
+          r'\.(png|jpe?g|webp|bmp)$',
+          caseSensitive: false,
+        ).hasMatch(view.name)) {
+      continue;
+    }
+    final image = File(path.joinAll([prepared, ...segments]));
+    if (!await inside(image)) continue;
+    final url = '/colmap/photos/$id';
+    artifacts[url] = image;
+    photos['$id'] = {'name': view.name, 'url': url};
+  }
+
+  final files = await bundledColmapViewerFiles();
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  final live = SceneServer._(
+    server,
+    outputPath,
+    files,
+    const {},
+    textured: false,
+    meshRelative: null,
+    pageAsset: 'colmap.html',
+    artifacts: artifacts,
+    catalogPath: '/colmap/catalog.json',
+    catalog: utf8.encode(jsonEncode({'model': model, 'photos': photos})),
   );
   server.listen(live._handle);
   return live;
@@ -246,9 +369,14 @@ class SceneServer {
     this._textures, {
     required this._textured,
     required this._meshRelative,
-    this._denseArtifacts,
-    this._denseCatalog,
-  });
+    String pageAsset = 'index.html',
+    Map<String, File>? artifacts,
+    String? catalogPath,
+    List<int>? catalog,
+  }) : _pageAsset = pageAsset,
+       _artifacts = artifacts,
+       _catalogPath = catalogPath,
+       _catalog = catalog;
 
   final HttpServer _server;
   final String _outputPath;
@@ -256,16 +384,18 @@ class SceneServer {
   final Set<String> _textures;
   final bool _textured;
   final String? _meshRelative;
-  final Map<String, File>? _denseArtifacts;
-  final List<int>? _denseCatalog;
+  final String _pageAsset;
+  final Map<String, File>? _artifacts;
+  final String? _catalogPath;
+  final List<int>? _catalog;
 
   Uri get page {
     return Uri(
       scheme: 'http',
       host: '127.0.0.1',
       port: _server.port,
-      path: _denseCatalog == null ? '/viewer/index.html' : '/viewer/dense.html',
-      queryParameters: _denseCatalog != null
+      path: '/viewer/$_pageAsset',
+      queryParameters: _catalogPath != null
           ? null
           : _textured
           ? const {
@@ -286,14 +416,14 @@ class SceneServer {
         return;
       }
       final urlPath = request.uri.path;
-      if (_denseCatalog != null && urlPath == '/dense/catalog.json') {
-        _sendBytes(response, _denseCatalog, ContentType.json);
+      if (urlPath == _catalogPath) {
+        _sendBytes(response, _catalog, ContentType.json);
         return;
       }
       // Uri.path preserves escaped filenames on some platforms. Match the
       // decoded segments to the allowlist, including spaces and # in photos.
-      if (_denseArtifacts != null) {
-        final file = _denseArtifacts['/${request.uri.pathSegments.join('/')}'];
+      if (_artifacts != null) {
+        final file = _artifacts['/${request.uri.pathSegments.join('/')}'];
         if (file != null && await _insideProject(file)) {
           await _sendFile(response, file);
           return;
@@ -301,7 +431,7 @@ class SceneServer {
       }
       if (urlPath.startsWith('/viewer/')) {
         final name = urlPath.substring('/viewer/'.length);
-        if (!_pageName(name)) {
+        if (!_files.containsKey(name)) {
           response.statusCode = HttpStatus.notFound;
           return;
         }
@@ -324,10 +454,6 @@ class SceneServer {
     } finally {
       await response.close();
     }
-  }
-
-  bool _pageName(String name) {
-    return _singleSegment(name) && _files.containsKey(name);
   }
 
   Future<File?> _modelFile(String name) async {

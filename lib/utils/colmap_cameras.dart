@@ -7,12 +7,19 @@ import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/utils/buffered_file_reader.dart';
 
 class ColmapPose {
-  const ColmapPose(this.name, this.cameraId, this.center, this.rotation);
+  const ColmapPose(
+    this.name,
+    this.cameraId,
+    this.center,
+    this.rotation, {
+    this.imageId,
+  });
 
   final String name;
   final int cameraId;
   final List<double> center;
   final List<List<double>> rotation;
+  final int? imageId;
 
   List<double> get forward => rotation[2];
 }
@@ -102,7 +109,14 @@ List<ColmapPose> readColmapPoses(File images) {
         final row = lines[i].trim().split(_space);
         if (row.length < 10) return const [];
         final values = row.sublist(1, 8).map(double.parse).toList();
-        poses.add(_pose(row.skip(9).join(' '), int.parse(row[8]), values));
+        poses.add(
+          _pose(
+            row.skip(9).join(' '),
+            int.parse(row[8]),
+            values,
+            imageId: int.parse(row[0]),
+          ),
+        );
       }
       return poses;
     }
@@ -125,7 +139,12 @@ List<ColmapPose> readColmapPoses(File images) {
         }
         final points = _headerCount(reader, 100000000);
         reader.skip(points * 24);
-        return _pose(utf8.decode(name), data.getUint32(60, _little), values);
+        return _pose(
+          utf8.decode(name),
+          data.getUint32(60, _little),
+          values,
+          imageId: data.getUint32(0, _little),
+        );
       });
     });
   } on Exception {
@@ -249,7 +268,12 @@ Map<int, ColmapIntrinsics> _readIntrinsics(File file) {
 }
 
 /// COLMAP stores the world-to-camera pose. The center is `-R^T t`.
-ColmapPose _pose(String name, int cameraId, List<double> values) {
+ColmapPose _pose(
+  String name,
+  int cameraId,
+  List<double> values, {
+  required int imageId,
+}) {
   var qw = values[0];
   var qx = values[1];
   var qy = values[2];
@@ -288,5 +312,5 @@ ColmapPose _pose(String name, int cameraId, List<double> values) {
   if (!center.every((value) => value.isFinite)) {
     throw const FormatException('Invalid camera position');
   }
-  return ColmapPose(name, cameraId, center, rotation);
+  return ColmapPose(name, cameraId, center, rotation, imageId: imageId);
 }

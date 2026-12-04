@@ -14,6 +14,7 @@ class ProjectList extends StatelessWidget {
     required this.onNew,
     required this.onOpen,
     this.onRefresh,
+    this.onCollapse,
     this.refreshing = false,
     this.onVideo,
     this.onRename,
@@ -28,6 +29,7 @@ class ProjectList extends StatelessWidget {
   final VoidCallback onNew;
   final VoidCallback onOpen;
   final VoidCallback? onRefresh;
+  final VoidCallback? onCollapse;
   final bool refreshing;
   final VoidCallback? onVideo;
   final VoidCallback? onRename;
@@ -59,6 +61,13 @@ class ProjectList extends StatelessWidget {
                     color: cream,
                     onPressed: refreshing ? null : onRefresh,
                     icon: const Icon(Icons.refresh, size: 20),
+                  ),
+                if (onCollapse != null)
+                  IconButton(
+                    tooltip: 'Hide projects',
+                    color: cream,
+                    onPressed: onCollapse,
+                    icon: const Icon(Icons.chevron_left, size: 20),
                   ),
               ],
             ),
@@ -124,6 +133,7 @@ class ProjectList extends StatelessWidget {
                     ),
                   )
                 : ListView.builder(
+                    key: const PageStorageKey('project-list'),
                     itemCount: folders.length,
                     itemBuilder: (context, index) {
                       final folder = folders[index];

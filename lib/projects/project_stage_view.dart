@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/projects/camera_stage_view.dart';
+import 'package:simple_photogrammetry_gui/projects/colmap_camera_view.dart';
+import 'package:simple_photogrammetry_gui/projects/project_sources_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
+import 'package:simple_photogrammetry_gui/projects/project_subtabs.dart';
 import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
@@ -18,6 +21,8 @@ class ProjectStageView extends StatelessWidget {
     required this.record,
     this.imageFolder = '',
     this.toolDirectory,
+    this.onBuildColmapDatabase,
+    this.buildingColmapDatabase = false,
   });
 
   final ProjectStage stage;
@@ -25,9 +30,19 @@ class ProjectStageView extends StatelessWidget {
   final JobRecord? record;
   final String imageFolder;
   final String? toolDirectory;
+  final VoidCallback? onBuildColmapDatabase;
+  final bool buildingColmapDatabase;
 
   @override
   Widget build(BuildContext context) {
+    if (stage == ProjectStage.sources || stage == ProjectStage.masks) {
+      return ProjectSourcesView(
+        outputPath: outputPath,
+        record: record,
+        imageFolder: imageFolder,
+        showMasks: stage == ProjectStage.masks,
+      );
+    }
     if (stage == ProjectStage.dense && outputPath.isNotEmpty) {
       final cloud = denseCloudFile(outputPath).statSync();
       final archive = File(path.join(outputPath, 'temp', 'model_dense.mvs'))
@@ -46,17 +61,44 @@ class ProjectStageView extends StatelessWidget {
         );
       }
     }
-    if (stage == ProjectStage.cameras && record != null) {
-      final images = cameraModelImagesFile(outputPath, record!);
-      if (images != null) {
-        final stat = images.statSync();
-        return CameraStageView(
-          key: ValueKey((images.path, stat.modified, stat.size)),
-          imagesFile: images.path,
-          outputFolder: outputPath,
-          sourceFolder: record!.images,
-          turntable: record!.usesTurntablePoses,
-          toolDirectory: toolDirectory,
+    if (stage == ProjectStage.cameras) {
+      final saved = record;
+      final images = saved == null
+          ? null
+          : cameraModelImagesFile(outputPath, saved);
+      final stat = images?.statSync();
+      return ProjectSubtabs(
+        key: ValueKey(outputPath),
+        labels: const ['Poses', 'COLMAP'],
+        children: [
+          if (images != null && saved != null)
+            CameraStageView(
+              key: ValueKey((images.path, stat?.modified, stat?.size)),
+              imagesFile: images.path,
+              outputFolder: outputPath,
+              sourceFolder: saved.images,
+              turntable: saved.usesTurntablePoses,
+              toolDirectory: toolDirectory,
+            )
+          else
+            _stageDescription(),
+          ColmapCameraView(
+            outputPath: outputPath,
+            record: saved,
+            imagesFile: images,
+            onBuildDatabase: images == null ? null : onBuildColmapDatabase,
+            buildingDatabase: buildingColmapDatabase,
+          ),
+        ],
+      );
+    }
+    if (stage == ProjectStage.tsdf) {
+      final preview = tsdfMeshRelative(outputPath);
+      if (preview != null) {
+        final stat = File(path.join(outputPath, preview)).statSync();
+        return SceneView.tsdf(
+          key: ValueKey((outputPath, stat.modified, stat.size)),
+          outputPath: outputPath,
         );
       }
     }
@@ -73,6 +115,10 @@ class ProjectStageView extends StatelessWidget {
         textured: stage == ProjectStage.texture,
       );
     }
+    return _stageDescription();
+  }
+
+  Widget _stageDescription() {
     final described = describeStage(
       stage: stage,
       outputPath: outputPath,
@@ -81,105 +127,17 @@ class ProjectStageView extends StatelessWidget {
     );
     final cream = HexColor('#ebdbb2');
     final muted = HexColor('#bdae93');
-    final photos =
-        (stage == ProjectStage.sources || stage == ProjectStage.masks) &&
-        described.entries.isNotEmpty;
-    final folder = stage == ProjectStage.masks
-        ? maskDirectory(outputPath)
-        : (record?.images ?? imageFolder);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
         Text(described.message, style: TextStyle(color: cream, fontSize: 16)),
         const SizedBox(height: 12),
-        if (photos)
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final name in described.entries)
-                _SourcePhoto(file: File(path.join(folder, name)), name: name),
-            ],
-          )
-        else
-          for (final entry in described.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(entry, style: TextStyle(color: muted)),
-            ),
+        for (final entry in described.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(entry, style: TextStyle(color: muted)),
+          ),
       ],
     );
   }
-}
-
-class _SourcePhoto extends StatelessWidget {
-  const _SourcePhoto({required this.file, required this.name});
-
-  final File file;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = HexColor('#bdae93');
-    return GestureDetector(
-      onTap: () => _open(context),
-      child: SizedBox(
-        width: 128,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _photo(file, width: 128, height: 96, cacheWidth: 256),
-            const SizedBox(height: 4),
-            Text(
-              name,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: muted, fontSize: 11),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _open(BuildContext context) {
-    final cream = HexColor('#ebdbb2');
-    showDialog<void>(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: HexColor('#282828'),
-        child: SizedBox(
-          width: 860,
-          height: 640,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Text(name, style: TextStyle(color: cream)),
-                const SizedBox(height: 12),
-                Expanded(child: _photo(file, fit: BoxFit.contain)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-Widget _photo(
-  File file, {
-  double? width,
-  double? height,
-  int? cacheWidth,
-  BoxFit fit = BoxFit.cover,
-}) {
-  return Image.file(
-    file,
-    width: width,
-    height: height,
-    fit: fit,
-    cacheWidth: cacheWidth,
-    errorBuilder: (context, error, stack) =>
-        Container(width: width, height: height, color: HexColor('#1d2021')),
-  );
 }

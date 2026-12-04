@@ -10,7 +10,6 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:roundcheckbox/roundcheckbox.dart';
 import 'package:simple_photogrammetry_gui/TitleBar/TitleBar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:simple_photogrammetry_gui/projects/new_project.dart';
@@ -19,10 +18,13 @@ import 'package:simple_photogrammetry_gui/projects/project_dialogs.dart';
 import 'package:simple_photogrammetry_gui/projects/video_dialog.dart';
 import 'package:simple_photogrammetry_gui/projects/project_library.dart';
 import 'package:simple_photogrammetry_gui/projects/project_list.dart';
+import 'package:simple_photogrammetry_gui/projects/project_stage_tabs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
+import 'package:simple_photogrammetry_gui/projects/project_video.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/photo_check_dialog.dart';
+import 'package:simple_photogrammetry_gui/scanningScreen/pipeline_toolbar.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/photo_check.dart';
@@ -70,6 +72,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   String status = "";
   bool _checkingPhotos = false;
+  String? _colmapBuildFolder;
 
   // Stays on screen after alignment, while later steps replace [status].
   String alignmentNote = "";
@@ -95,6 +98,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   /// Output folders shown in the list, most recently opened first.
   List<String> projects = [];
   bool _refreshingProjects = false;
+  bool _projectsHidden = false;
 
   /// Quality passed to Start. 2 is Low, 1 is Medium, 0 is High.
   int qualityLevel = 1;
@@ -267,7 +271,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       !status.contains("Failed");
 
   Future<void> _selectVideo() async {
-    if (_jobRunning || _checkingPhotos) return;
+    if (_jobRunning || _checkingPhotos || _colmapBuildFolder != null) return;
     if (!(Platform.isWindows || Platform.isMacOS || await checkZenity())) {
       _missingZenity();
       return;
@@ -414,6 +418,18 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       _needFolder(result.error!);
       return false;
     }
+    try {
+      await writeProjectVideo(
+        created,
+        videoPath: videoPath,
+        frames: result.frames,
+        durationSeconds: duration,
+        extractionFps: fps,
+      );
+    } on FileSystemException catch (failure) {
+      if (mounted) _needFolder(failure.message);
+      return false;
+    }
     return true;
   }
 
@@ -448,12 +464,13 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         busyFolder = created;
       });
       final videoArguments = [script, '--video', videoPath];
-      final run = await _runTurntableVideo(executable, [
+      final run = await _runTurntableProcess(executable, [
         ...videoArguments,
         '--analyze',
       ]);
       if (!mounted || stop) return false;
-      final analysis = parseTurnAnalysis(run.stdout as String);
+      final analysisJson = run.stdout as String;
+      final analysis = parseTurnAnalysis(analysisJson);
       if (run.exitCode != 0 || analysis == null) {
         error = _turntableVideoError(
           run,
@@ -481,7 +498,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         status = 'Saving ${indexes.length} photos…';
         busyFolder = created;
       });
-      final export = await _runTurntableVideo(executable, [
+      final export = await _runTurntableProcess(executable, [
         ...videoArguments,
         '--frames',
         indexes.join(','),
@@ -506,6 +523,13 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         }),
       );
       imported = true;
+      await writeProjectVideo(
+        created,
+        videoPath: videoPath,
+        frames: indexes.length,
+        stepDegrees: step,
+        analysisJson: analysisJson,
+      );
       return true;
     } on ProcessException catch (failure) {
       error = failure.message;
@@ -525,13 +549,14 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     }
   }
 
-  Future<ProcessResult> _runTurntableVideo(
+  Future<ProcessResult> _runTurntableProcess(
     String executable,
-    List<String> arguments,
-  ) async {
+    List<String> arguments, {
+    bool videoImport = true,
+  }) async {
     final process = await Process.start(executable, arguments);
     widget.model.runningProcesses.add(process);
-    if (stop || !mounted) process.kill();
+    if (!mounted || (videoImport && stop)) process.kill();
     try {
       final stdout = process.stdout
           .transform(const Utf8Decoder(allowMalformed: true))
@@ -547,6 +572,51 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       );
     } finally {
       widget.model.runningProcesses.remove(process);
+    }
+  }
+
+  Future<void> _buildColmapDatabase(String folder, String tools) async {
+    if (_jobRunning || _checkingPhotos || _colmapBuildFolder != null) return;
+    setState(() => _colmapBuildFolder = folder);
+    try {
+      final python = findRembgPython(
+        windows: Platform.isWindows,
+        toolDirectory: tools,
+        currentDirectory: Directory.current.path,
+        pathVariable: Platform.environment['PATH'],
+      );
+      if (python.executable == null) {
+        if (mounted) _needFolder(missingRembgMessage(python.looked));
+        return;
+      }
+      final colmap = Platform.isWindows
+          ? path.join(
+              (await getApplicationSupportDirectory()).path,
+              'colmap',
+              'bin',
+              'colmap.exe',
+            )
+          : path.join(tools, 'colmap');
+      final script = await rootBundle.loadString(
+        'python/turntable_colmap_features.py',
+      );
+      if (!mounted) return;
+      final result = await _runTurntableProcess(python.executable!, [
+        '-c',
+        script,
+        folder,
+        '--colmap',
+        colmap,
+      ], videoImport: false);
+      if (mounted && result.exitCode != 0) {
+        _needFolder(
+          _turntableVideoError(result, 'Could not build the COLMAP database.'),
+        );
+      }
+    } catch (error) {
+      if (mounted) _needFolder('Could not build the COLMAP database. $error');
+    } finally {
+      if (mounted) setState(() => _colmapBuildFolder = null);
     }
   }
 
@@ -618,247 +688,44 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
             backgroundColor: HexColor("#282828"),
             body: Column(
               children: [
-                Column(
-                  children: [
-                    TitleBar(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Align(
-                          alignment: Alignment.topLeft,
-                          child: GestureDetector(
-                            onTap: _openSettings,
-                            child: Container(
-                              color: Colors.transparent,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Icon(
-                                  Icons.settings,
-                                  color: HexColor("#ebdbb2"),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: GestureDetector(
-                            onTap: _openAbout,
-                            child: Container(
-                              color: Colors.transparent,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Icon(
-                                  Icons.info_outline,
-                                  color: HexColor("#ebdbb2"),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                const TitleBar(),
+                PipelineToolbar(
+                  onSettings: _openSettings,
+                  onAbout: _openAbout,
+                  actions: _pipelineActions(running),
                 ),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(width: 260, child: _projectList(running)),
-                      Expanded(
-                        child: Stack(
-                          children: [
-                            Column(
-                              children: [
-                                Expanded(
-                                  child: isDownloadingDependencies
-                                      ? Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              CircularProgressIndicator(
-                                                color: HexColor("#458588"),
-                                              ),
-                                              Text(
-                                                "downloading dependencies...",
-                                                style: TextStyle(
-                                                  color: HexColor("#ebdbb2"),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : outputFolder == ''
-                                      ? Center(
-                                          child: Text(
-                                            'Select a project, or open a folder.',
-                                            style: TextStyle(
-                                              color: HexColor('#ebdbb2'),
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                        )
-                                      : Stack(
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 8.0,
-                                              ),
-                                              child: Column(
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      running
-                                                          ? const SizedBox.shrink()
-                                                          : _jobActions(),
-                                                      running
-                                                          ? TextButton(
-                                                              onPressed: () async {
-                                                                widget.model.showAlert(
-                                                                  colorScheme,
-                                                                  context,
-                                                                  "Really Stop?",
-                                                                  [
-                                                                    TextButton(
-                                                                      onPressed: () {
-                                                                        Navigator.pop(
-                                                                          context,
-                                                                        );
-                                                                        stop =
-                                                                            true;
-                                                                        status =
-                                                                            "";
-                                                                        widget
-                                                                            .model
-                                                                            .stop(
-                                                                              this,
-                                                                            );
-                                                                        setState(
-                                                                          () {},
-                                                                        );
-                                                                      },
-                                                                      child: Text(
-                                                                        "Yes",
-                                                                        style: TextStyle(
-                                                                          color:
-                                                                              HexColor(
-                                                                                "#ebdbb2",
-                                                                              ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    TextButton(
-                                                                      onPressed: () {
-                                                                        setState(
-                                                                          () {},
-                                                                        );
-                                                                      },
-                                                                      child: Text(
-                                                                        "No",
-                                                                        style: TextStyle(
-                                                                          color:
-                                                                              HexColor(
-                                                                                "#ebdbb2",
-                                                                              ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                );
-                                                              },
-                                                              style: ButtonStyle(
-                                                                backgroundColor: MaterialStateProperty.resolveWith((
-                                                                  states,
-                                                                ) {
-                                                                  if (states.contains(
-                                                                    MaterialState
-                                                                        .pressed,
-                                                                  )) {
-                                                                    return colorScheme
-                                                                        .errorContainer;
-                                                                  }
-                                                                  return colorScheme
-                                                                      .error;
-                                                                }),
-                                                              ),
-                                                              child: Text(
-                                                                'Stop',
-                                                                style: TextStyle(
-                                                                  color: colorScheme
-                                                                      .onError,
-                                                                ),
-                                                              ),
-                                                            )
-                                                          : Container(),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(height: 8),
-                                                  Expanded(child: _stagePane()),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topRight,
+                        child: _projectsHidden
+                            ? ColoredBox(
+                                color: const Color(0xff1d2021),
+                                child: SizedBox(
+                                  width: 44,
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: IconButton(
+                                      tooltip: 'Show projects',
+                                      color: const Color(0xffebdbb2),
+                                      onPressed: () => setState(
+                                        () => _projectsHidden = false,
+                                      ),
+                                      icon: const Icon(Icons.chevron_right),
+                                    ),
+                                  ),
                                 ),
-
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    gpu_cpu_type == "cpu"
-                                        ? Container(height: 70)
-                                        : Padding(
-                                            padding: const EdgeInsets.all(20.0),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: [
-                                                RoundCheckBox(
-                                                  size: 30,
-                                                  isChecked: useGpu,
-                                                  checkedColor: HexColor(
-                                                    "#458588",
-                                                  ),
-                                                  disabledColor: HexColor(
-                                                    "#282828",
-                                                  ),
-                                                  uncheckedColor: HexColor(
-                                                    "#282828",
-                                                  ),
-                                                  checkedWidget: Icon(
-                                                    Icons.check,
-                                                    color: HexColor("#282828"),
-                                                  ),
-                                                  onTap: (selected) {
-                                                    useGpu = selected ?? true;
-                                                    setState(() {});
-                                                  },
-                                                ),
-                                                const Padding(
-                                                  padding: EdgeInsets.all(5),
-                                                ),
-                                                Text(
-                                                  'Use GPU when possible',
-                                                  style: TextStyle(
-                                                    color: HexColor("#ebdbb2"),
-                                                    fontWeight:
-                                                        FontWeight.normal,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              )
+                            : SizedBox(
+                                width: 260,
+                                child: _projectList(running),
+                              ),
                       ),
+                      Expanded(child: _projectBody()),
                     ],
                   ),
                 ),
@@ -868,6 +735,30 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         },
       ),
     );
+  }
+
+  Widget _projectBody() {
+    const cream = Color(0xffebdbb2);
+    if (isDownloadingDependencies) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(color: Color(0xff458588)),
+            Text('downloading dependencies...', style: TextStyle(color: cream)),
+          ],
+        ),
+      );
+    }
+    if (outputFolder.isEmpty) {
+      return const Center(
+        child: Text(
+          'Select a project, or open a folder.',
+          style: TextStyle(color: cream, fontSize: 16),
+        ),
+      );
+    }
+    return _stagePane();
   }
 
   void _openSettings() {
@@ -982,45 +873,29 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
-  startButtonWidget(
-    String text,
-    Color buttonColor,
-    Color buttonColorPress,
-    int qualityLevel,
-  ) {
-    return TextButton(
-      onPressed: _checkingPhotos ? null : () => _beginJob(qualityLevel),
-      style: ButtonStyle(
-        backgroundColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.pressed)) {
-            return buttonColorPress;
-          }
-          return buttonColor;
-        }),
-      ),
-      child: Text(
-        _checkingPhotos ? 'Checking the photos…' : text,
-        style: TextStyle(color: HexColor("#282828")),
-      ),
-    );
-  }
-
   Widget _projectList(bool running) {
     final selected = outputFolder.isNotEmpty;
     final missing = selected && !Directory(outputFolder).existsSync();
-    final busy = running && busyFolder == outputFolder;
+    final busy =
+        (running && busyFolder == outputFolder) ||
+        _colmapBuildFolder == outputFolder;
     final editable = selected && !busy && !missing;
     return ProjectList(
       folders: projects,
       selected: selected ? outputFolder : null,
       subtitleFor: (folder) => projectSubtitle(
         folder,
-        liveStatus: running && folder == busyFolder ? status : null,
+        liveStatus: folder == _colmapBuildFolder
+            ? 'Building COLMAP database'
+            : running && folder == busyFolder
+            ? status
+            : null,
       ),
       onSelect: (folder) => _selectProject(folder),
       onNew: _newProject,
       onOpen: _openProjectFolder,
       onRefresh: _loadProjects,
+      onCollapse: () => setState(() => _projectsHidden = true),
       refreshing: _refreshingProjects,
       onVideo: _selectVideo,
       onRename: editable ? _renameProject : null,
@@ -1029,7 +904,9 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
-  bool get _projectBusy => _jobRunning && busyFolder == outputFolder;
+  bool get _projectBusy =>
+      (_jobRunning && busyFolder == outputFolder) ||
+      _colmapBuildFolder == outputFolder;
 
   void _runScanning(
     String images,
@@ -1261,48 +1138,89 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     setState(() => photogrammetry_or_splat = true);
   }
 
-  Widget _jobActions() {
+  List<Widget> _pipelineActions(bool running) {
+    return [
+      if (running)
+        PipelineButton(
+          icon: Icons.stop_rounded,
+          label: 'Stop',
+          tone: PipelineButtonTone.danger,
+          onPressed: _confirmStop,
+        )
+      else if (outputFolder.isNotEmpty &&
+          !isDownloadingDependencies &&
+          _colmapBuildFolder == null)
+        ..._jobActions(),
+      if (gpu_cpu_type != 'cpu')
+        Tooltip(
+          message: 'Use GPU when possible',
+          child: Semantics(
+            toggled: useGpu,
+            child: PipelineButton(
+              icon: useGpu ? Icons.check_circle_outline : Icons.memory,
+              label: 'GPU',
+              onPressed: () => setState(() => useGpu = !useGpu),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _jobActions() {
     final pending = resumableJobAt(outputFolder);
     final hasJob = File(path.join(outputFolder, jobFileName)).existsSync();
     final canTexture =
         pending != null && nextJobStep(outputFolder, pending) == jobTexture;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (!canTexture)
-              startButtonWidget(
-                'Start',
-                HexColor('#458588'),
-                HexColor('#83a598'),
-                qualityLevel,
-              ),
-            if (pending != null) ...[
-              if (!canTexture) const SizedBox(width: 8),
-              _actionButton(
-                canTexture
-                    ? 'Texture the mesh'
-                    : resumeActionLabel(pending),
-                () {
-                  _beginJob(pending.quality, resume: true);
-                },
-              ),
-            ],
-            if (hasJob) ...[
-              const SizedBox(width: 8),
-              _actionButton('Start over', _startOver),
-            ],
-          ],
+    return [
+      if (!canTexture)
+        PipelineButton(
+          icon: Icons.play_arrow_rounded,
+          label: _checkingPhotos ? 'Checking the photos…' : 'Start',
+          tone: pending == null
+              ? PipelineButtonTone.primary
+              : PipelineButtonTone.standard,
+          onPressed: _checkingPhotos ? null : () => _beginJob(qualityLevel),
         ),
-        if (_masksReady())
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: _actionButton('Rebuild after masks', _rebuildAfterMasks),
-          ),
-      ],
-    );
+      if (pending != null)
+        PipelineButton(
+          icon: canTexture ? Icons.texture : Icons.play_arrow_rounded,
+          label: canTexture ? 'Texture the mesh' : resumeActionLabel(pending),
+          tone: PipelineButtonTone.primary,
+          onPressed: () => _beginJob(pending.quality, resume: true),
+        ),
+      if (hasJob)
+        PipelineButton(
+          icon: Icons.restart_alt,
+          label: 'Start over',
+          onPressed: _startOver,
+        ),
+      if (_masksReady())
+        PipelineButton(
+          icon: Icons.layers_outlined,
+          label: 'Rebuild after masks',
+          onPressed: _rebuildAfterMasks,
+        ),
+    ];
+  }
+
+  void _confirmStop() {
+    widget.model.showAlert(colorScheme, context, 'Really Stop?', [
+      PipelineButton(
+        icon: Icons.stop_rounded,
+        label: 'Yes',
+        tone: PipelineButtonTone.danger,
+        onPressed: () {
+          Navigator.pop(context);
+          widget.model.stop(this);
+        },
+      ),
+      const SizedBox(width: 8),
+      PipelineButton(
+        icon: Icons.close,
+        label: 'No',
+        onPressed: () => Navigator.pop(context),
+      ),
+    ]);
   }
 
   bool _masksReady() {
@@ -1346,14 +1264,6 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     );
   }
 
-  Widget _actionButton(String label, VoidCallback onPressed) {
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(backgroundColor: HexColor('#928374')),
-      child: Text(label, style: TextStyle(color: HexColor('#282828'))),
-    );
-  }
-
   Widget _stagePane() {
     final record = readJobFile(File(path.join(outputFolder, jobFileName)));
     final splat = photogrammetry_or_splat;
@@ -1376,13 +1286,11 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          labelColor: HexColor('#ebdbb2'),
-          unselectedLabelColor: HexColor('#bdae93'),
-          indicatorColor: HexColor('#458588'),
-          tabs: [for (final item in stages) Tab(text: stageLabel(item))],
+        ProjectStageTabs(
+          controller: _tabs!,
+          stages: stages,
+          meshing: record?.meshing ?? meshing_type,
+          turntable: turntable,
         ),
         Expanded(child: _stageBody(stage, record)),
       ],
@@ -1520,14 +1428,27 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget _stageBody(ProjectStage stage, JobRecord? record) {
     if (stage == ProjectStage.settings) return _projectSettings();
     if (stage == ProjectStage.status) return _processStatus();
+    final folder = outputFolder;
+    final String? tools = stage == ProjectStage.cameras
+        ? widget.model.toolDirectory
+        : null;
+    final buildDatabase =
+        record?.usesTurntablePoses == true &&
+        tools != null &&
+        !_jobRunning &&
+        !_checkingPhotos &&
+        !isDownloadingDependencies &&
+        _colmapBuildFolder == null;
     return ProjectStageView(
       stage: stage,
-      outputPath: outputFolder,
+      outputPath: folder,
       record: record,
       imageFolder: imageFolder,
-      toolDirectory: stage == ProjectStage.cameras
-          ? widget.model.toolDirectory
+      toolDirectory: tools,
+      onBuildColmapDatabase: buildDatabase
+          ? () => _buildColmapDatabase(folder, tools)
           : null,
+      buildingColmapDatabase: _colmapBuildFolder == folder,
     );
   }
 

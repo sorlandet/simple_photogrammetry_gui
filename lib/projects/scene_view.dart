@@ -12,15 +12,36 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// Other systems open the same page in the browser.
 class SceneView extends StatefulWidget {
   const SceneView({super.key, required this.outputPath, required this.textured})
-    : dense = false;
+    : dense = false,
+      tsdf = false,
+      sparseImages = null;
 
   const SceneView.dense({super.key, required this.outputPath})
     : dense = true,
-      textured = false;
+      tsdf = false,
+      textured = false,
+      sparseImages = null;
+
+  const SceneView.tsdf({super.key, required this.outputPath})
+    : dense = false,
+      tsdf = true,
+      textured = false,
+      sparseImages = null;
+
+  const SceneView.colmap({
+    super.key,
+    required this.outputPath,
+    required File images,
+  }) : dense = false,
+       tsdf = false,
+       sparseImages = images,
+       textured = false;
 
   final String outputPath;
   final bool textured;
   final bool dense;
+  final bool tsdf;
+  final File? sparseImages;
 
   @override
   State<SceneView> createState() => _SceneViewState();
@@ -40,12 +61,15 @@ class _SceneViewState extends State<SceneView> {
 
   Future<void> _open() async {
     try {
-      final server = widget.dense
-          ? await startDenseViewer(widget.outputPath)
-          : await startSceneViewer(
-              widget.outputPath,
-              textured: widget.textured,
-            );
+      final server = switch (widget.sparseImages) {
+        final File images => await startSparseViewer(widget.outputPath, images),
+        null when widget.dense => await startDenseViewer(widget.outputPath),
+        null => await startSceneViewer(
+          widget.outputPath,
+          textured: widget.textured,
+          tsdf: widget.tsdf,
+        ),
+      };
       if (!mounted || _closed) {
         await server.close();
         return;
