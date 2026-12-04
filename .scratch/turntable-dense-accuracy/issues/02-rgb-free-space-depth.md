@@ -384,3 +384,75 @@ python3 python/turntable_mesh_components.py "$mixed_ply" "$cleaned_ply" --min-ar
 ```
 
 For visual review, reconstructed the full 72-view `ssr-5` rotation with OpenMVS 2.4.0 (`8dad1e7`), using the saved poses, masks, and stereo neighbors. Depth generation used `--gpu-device cpu --max-threads 8 --fusion-mode 1 --geometric-iters 2`. Applied RGB filtering, PCL depth-map corroboration, observed-corner TSDF at voxel size 0.005 and truncation 0.06, then the mixed trim and the 0.0004 component cutoff. Confidence recalibration used `--geometric-iters 0 --postprocess-dmaps 8` on copied RGB-filtered maps. The project’s `experiments/tsdf.ply` contains 626,906 vertices and 1,148,307 triangles in 469 components. The **TSDF** tab loads that file after **Dense**. The project’s **Mesh** tab shows the geometry used by **Texture**. The full rotation supplies a visual comparison. The quantitative comparison above uses two reserved sectors from one recording. [Mixed vote test](../../../python/test_turntable_mesh_free_space.py) · [Preview test](../../../test/scene_viewer_test.dart)
+
+### COLMAP advancing front with OpenMVS visibility
+
+**2026-12-05.** Fed both archived RGB-only holdout clouds (`prior4-rgb.ply`) to COLMAP 4.2.1 advancing front, with both visibility passes enabled or disabled. The Poisson + SurfaceTrimmer controls above use the same clouds. The converter preserves point order, XYZ, RGB, and normals and writes OpenMVS view provenance to `fused.ply.vis`. OpenMVS lists use the training image import order. COLMAP expects positions in `RegImageIds()` for the loaded sparse reconstruction, which the native helper reads directly. The two clouds supplied 621,143 and 635,664 rays, exclusively from training cameras. The runs used the defaults `max_edge_length=1` and `visibility_ray_trim_offset=0.1` in scene units. The visibility runs took about 14 seconds each on the M4 Max. [Workspace converter](../experiments/advancing-front/prepare_advancing_front.py) · [COLMAP implementation](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/mvs/advancing_front_meshing.cc#L283-L357)
+
+| Holdout | Mesh | Triangles | Opening pixels occupied | Spoke pixels covered | Depth P90, scene units |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | Poisson + SurfaceTrimmer | 1,516,362 | 1,568 / 1,568 | 3,644 / 3,644 | 0.0715 |
+| 30–80° | Advancing front | 315,716 | 1,299 / 1,568 | 3,640 / 3,644 | 0.0930 |
+| 30–80° | Advancing front + visibility | 305,078 | 1,000 / 1,568 | 3,638 / 3,644 | 0.0666 |
+| 300–350° | Poisson + SurfaceTrimmer | 1,548,520 | 2,309 / 2,339 | 4,535 / 4,535 | 0.0575 |
+| 300–350° | Advancing front | 328,997 | 1,586 / 2,339 | 4,497 / 4,535 | 0.0677 |
+| 300–350° | Advancing front + visibility | 316,671 | 1,202 / 2,339 | 4,444 / 4,535 | 0.0677 |
+
+Rasterized the frontmost surface in each 640 × 360 annotated holdout view, using the saved pinhole poses and sampling through pixel centers. Counted intersections in the spoke and opening polygons. For P90, sampled the rounded source coordinates of the same 11 and 25 independent tracks and compared the frontmost surface to the stored triangulated depths. All probes were measurable in all three meshes. Visibility filtering removed 299 and 384 occupied opening pixels compared with advancing front alone. The earlier TSDF plus mixed free-space pass on the same holdouts used depth maps as input and still achieved lower opening occupancy (130 and 100 pixels) and depth P90 (0.0402 and 0.0492). [TSDF results](#mixed-rgb-and-depth-free-space-votes)
+
+The application uses the Bundler export's `order.list.txt` for the registered image order. The exporter and mesher on COLMAP 4.2.1 enumerate images using `RegImageIds()` on the same sparse workspace. Bundler avoids a build-time dependency on COLMAP headers. For OpenMVS, use the actual image record order, preferring binary when both formats are present. [Application converter](../../../python/turntable_advancing_front.py) · [COLMAP Bundler order](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/scene/reconstruction_io.cc#L297-L335)
+
+Set `holdout_dir` to the output of the RGB filtering experiment above and `mesh_run` to a fresh folder with an existing parent directory. Run this for each RGB-filtered holdout.
+
+```sh
+scripts=.scratch/turntable-dense-accuracy/experiments/advancing-front
+python3 "$scripts/prepare_advancing_front.py" "$holdout_dir/prior4-rgb.ply" \
+  "$holdout_dir" "$mesh_run"
+for visibility in 0 1; do
+  colmap advancing_front_mesher --input_path "$mesh_run" \
+    --output_path "$mesh_run/front-$visibility.ply" \
+    --AdvancingFrontMeshing.num_threads 4 \
+    --AdvancingFrontMeshing.visibility_filtering "$visibility" \
+    --AdvancingFrontMeshing.visibility_post_filtering "$visibility"
+done
+```
+
+**Application integration.** **Mesh → Advancing front** reuses a completed turntable Dense cloud and displays its mesh beside the existing pipeline surface. The application script built 555,679 triangles from the full 72-view `ssr-5` Dense cloud. The preview becomes unavailable after the Dense cloud changes and can then be rebuilt. [Mesh preview test](../../../test/scene_viewer_test.dart)
+
+### Five-spoke symmetry on the saved Dense cloud
+
+Held out each spatial spoke in turn and rotated the four donor sectors onto the same XY grid. Used the original Dense +Z axis and a phase of 8.8°, estimated from the RGB spoke polygons in frame 10 on the plane `z = 0.12`. The selected face band spans radii `0.33–0.65` and axial coordinates `0.02–0.23` in scene units. It excludes the central bolt pattern and outer flange. Each physical spoke can contribute one median depth per cell. Accept a height when at least three donor votes span at most 0.035 scene units. For augmentation, use only cells with no points in the selected band of the held-out sector.
+
+With 0.01-unit cells, the initial rule produced predictions with measurable target depth in 303 of 7,839 observed cells across the five folds, with axial P90 ranging from 0.0382 to 0.0466 scene units. In the simulated central gap (`r = 0.40–0.62`, within 8° of the spoke center), all 155 reference cells had points in at least three donor sectors. Depth spread left fewer than three admissible votes in every reference cell. Doubling the pitch to 0.02 also left the central gap unsupported.
+
+The upper-layer variant uses the uppermost half-tolerance band in ambiguous cells and requires two points in that band. It predicted the depth of 587 of 1,157 reference cells in the simulated gap (50.7%). The axial P90 across the five gaps ranged from 0.0329 to 0.0456. Each variant defines the eligible reference depths by its own layer rule. The folds measure spatial predictability within the same reconstruction.
+
+For real additions, projected the baseline and augmented clouds onto five annotated RGB views at 640 × 360 using the same 1.5 px occupancy radius. All variants occupied the baseline's 6,978 of 6,978 spoke pixels. Used 22 other images for BRIA-seeded RGB free-space vetoes and reserved frame 10 separately for the phase. The 36° control applied that fixed rotation to the same number of proposed points from each variant. The measured window count includes any projected point within the pixel radius.
+
+| Variant | Proposed points added | Occupied opening pixels out of 3,356 |
+| --- | ---: | ---: |
+| Dense baseline | 0 | 2,912 |
+| Symmetry, 0.01-unit grid | 245 | 2,936 |
+| Symmetry, 0.01-unit grid + RGB veto | 233 | 2,936 |
+| Same fine-grid points shifted by 36° | 245 | 2,917 |
+| Symmetry, 0.02-unit grid + RGB veto | 46 | 2,912 |
+| Upper-layer symmetry | 308 | 2,943 |
+| Upper-layer symmetry + RGB veto | 293 | 2,939 |
+
+Use the upper-layer prediction as a diagnostic for gaps on known spoke surfaces. An automatic fill needs a positive face-surface check or correspondence at the candidate position in addition to background rejection. [Experiment and tests](../experiments/spoke-symmetry/)
+
+Reproduce from the repository root with NumPy, OpenCV, and SciPy:
+
+```sh
+suite=.scratch/turntable-dense-accuracy
+PYTHONPATH=python python3 python/turntable_spoke_symmetry.py \
+  "$project_dir" "$new_output_dir" \
+  "$suite/ssr-5-sector-annotations.json" "$suite/ssr-5-sector-300-annotations.json" \
+  --phase 8.8 --phase-frame frame_0010.png --pitch 0.01 --tolerance 0.035 \
+  --radius 0.33 0.65 --axial 0.02 0.23 --front-layer
+PYTHONPATH=python python3 -m unittest discover -s "$suite/experiments/spoke-symmetry"
+```
+
+**Application integration.** **Dense → Wheel analysis → Check five-spoke symmetry** estimates the phase from occupied Dense cells in two radial bands. The reported folds are conditional on that shared phase. It displays the simulated-gap results and stores candidate PLYs with a separate RGB-veto result when the matching RGB workspace is available. [Application entry point](../../../python/turntable_wheel_analysis.py)
+
+The macOS application's bundled runner processed the original `ssr-5` cloud with an automatic phase of 6.68°. It predicted 522 of 1,102 eligible cells in the simulated gaps and retained 282 of 304 proposals after the RGB veto. This run uses the automatic phase and scaled crop. The manually phased run above supplies the independently annotated RGB comparison.

@@ -23,6 +23,7 @@ const _pageAssetNames = [
 
 const meshPreviewName = 'mesh.ply';
 const _tsdfMeshRelative = 'experiments/tsdf.ply';
+const _advancingFrontMeshRelative = 'temp/advancing_front.ply';
 const denseCloudName = 'model_dense.ply';
 
 File denseCloudFile(String outputPath) =>
@@ -70,6 +71,33 @@ String? tsdfMeshRelative(String outputPath) {
   if (outputPath.isEmpty) return null;
   final mesh = File(path.join(outputPath, _tsdfMeshRelative));
   return mesh.existsSync() ? _tsdfMeshRelative : null;
+}
+
+File _denseSparseImages(String outputPath) {
+  final directory = path.join(outputPath, 'temp', 'dense', 'sparse');
+  final binary = File(path.join(directory, 'images.bin'));
+  return binary.existsSync()
+      ? binary
+      : File(path.join(directory, 'images.txt'));
+}
+
+bool advancingFrontInputsReady(String outputPath) =>
+    outputPath.isNotEmpty &&
+    denseCloudFile(outputPath).statSync().size > 0 &&
+    _denseSparseImages(outputPath).statSync().size > 0;
+
+String? advancingFrontMeshRelative(String outputPath) {
+  if (!advancingFrontInputsReady(outputPath)) return null;
+  final mesh = File(path.join(outputPath, _advancingFrontMeshRelative))
+      .statSync();
+  if (mesh.size <= 0 ||
+      mesh.modified.isBefore(denseCloudFile(outputPath).lastModifiedSync()) ||
+      mesh.modified.isBefore(
+        _denseSparseImages(outputPath).lastModifiedSync(),
+      )) {
+    return null;
+  }
+  return _advancingFrontMeshRelative;
 }
 
 /// True when the project has the textured mesh the scene page can open.
@@ -136,10 +164,18 @@ Future<SceneServer> startSceneViewer(
   String outputPath, {
   required bool textured,
   bool tsdf = false,
+  bool advancingFront = false,
+  File? rimMesh,
   Map<String, List<int>>? pageFiles,
 }) async {
-  final meshRelative = textured
+  final meshRelative = rimMesh != null
+      ? (rimMesh.existsSync()
+            ? path.relative(rimMesh.path, from: outputPath)
+            : null)
+      : textured
       ? null
+      : advancingFront
+      ? advancingFrontMeshRelative(outputPath)
       : tsdf
       ? tsdfMeshRelative(outputPath)
       : sceneMeshRelative(outputPath);

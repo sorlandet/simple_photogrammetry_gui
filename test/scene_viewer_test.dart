@@ -38,6 +38,32 @@ map_bump bump.png
     expect(texturedMeshReady(root.path), isFalse);
   });
 
+  test('the rim preview serves its own generated PLY', () async {
+    final root = Directory.systemTemp.createTempSync('spg-rim-preview-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final pipeline = File(path.join(root.path, 'temp', 'model_surface.ply'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('pipeline surface');
+    final profile =
+        File(path.join(root.path, 'temp', 'wheel_analysis', 'rim.ply'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('fitted rim');
+    final server = await startSceneViewer(
+      root.path,
+      textured: false,
+      rimMesh: profile,
+      pageFiles: _page(),
+    );
+    addTearDown(server.close);
+    expect(
+      utf8.decode(
+        (await http(server.page.replace(path: '/model/mesh.ply'))).body,
+      ),
+      'fitted rim',
+    );
+    expect(pipeline.readAsStringSync(), 'pipeline surface');
+  });
+
   test('the scene page and the textured mesh are the only responses', () async {
     final root = Directory.systemTemp.createTempSync('spg-scene-');
     final outside = Directory.systemTemp.createTempSync('spg-scene-out-');
@@ -187,6 +213,35 @@ map_bump bump.png
         tsdf.readAsBytesSync(),
       );
       expect(regular.readAsBytesSync(), [1]);
+    },
+  );
+
+  test(
+    'advancing front gets its own mesh preview and expires when Dense changes',
+    () async {
+      final root = Directory.systemTemp.createTempSync('spg-advancing-front-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      File save(String name, int value) =>
+          File(path.join(root.path, 'temp', name))
+            ..createSync(recursive: true)
+            ..writeAsBytesSync([value]);
+      final cloud = save('model_dense.ply', 1);
+      save('dense/sparse/images.bin', 2);
+      final primary = save('model_surface.ply', 3);
+      save('advancing_front.ply', 4);
+      final server = await startSceneViewer(
+        root.path,
+        textured: false,
+        advancingFront: true,
+        pageFiles: _page(),
+      );
+      addTearDown(server.close);
+      expect((await http(server.page.replace(path: '/model/mesh.ply'))).body, [
+        4,
+      ]);
+      expect(primary.readAsBytesSync(), [3]);
+      cloud.setLastModifiedSync(DateTime.now().add(const Duration(seconds: 1)));
+      expect(advancingFrontMeshRelative(root.path), isNull);
     },
   );
 

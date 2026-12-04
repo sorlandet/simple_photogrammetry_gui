@@ -7,7 +7,9 @@ import 'package:simple_photogrammetry_gui/projects/project_photo_gallery.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/refined_turntable_project.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
+import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _cream = Color(0xffebdbb2);
@@ -21,6 +23,10 @@ class ColmapCameraView extends StatelessWidget {
     required this.imagesFile,
     this.onBuildDatabase,
     this.buildingDatabase = false,
+    this.onRefinePoses,
+    this.onStartRefinedProject,
+    this.refiningPoses = false,
+    this.startingRefinedProject = false,
   });
 
   final String outputPath;
@@ -28,6 +34,10 @@ class ColmapCameraView extends StatelessWidget {
   final File? imagesFile;
   final VoidCallback? onBuildDatabase;
   final bool buildingDatabase;
+  final VoidCallback? onRefinePoses;
+  final VoidCallback? onStartRefinedProject;
+  final bool refiningPoses;
+  final bool startingRefinedProject;
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +69,31 @@ class ColmapCameraView extends StatelessWidget {
             ),
           ),
     ].where((file) => file.existsSync()).toList();
+    final poseReport = _readReport(activeRefinedPoseReport(outputPath));
+    final rimGeometry = poseReport?['method'] == 'rim_geometry';
+    final refined = refinedTurntablePosesReady(outputPath)
+        ? _readReport(
+            File(path.join(refinedCameraDirectory(outputPath), 'report.json')),
+          )
+        : null;
+    final canRefine =
+        report != null &&
+        images != null &&
+        sparseViewerReady(images) &&
+        File(path.join(outputPath, turntableCaptureFileName)).existsSync() &&
+        (poseReport == null || rimGeometry);
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        if (poseReport != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              rimGeometry ? 'Active poses · fitted rim geometry' : 'Active poses · COLMAP guided matching and shared-axis adjustment',
+              style: const TextStyle(color: _cream),
+            ),
+          ),
         if (databaseReady) ...[
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -120,6 +151,36 @@ class ColmapCameraView extends StatelessWidget {
               ),
             ),
           ),
+        ],
+        if (canRefine) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: refined == null
+                  ? onRefinePoses
+                  : onStartRefinedProject,
+              style: OutlinedButton.styleFrom(foregroundColor: _cream),
+              icon: const Icon(Icons.tune),
+              label: Text(
+                refined == null
+                    ? refiningPoses
+                          ? 'Refining turntable poses…'
+                          : 'Refine turntable poses'
+                    : startingRefinedProject
+                    ? 'Preparing refined project…'
+                    : 'Reconstruct with refined poses',
+              ),
+            ),
+          ),
+          if (refined != null)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'Guided matching · 4 px · opens a separate reconstruction project',
+                style: TextStyle(color: _muted),
+              ),
+            ),
         ],
         if (report != null) ...[
           const SizedBox(height: 12),

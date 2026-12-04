@@ -1,15 +1,42 @@
 """Exercise the constrained solver on a scene with a known camera offset."""
 
+from pathlib import Path
+import sqlite3
+import tempfile
 import unittest
 
 import numpy as np
 
-from axis_ba import AxisOrbit, bundle, project_points
 from compare import held_out_observations
+from turntable_axis import AxisOrbit, bundle, load_matches, project_points
 from score_dense import transfer_error
 
 
 class AxisBundleAdjustmentTest(unittest.TestCase):
+    def test_loads_verified_matches_from_the_selected_database_by_image_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / 'guided.db'
+            with sqlite3.connect(database) as db:
+                db.executescript('''
+                    CREATE TABLE images (image_id, name);
+                    CREATE TABLE keypoints (image_id, rows, cols, data);
+                    CREATE TABLE two_view_geometries (pair_id, rows, data);
+                    INSERT INTO images VALUES (7, 'back.png'), (11, 'front.png');
+                ''')
+                db.executemany('INSERT INTO keypoints VALUES (?, 1, 2, ?)', [
+                    (7, np.array([23., 34.], dtype='<f4').tobytes()),
+                    (11, np.array([12., 21.], dtype='<f4').tobytes()),
+                ])
+                db.execute('INSERT INTO two_view_geometries VALUES (?, 1, ?)', (
+                    7 * 2147483647 + 11, np.array([0, 0], dtype='<u4').tobytes(),
+                ))
+
+            coordinates, [(first, second, matches)] = load_matches(database, ['front.png', 'back.png'])
+            self.assertEqual((first, second), (1, 0))
+            np.testing.assert_array_equal(matches, [[0, 0]])
+            np.testing.assert_array_equal(coordinates[first], [[23., 34.]])
+            np.testing.assert_array_equal(coordinates[second], [[12., 21.]])
+
     def test_recovers_shared_pose_offset_without_changing_angular_steps(self):
         rng = np.random.default_rng(24)
         theta = np.deg2rad(np.arange(0, 360, 20))

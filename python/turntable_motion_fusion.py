@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+from enum import IntEnum
 import json
 from pathlib import Path
 import shutil
@@ -45,31 +46,57 @@ class View:
     foreground: np.ndarray
 
 
+class MotionRejection(IntEnum):
+    PASSED = 0
+    PATH = 1
+    SOURCE = 2
+    TEXTURE = 3
+    CYCLE = 4
+    FOREGROUND = 5
+    PHOTOMETRIC = 6
+    EPIPOLAR = 7
+    FRUSTUM = 8
+    OCCLUSION_OR_UNKNOWN = 9
+
+
 def _remap(image, locations, mode=cv2.INTER_LINEAR):
     return cv2.remap(image, locations, None, mode, borderMode=cv2.BORDER_CONSTANT)
 
 
-def _flow_endpoint(start, sequence, views, flows, grid):
+def _retain(valid, keep, rejections, reason):
+    if rejections is not None:
+        rejections[valid & ~keep] = reason
+    valid &= keep
+
+
+def _flow_endpoint(start, sequence, views, flows, grid, rejections=None):
     """Track only through contiguous input frames, with cycle and patch checks."""
     locations = grid.copy()
     valid = (views[start].foreground != 0) & (views[start].depth > 0)
+    if rejections is not None:
+        rejections[~valid] = MotionRejection.SOURCE
     gray = views[start].gray.astype(np.float32) / 255
-    valid &= cv2.cornerMinEigenVal(gray, blockSize=5) >= .00008
+    _retain(valid, cv2.cornerMinEigenVal(gray, blockSize=5) >= .00008,
+            rejections, MotionRejection.TEXTURE)
     for left, right in zip(sequence, sequence[1:]):
         step = _remap(flows[left, right], locations)
         target = locations + step
         reverse = _remap(flows[right, left], target)
-        valid &= np.sum((step + reverse) ** 2, axis=2) <= .75 ** 2
-        valid &= _remap(views[right].foreground, target, cv2.INTER_NEAREST) != 0
+        _retain(valid, np.sum((step + reverse) ** 2, axis=2) <= .75 ** 2,
+                rejections, MotionRejection.CYCLE)
+        _retain(valid, _remap(views[right].foreground, target, cv2.INTER_NEAREST) != 0,
+                rejections, MotionRejection.FOREGROUND)
         warped = _remap(views[right].gray, target)
         here = _remap(views[left].gray, locations)
-        valid &= cv2.blur(cv2.absdiff(here, warped).astype(np.float32), (5, 5)) <= 12
+        _retain(valid, cv2.blur(cv2.absdiff(here, warped).astype(np.float32), (5, 5)) <= 12,
+                rejections, MotionRejection.PHOTOMETRIC)
         locations = target
     return locations, valid
 
 
-def _projection_residual(source, target, grid, endpoint, valid):
+def _projection_residual(source, target, grid, endpoint, valid, rejections=None):
     residual = np.full(source.depth.shape, np.nan, dtype=np.float32)
+    source_rows = np.flatnonzero(valid)
     pixels = grid[valid]
     rays = np.column_stack((pixels, np.ones(len(pixels)))) @ np.linalg.inv(source.intrinsics).T
     relative_rotation = target.rotation @ source.rotation.T
@@ -81,6 +108,8 @@ def _projection_residual(source, target, grid, endpoint, valid):
     line_error = np.abs(np.sum(lines[:, :2] * observed, axis=1) + lines[:, 2])
     line_norm = np.linalg.norm(lines[:, :2], axis=1)
     reliable = (line_norm > 1e-9) & (line_error <= line_norm)
+    if rejections is not None:
+        rejections.flat[source_rows[~reliable]] = MotionRejection.EPIPOLAR
 
     xyz = target_direction * source.depth[valid, None] + translation
     z = xyz[:, 2]
@@ -89,26 +118,39 @@ def _projection_residual(source, target, grid, endpoint, valid):
     height, width = target.depth.shape
     inside = ((z > 0) & (projected[:, 0] >= 0) & (projected[:, 0] < width - 1) &
               (projected[:, 1] >= 0) & (projected[:, 1] < height - 1))
+    if rejections is not None:
+        rejections.flat[source_rows[reliable & ~inside]] = MotionRejection.FRUSTUM
     idx = np.flatnonzero(reliable & inside)
     x, y = np.rint(projected[idx]).astype(np.int32).T
     target_depth = target.depth[y, x]
     # A closer surface may occlude the source point. Skip unknown target depths too.
     visible = (target_depth > 0) & (z[idx] <= 1.02 * target_depth)
+    if rejections is not None:
+        rejections.flat[source_rows[idx[~visible]]] = MotionRejection.OCCLUSION_OR_UNKNOWN
     idx = idx[visible]
     delta = np.linalg.norm(projected[idx] - observed[idx], axis=1)
-    residual.ravel()[np.flatnonzero(valid)[idx]] = delta
+    residual.ravel()[source_rows[idx]] = delta
     return residual
 
 
-def _direction_residual(index, direction, views, flows, grid):
+def _direction_residual(index, direction, views, flows, grid, rejections=None):
     sequence = [index + offset * direction for offset in range(5)]
     if not all((left, right) in flows for left, right in zip(sequence, sequence[1:])):
+        if rejections is not None:
+            rejections.fill(MotionRejection.PATH)
         return np.full(views[index].depth.shape, np.nan, dtype=np.float32)
-    endpoint, valid = _flow_endpoint(index, sequence, views, flows, grid)
-    return _projection_residual(views[index], views[sequence[-1]], grid, endpoint, valid)
+    endpoint, valid = _flow_endpoint(index, sequence, views, flows, grid, rejections)
+    return _projection_residual(views[index], views[sequence[-1]], grid, endpoint, valid, rejections)
 
 
-def prepare_motion_fusion(source, output, *, reject_strong=False):
+def motion_diagnostics(index, direction, views, flows, grid):
+    """Return the residual and first rejection for each pixel in one direction."""
+    rejections = np.zeros(views[index].depth.shape, dtype=np.uint8)
+    residual = _direction_residual(index, direction, views, flows, grid, rejections)
+    return residual, rejections
+
+
+def load_motion_inputs(source):
     split = json.loads((source / 'split.json').read_text())
     training = set(split['training'])
     if training & set(split['held_out']):
@@ -149,6 +191,11 @@ def prepare_motion_fusion(source, output, *, reject_strong=False):
 
     grid = np.stack(np.meshgrid(np.arange(depth_shape[1], dtype=np.float32),
                                 np.arange(depth_shape[0], dtype=np.float32)), axis=-1)
+    return views, inputs, flows, grid
+
+
+def prepare_motion_fusion(source, output, *, reject_strong=False):
+    views, inputs, flows, grid = load_motion_inputs(source)
     output.mkdir(parents=True)
     for folder in ('dense', 'openmvs_masks'):
         (output / folder).symlink_to((source / folder).resolve(), target_is_directory=True)

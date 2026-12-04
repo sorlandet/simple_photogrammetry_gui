@@ -14,7 +14,7 @@ Hold the saved camera poses and input OpenMVS depth maps fixed in the first expe
 
 - [ ] Review the rotation-flow supervision in RotGS and the per-view angle refinement in OC-GS. Record which inputs are fixed, what the reported metrics measure, and which claims transfer to point-cloud accuracy. [RotGS, Eurographics 2026](https://doi.org/10.1111/cgf.70317) · [OC-GS, 2026 preprint](https://arxiv.org/abs/2609.31572)
 - [ ] Record the OpenMVS version, enabled depth confidence checks, and how the point cloud records contributing views. Compare the proposed motion residual with the signals already used by fusion. [OpenMVS depth-map confidence](https://github.com/cdcseacave/openMVS/blob/develop/docs/wiki/Modules.md#depth-map-confidence)
-- [ ] Reproduce the baseline with saved turntable poses. Compare ordinary and motion-weighted fusion on held-out tracks using the same depth maps. Document errors on spokes, spoke coverage, and points projected into independently confirmed background.
+- [x] Reproduce the baseline with saved turntable poses. Compare ordinary and motion-weighted fusion on held-out tracks using the same depth maps. Document errors on spokes, spoke coverage, and points projected into independently confirmed background.
 - [ ] Keep source links, assumptions, negative results, and reproducible commands in this card.
 
 ## Shared benchmark
@@ -108,4 +108,35 @@ Reproduce by preparing the two RGB control workspaces in card 02, then writing a
 
 ```bash
 OPENBLAS_NUM_THREADS=1 python3 python/turntable_motion_fusion.py "$rgb_dir" "$motion_dir" --reject-strong
+```
+
+**2026-12-05. Pixel provenance audit.** The audit of the earlier 36 frontmost probes covers 143 point-to-view references. Four references near the projected points changed confidence, and none reached zero. The OpenMVS PLY stores contributing image IDs. Its saved point is a coordinate-wise median, so the image projection can land away from the exact source pixel used during fusion. This limits the conclusion to the tested projection neighborhoods. For the next replay, capture accepted cluster members `(view ID, x, y)`, keyed by output point, in `SceneDensify.cpp`. Keep recycling at the baseline setting and confirm that the instrumented run emits the same cloud from the frozen RGB-filtered maps before examining the motion gates on those pixels. [OpenMVS fusion source](https://github.com/cdcseacave/openMVS/blob/8dad1e7/libs/MVS/SceneDensify.cpp#L2676-L2739)
+
+### Exact fusion-pixel replay on ssr-5
+
+**2026-12-05.** Recompiled only `SceneDensify.cpp` and relinked `libMVS.dylib` in a temporary folder, using the original OpenMVS 2.4.0 (`8dad1e7`) Ninja build inputs. The trace writes each retained point's input pixels in cluster order with both the local image index and the source frame ID. The two traced PLYs reproduced all **175,161** and **179,004** RGB-control vertices byte for byte. All 61 and 63 input map hashes stayed unchanged. Recomputing the coordinate-wise median from the traced depth pixels reproduced every selected point within `2e-5` scene units. [Trace build](../experiments/fusion-pixel-audit/build_trace.py) · [Replay checks](../experiments/fusion-pixel-audit/fuse_trace.py)
+
+Within 1.5 px of each held-out spoke probe on the OpenCV 640 × 360 grid, selected the frontmost point if its camera-Z was more than 2% below the triangulated reference. The paired control was the nearest point in image space with depth within 1% of the same reference. These rules picked 7 of 11 probes and 8 of 25 probes, yielding 15 distinct pairs. The holdout images and track labels only selected the audit points. All motions, confidences, and contributing pixels came from the training folds. [Point and pixel audit](../experiments/fusion-pixel-audit/audit_pixels.py)
+
+| Sector | Point group | Points | Exact contributing pixels | Four-frame paths in both directions | Valid residuals in both directions | Pixels reweighted | Pixels crossing fusion threshold |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30–80° | Too near | 7 | 26 | 26 | 3 | 3 | 0 |
+| 30–80° | Agreeing control | 7 | 25 | 20 | 1 | 0 | 0 |
+| 300–350° | Too near | 8 | 39 | 39 | 0 | 0 | 0 |
+| 300–350° | Agreeing control | 8 | 31 | 18 | 0 | 0 | 0 |
+
+The three reweighted inputs belonged to two points. Confidence remained at 0.341, 0.349, and 0.753 after weighting, above the 0.1 fusion threshold. None exceeded the 5 px contradiction threshold in both directions. For the too-near group in 30–80°, the first checks to fail most often were forward–backward consistency (27 of 52 pixel-directions) and photometric consistency (8 of 52). In 300–350°, the first failures were mostly photometric consistency (59 of 78 directions) and epipolar agreement (11 of 78). All 65 pixels in these two groups had the required contiguous input paths. Only one of the 15 near/control pairs shared a contributing view. The median angular separation between the contributing and held-out views of the near groups was 145° and 125°. This describes reach and rejection on the selected examples. A comparison of track quality across these groups also depends on their viewing angles.
+
+The first blocker for this motion gate is reliable flow on the actual contributing pixels. The current confidence curve reached only two of the 15 audited near points and left their cluster membership eligible for fusion. Test improved correspondence on these fixed pixel pairs before running another confidence or meshing sweep.
+
+Replay on macOS with the existing OpenMVS Ninja build and the original executable. For each sector, set `rgb_dir` to its frozen RGB-filtered workspace from card 02 and `gate_dir` to the archived strong-motion output. Use fresh `trace_lib` and `trace_run` paths.
+
+```sh
+scripts=.scratch/turntable-dense-accuracy/experiments/fusion-pixel-audit
+python3 -m unittest discover -s "$scripts"
+python3 "$scripts/build_trace.py" "$openmvs_build" "$trace_lib"
+python3 "$scripts/fuse_trace.py" "$rgb_dir" "$trace_run" \
+  "$SPG_OPENMVS_BIN/DensifyPointCloud" "$trace_lib"
+OPENBLAS_NUM_THREADS=1 python3 "$scripts/audit_pixels.py" "$project_dir" \
+  "$trace_run" "$gate_dir" "$trace_run/audit.json"
 ```

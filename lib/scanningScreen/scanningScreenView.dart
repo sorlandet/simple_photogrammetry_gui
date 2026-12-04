@@ -22,11 +22,13 @@ import 'package:simple_photogrammetry_gui/projects/project_stage_tabs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stage_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/projects/project_video.dart';
+import 'package:simple_photogrammetry_gui/projects/wheel_geometry_settings.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/job_resume_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/photo_check_dialog.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/pipeline_toolbar.dart';
 import 'package:simple_photogrammetry_gui/scanningScreen/result_actions.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/refined_turntable_project.dart';
 import 'package:simple_photogrammetry_gui/utils/photo_check.dart';
 import 'package:simple_photogrammetry_gui/about/about_dialog.dart';
 import 'package:simple_photogrammetry_gui/about/tool_versions.dart';
@@ -38,6 +40,8 @@ import 'package:simple_photogrammetry_gui/utils/dense_progress.dart';
 import 'package:simple_photogrammetry_gui/utils/result_files.dart';
 import 'package:simple_photogrammetry_gui/utils/turntable_masks.dart';
 import 'package:simple_photogrammetry_gui/utils/video_frames.dart';
+import 'package:simple_photogrammetry_gui/utils/wheel_analysis.dart';
+import 'package:simple_photogrammetry_gui/utils/wheel_geometry.dart';
 import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
@@ -45,6 +49,29 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:path/path.dart' as path;
 import 'package:window_manager/window_manager.dart';
+
+enum _ProjectWork {
+  database('Building COLMAP database', 'Could not build the COLMAP database.'),
+  refine('Refining turntable poses', 'Could not refine the turntable poses.'),
+  rimGeometry(
+    'Fitting rim geometry',
+    'Could not fit the rim geometry to the masks.',
+  ),
+  refinedProject(
+    'Preparing refined project',
+    'Could not prepare the refined project.',
+  ),
+  advancingFront(
+    'Building advancing front',
+    'Could not build the advancing front mesh.',
+  ),
+  rimProfile('Analyzing rim profile', 'Could not analyze the rim profile.'),
+  spokeSymmetry('Checking spoke symmetry', 'Could not check spoke symmetry.');
+
+  const _ProjectWork(this.status, this.failure);
+  final String status;
+  final String failure;
+}
 
 class ScanningScreenView extends StatefulWidget {
   late var model;
@@ -72,7 +99,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   String status = "";
   bool _checkingPhotos = false;
-  String? _colmapBuildFolder;
+  ({String folder, _ProjectWork work})? _projectWork;
 
   // Stays on screen after alignment, while later steps replace [status].
   String alignmentNote = "";
@@ -271,7 +298,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
       !status.contains("Failed");
 
   Future<void> _selectVideo() async {
-    if (_jobRunning || _checkingPhotos || _colmapBuildFolder != null) return;
+    if (!_canStartProjectWork) return;
     if (!(Platform.isWindows || Platform.isMacOS || await checkZenity())) {
       _missingZenity();
       return;
@@ -575,9 +602,23 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     }
   }
 
-  Future<void> _buildColmapDatabase(String folder, String tools) async {
-    if (_jobRunning || _checkingPhotos || _colmapBuildFolder != null) return;
-    setState(() => _colmapBuildFolder = folder);
+  bool get _canStartProjectWork =>
+      !_jobRunning &&
+      !_checkingPhotos &&
+      !isDownloadingDependencies &&
+      _projectWork == null;
+
+  Future<void> _runProjectPythonTool(
+    String folder,
+    String tools,
+    _ProjectWork work,
+    String entry, {
+    List<String> modules = const [],
+    List<String>? arguments,
+  }) async {
+    if (!_canStartProjectWork) return;
+    setState(() => _projectWork = (folder: folder, work: work));
+    Directory? scripts;
     try {
       final python = findRembgPython(
         windows: Platform.isWindows,
@@ -589,34 +630,77 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         if (mounted) _needFolder(missingRembgMessage(python.looked));
         return;
       }
-      final colmap = Platform.isWindows
-          ? path.join(
-              (await getApplicationSupportDirectory()).path,
-              'colmap',
-              'bin',
-              'colmap.exe',
-            )
-          : path.join(tools, 'colmap');
-      final script = await rootBundle.loadString(
-        'python/turntable_colmap_features.py',
-      );
+      final toolArguments =
+          arguments ??
+          [
+            '--colmap',
+            Platform.isWindows
+                ? path.join(
+                    (await getApplicationSupportDirectory()).path,
+                    'colmap',
+                    'bin',
+                    'colmap.exe',
+                  )
+                : path.join(tools, 'colmap'),
+          ];
+      scripts = await Directory.systemTemp.createTemp('photogrammetry-');
+      for (final name in [entry, ...modules]) {
+        final script = await rootBundle.loadString('python/$name');
+        await File(path.join(scripts.path, name)).writeAsString(script);
+      }
       if (!mounted) return;
       final result = await _runTurntableProcess(python.executable!, [
-        '-c',
-        script,
+        path.join(scripts.path, entry),
         folder,
-        '--colmap',
-        colmap,
+        ...toolArguments,
       ], videoImport: false);
       if (mounted && result.exitCode != 0) {
-        _needFolder(
-          _turntableVideoError(result, 'Could not build the COLMAP database.'),
-        );
+        _needFolder(_turntableVideoError(result, work.failure));
       }
     } catch (error) {
-      if (mounted) _needFolder('Could not build the COLMAP database. $error');
+      if (mounted) _needFolder('${work.failure} $error');
     } finally {
-      if (mounted) setState(() => _colmapBuildFolder = null);
+      if (mounted) setState(() => _projectWork = null);
+      if (scripts != null) await scripts.delete(recursive: true);
+    }
+  }
+
+  Future<void> _startRefinedProject(
+    String folder,
+    JobRecord original, {
+    WheelGeometry? geometry,
+    bool useFittedRimPoses = false,
+  }) async {
+    if (!_canStartProjectWork) return;
+    const work = _ProjectWork.refinedProject;
+    setState(() => _projectWork = (folder: folder, work: work));
+    try {
+      final documents = await getApplicationDocumentsDirectory();
+      final target = projectPathFor(
+        documentsPath: documents.path,
+        sourceFolder:
+            '${path.basename(folder)} — ${geometry == null ? 'Refined poses' : 'Rim geometry'}',
+        exists: (candidate) =>
+            FileSystemEntity.typeSync(candidate) !=
+            FileSystemEntityType.notFound,
+      );
+      await Directory(path.dirname(target)).create(recursive: true);
+      final job = await createRefinedTurntableProject(
+        folder,
+        target,
+        original,
+        geometry: geometry,
+        useFittedRimPoses: useFittedRimPoses,
+      );
+      if (!mounted) return;
+      await _selectProject(target);
+      if (!mounted) return;
+      setState(() => status = 'Starting refined reconstruction…');
+      _runScanning(job.images, target, job.quality, false, resume: true);
+    } catch (error) {
+      if (mounted) _needFolder('${work.failure} $error');
+    } finally {
+      if (mounted) setState(() => _projectWork = null);
     }
   }
 
@@ -878,15 +962,15 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     final missing = selected && !Directory(outputFolder).existsSync();
     final busy =
         (running && busyFolder == outputFolder) ||
-        _colmapBuildFolder == outputFolder;
+        _projectWork?.folder == outputFolder;
     final editable = selected && !busy && !missing;
     return ProjectList(
       folders: projects,
       selected: selected ? outputFolder : null,
       subtitleFor: (folder) => projectSubtitle(
         folder,
-        liveStatus: folder == _colmapBuildFolder
-            ? 'Building COLMAP database'
+        liveStatus: folder == _projectWork?.folder
+            ? _projectWork?.work.status
             : running && folder == busyFolder
             ? status
             : null,
@@ -906,7 +990,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
 
   bool get _projectBusy =>
       (_jobRunning && busyFolder == outputFolder) ||
-      _colmapBuildFolder == outputFolder;
+      _projectWork?.folder == outputFolder;
 
   void _runScanning(
     String images,
@@ -1015,6 +1099,15 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
   Widget _projectSettings() {
     final cream = HexColor('#ebdbb2');
     final muted = HexColor('#bdae93');
+    final folder = outputFolder;
+    final job = folder.isEmpty
+        ? null
+        : readJobFile(File(path.join(folder, jobFileName)));
+    final captured =
+        folder.isNotEmpty &&
+        File(path.join(folder, turntableCaptureFileName)).existsSync();
+    final turntable =
+        job?.usesTurntablePoses == true || (job == null && captured);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
@@ -1054,7 +1147,56 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         ),
         const SizedBox(height: 16),
         _qualityChoice(),
+        if (turntable) ...[
+          const Divider(height: 32),
+          _rimGeometrySettings(folder, job),
+        ],
       ],
+    );
+  }
+
+  Widget _rimGeometrySettings(
+    String folder,
+    JobRecord? job, {
+    bool showDimensions = true,
+  }) {
+    final canFit =
+        job?.usesTurntablePoses == true &&
+        File(path.join(folder, turntableCaptureFileName)).existsSync() &&
+        _masksReady() &&
+        File(path.join(folder, 'temp', 'sparse', '0', 'images.txt'))
+            .existsSync();
+    return WheelGeometrySettings(
+      key: ValueKey((folder, showDimensions)),
+      projectPath: folder,
+      showDimensions: showDimensions,
+      enabled: _canStartProjectWork,
+      fitting: _projectWork == (folder: folder, work: _ProjectWork.rimGeometry),
+      onFit: canFit
+          ? (geometry) => _runProjectPythonTool(
+              folder,
+              widget.model.toolDirectory,
+              _ProjectWork.rimGeometry,
+              'turntable_wheel_geometry.py',
+              modules: const [
+                'turntable_poses.py',
+                'turntable_colmap_features.py',
+              ],
+              arguments: [
+                '--output',
+                geometry.fitDirectory(folder),
+                '--replace',
+              ],
+            )
+          : null,
+      onReconstruct: job?.usesTurntablePoses == true
+          ? (geometry, useFittedPoses) => _startRefinedProject(
+              folder,
+              job!,
+              geometry: geometry,
+              useFittedRimPoses: useFittedPoses,
+            )
+          : null,
     );
   }
 
@@ -1149,7 +1291,7 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
         )
       else if (outputFolder.isNotEmpty &&
           !isDownloadingDependencies &&
-          _colmapBuildFolder == null)
+          _projectWork == null)
         ..._jobActions(),
       if (gpu_cpu_type != 'cpu')
         Tooltip(
@@ -1429,26 +1571,86 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     if (stage == ProjectStage.settings) return _projectSettings();
     if (stage == ProjectStage.status) return _processStatus();
     final folder = outputFolder;
-    final String? tools = stage == ProjectStage.cameras
+    final cameraStage = stage == ProjectStage.cameras;
+    final meshStage = stage == ProjectStage.mesh;
+    final denseStage = stage == ProjectStage.dense;
+    final String? tools = cameraStage || meshStage || denseStage
         ? widget.model.toolDirectory
         : null;
-    final buildDatabase =
+    final canRun =
         record?.usesTurntablePoses == true &&
         tools != null &&
-        !_jobRunning &&
-        !_checkingPhotos &&
-        !isDownloadingDependencies &&
-        _colmapBuildFolder == null;
+        _canStartProjectWork;
+    final work = _projectWork?.folder == folder ? _projectWork?.work : null;
     return ProjectStageView(
       stage: stage,
       outputPath: folder,
       record: record,
       imageFolder: imageFolder,
       toolDirectory: tools,
-      onBuildColmapDatabase: buildDatabase
-          ? () => _buildColmapDatabase(folder, tools)
+      maskRefinement:
+          (stage == ProjectStage.sources || stage == ProjectStage.masks) &&
+              record?.usesTurntablePoses == true
+          ? _rimGeometrySettings(folder, record, showDimensions: false)
           : null,
-      buildingColmapDatabase: _colmapBuildFolder == folder,
+      onBuildColmapDatabase: canRun && cameraStage
+          ? () => _runProjectPythonTool(
+              folder,
+              tools,
+              _ProjectWork.database,
+              'turntable_colmap_features.py',
+            )
+          : null,
+      onRefineTurntablePoses: canRun && cameraStage
+          ? () => _runProjectPythonTool(
+              folder,
+              tools,
+              _ProjectWork.refine,
+              'turntable_refine_poses.py',
+              modules: const [
+                'turntable_axis.py',
+                'turntable_colmap_features.py',
+                'turntable_poses.py',
+              ],
+            )
+          : null,
+      onStartRefinedProject: canRun && cameraStage && record != null
+          ? () => _startRefinedProject(folder, record)
+          : null,
+      onBuildAdvancingFront: canRun && meshStage
+          ? () => _runProjectPythonTool(
+              folder,
+              tools,
+              _ProjectWork.advancingFront,
+              'turntable_advancing_front.py',
+              modules: const ['turntable_colmap_features.py'],
+            )
+          : null,
+      onAnalyzeWheel: canRun && denseStage
+          ? (mode) {
+              final directory = mode.directory(folder);
+              if (directory == null) return;
+              _runProjectPythonTool(
+                folder,
+                tools,
+                mode == WheelAnalysis.rim
+                    ? _ProjectWork.rimProfile
+                    : _ProjectWork.spokeSymmetry,
+                wheelAnalysisEntry,
+                modules: wheelAnalysisModules,
+                arguments: [mode.name, '--output', directory],
+              );
+            }
+          : null,
+      runningWheelAnalysis: switch (work) {
+        _ProjectWork.rimProfile => WheelAnalysis.rim,
+        _ProjectWork.spokeSymmetry => WheelAnalysis.spokes,
+        _ => null,
+      },
+      buildingColmapDatabase: work == _ProjectWork.database,
+      refiningTurntablePoses: work == _ProjectWork.refine,
+      startingRefinedProject: work == _ProjectWork.refinedProject,
+      buildingAdvancingFront: work == _ProjectWork.advancingFront,
     );
   }
 

@@ -3,11 +3,13 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from axis_ba import repo
+repo = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(repo / 'python'))
 from turntable_holdout import _image_rows, _read_cloud, sample_projected_cloud_depth, score_view
 
 

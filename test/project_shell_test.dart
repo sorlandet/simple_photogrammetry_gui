@@ -472,6 +472,54 @@ void main() {
     expect(find.text('COLMAP'), findsNothing);
   });
 
+  testWidgets('Masks shows the fitted set and can switch to the source masks', (
+    tester,
+  ) async {
+    final root = Directory.systemTemp.createTempSync('spg-mask-variants-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    const name = 'frame_0001.png.png';
+    final original = File(path.join(root.path, 'temp', 'image_masks', name));
+    final fit = path.join(root.path, 'temp', 'wheel_fits', 'axial-no-pcd');
+    final refined = File(path.join(fit, 'masks', name));
+    for (final file in [
+      original,
+      refined,
+      File(path.join(fit, 'preview.png')),
+    ]) {
+      file.parent.createSync(recursive: true);
+      file.writeAsBytesSync(_tinyJpeg);
+    }
+    File(path.join(fit, 'report.json'))
+        .writeAsStringSync('{"method":"rim_geometry"}');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectStageView(
+            stage: ProjectStage.masks,
+            outputPath: root.path,
+            record: _record(
+              images: path.join(root.path, 'images'),
+              turntable: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    String displayedMask() {
+      final provider =
+          tester.widget<Image>(find.byType(Image)).image as ResizeImage;
+      return (provider.imageProvider as FileImage).file.path;
+    }
+
+    expect(displayedMask(), refined.path);
+    await tester.tap(find.text('Original'));
+    await tester.pumpAndSettle();
+    expect(displayedMask(), original.path);
+    await tester.tap(find.text('Rim-refined'));
+    await tester.pumpAndSettle();
+    expect(displayedMask(), refined.path);
+  });
+
   test('a legacy video project shows the saved pose and frame selection', () {
     final root = Directory.systemTemp.createTempSync('spg-video-legacy-');
     addTearDown(() => root.deleteSync(recursive: true));
@@ -534,6 +582,19 @@ void main() {
       );
     }
 
+    void saveRefinement() {
+      final refined = Directory(path.join(root.path, 'temp', 'colmap_refined'));
+      final sparse = Directory(path.join(refined.path, 'sparse'))
+        ..createSync(recursive: true);
+      for (final name in ['cameras.txt', 'images.txt', 'points3D.txt']) {
+        File(path.join(sparse.path, name)).writeAsStringSync('model');
+      }
+      File(path.join(refined.path, 'report.json'))
+          .writeAsStringSync('{"guided_max_error_px":4,"tracks":21}');
+    }
+
+    var startedRefinedProject = false;
+
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
@@ -548,6 +609,8 @@ void main() {
                   turntable: true,
                 ),
                 onBuildColmapDatabase: () => setState(saveDatabase),
+                onRefineTurntablePoses: () => setState(saveRefinement),
+                onStartRefinedProject: () => startedRefinedProject = true,
               ),
             ),
           ),
@@ -613,6 +676,14 @@ void main() {
     expect(find.text('42'), findsOneWidget);
     expect(find.text('Sparse points'), findsOneWidget);
     expect(find.text('36'), findsOneWidget);
+    final refine = find.text('Refine turntable poses');
+    await tester.ensureVisible(refine);
+    await tester.tap(refine);
+    await tester.pumpAndSettle();
+    final startRefined = find.text('Reconstruct with refined poses');
+    await tester.ensureVisible(startRefined);
+    await tester.tap(startRefined);
+    expect(startedRefinedProject, isTrue);
     await tester.tap(find.text('Poses'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Previous camera'), findsOneWidget);

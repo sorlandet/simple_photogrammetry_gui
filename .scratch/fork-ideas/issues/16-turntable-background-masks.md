@@ -58,3 +58,62 @@ The exploratory run triangulated 4,992 points at 1.34 px mean reprojection error
 **2026-12-05, constrained BA.** Fitted a shared orbit from COLMAP training tracks with saved angular increments. Held-out track P90 improved in both sectors, with consistent tilt corrections near −1.6°. Repeated Dense runs lowered median transfer error but moved P90 in opposite directions. Fusion reproduced the variation on its frozen depth maps. [End-to-end comparison and commands](../../turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md#axis-constrained-bundle-adjustment-on-ssr-5)
 
 **2026-12-05, interactive sparse model.** **Cameras → COLMAP → Inspect 3D tracks** opens the bundled COLMAP Web Viewer against the binary sparse model. The prepared source images are fetched by image ID as observations and cameras are selected. On `ssr-5`, Playwright loaded 72 images, selected point 4287 with three observations and selected image 68 (`frame_0068.png`). A separate native WKWebView check rendered point 4287 and its observation images. The viewer is bundled with its parser worker and license notices. [Viewer integration](../../../assets/colmap_viewer/README.md)
+
+**2026-12-05, CLI guided geometric verification.** Homebrew COLMAP 4.2.1 reverified the same 101,200 raw SIFT correspondences using the known camera poses. The 2 px run accepted 11,692 correspondences absent from the original set of verified matches. Each branch retriangulated from the same binary model with existing points cleared. All 72 poses and the shared intrinsics passed the fixed-camera check against the saved model. Reprojection statistics are measured on each branch's own observations. [COLMAP CLI commands](https://colmap.github.io/cli.html#commands)
+
+| Verification | Nonempty pairs | Verified matches | Sparse points | Tracks with ≥3 views | Mean / P90 reprojection error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 288 | 75,894 | 4,931 | 3,815 | 1.34 / 2.44 px |
+| Guided, 4 px | 286 | 49,576 | 7,070 | 6,039 | 1.28 / 2.23 px |
+| Guided, 2 px | 253 | 39,303 | 5,483 | 5,239 | 1.05 / 1.82 px |
+
+The two reserved sectors were then used to fit axis-constrained BA and replay Dense twice per guided variant. The 4 px variant gave the tightest range of Dense transfer P90 in both sectors. [Held-out experiment](../../turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md#guided-matching-upstream-of-axis-constrained-bundle-adjustment)
+
+```sh
+project_dir="$HOME/Documents/Simple Photogrammetry/ssr-5"
+source_dir="$project_dir/temp/colmap_features"
+run_dir="$(mktemp -d /private/tmp/ssr5-guided.XXXXXXXX)"
+for variant in original 4 2; do
+  run="$run_dir/$variant"
+  mkdir -p "$run/sparse"
+  cp "$source_dir/database.db" "$run/database.db"
+  if [ "$variant" != original ]; then
+    colmap guided_geometric_verifier --input_path "$source_dir/sparse" \
+      --database_path "$run/database.db" --num_threads 8 \
+      --TwoViewGeometry.max_error "$variant"
+  fi
+  colmap point_triangulator --database_path "$run/database.db" \
+    --image_path "$project_dir/temp/images_scaled" --input_path "$source_dir/sparse" \
+    --output_path "$run/sparse" --clear_points 1 --refine_intrinsics 0 \
+    --Mapper.fix_existing_frames 1 --Mapper.num_threads 8
+  colmap model_analyzer --path "$run/sparse"
+done
+```
+
+### Measured rim dimensions in project Settings
+
+Enter the outside flange diameter and total flange-to-flange width in millimeters. The optional PCD is the diameter of the circle through the bolt centers. For the external silhouette, use the observed lip from the masks and the width-to-radius ratio. Retain the saved intrinsics and angular increments. The fit takes median contour supports across samples where the front lip bounds the projection, excluding supports clipped by the image edge. The cylinder's full projection limits the masks, with padding based on the fit residual. Original holes in the foreground masks remain visible. Applying PCD as a pose constraint requires observed bolt centers and their plane relative to the front lip. [Circle projection model](https://pmc.ncbi.nlm.nih.gov/articles/PMC13611815/) · [Implementation](../../../python/turntable_wheel_geometry.py)
+
+On a copy of `ssr-5`, used **460 × 228 mm as illustrative inputs**. The measured project dimensions are still required for a physical scale. The front lip fit had a 0.48 px support residual at P75 over 57 directions. The 3 px padding and fitted envelope trimmed 0.22% of foreground pixels across 72 frames. The first fit, which included directions affected by the lower barrel and table, estimated 21.4° of tilt. The fitted front lip estimated 44.5° versus the video estimate of 46.2°. On RGB spoke pairs the pose transfer P90 changed from 0.934 to 0.897 px in the first sector and from 0.641 to 1.286 px in the second. The branch therefore uses the source camera poses by default. The separate fitted-pose option supports comparisons on recordings with measured flange dimensions. [Projection and clipping tests](../../../python/test_turntable_wheel_geometry.py) · [Branch resume test](../../../test/refined_turntable_project_test.dart)
+
+A separate `ssr-5` project with the fitted masks and source camera poses completed COLMAP undistortion, OpenMVS densification, and mesh reconstruction through `Mesh ready`.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 python/turntable_wheel_geometry.py "$project_dir" --output "$rim_fit_output"
+```
+
+### Factory wheel markings in project Settings
+
+The `ssr-5` factory sticker specifies `17×8.0 · ET+24 mm · 4×100`. Settings store the nominal size in inches, signed offset in millimeters, bolt count, pitch circle diameter, and the data source. The bolt pattern is shown once. The offset describes the hub mounting plane relative to the rim centerline. Constraining landmarks still requires their observed positions and their axial plane. [Settings test](../../../test/project_wheel_geometry_test.dart) · [Fitting input test](../../../python/test_turntable_wheel_geometry.py)
+
+### Rim mask fitting without flange measurements
+
+Fit the visible lip as a perspective projection of a unit circle. With width unknown, take the convex hull of the projected lip and the vanishing point of the axis extending away from the camera. Every point of a coaxial barrel with radius at most the front lip radius, at any depth behind the lip, projects within this hull. Use only directions in which the seed lip bounds this projection and has sufficient uncropped samples. SciPy's Cauchy loss limits the influence of isolated clutter in those directions. Keep the existing fit with the measured cylinder when measurements are available. The factory marking remains available as metadata, and `mm_per_scene_unit` is null for the fit without measurements. [Projection and mask regression tests](../../../python/test_turntable_wheel_geometry.py)
+
+On `ssr-5`, ran the tool with the saved factory marking and no outer measurements. Across the 72 images it removed 0.202% of the nonzero input mask pixels. The fitted tilt was 44.46°, with a 0.48 px support residual at P75 and 3 px padding. This residual measures agreement with the fitted mask contours. Visual inspection on six frames omitted from fitting showed a clipped table patch on frame 32 (4,687 pixels), small clipped background patches on frame 66 (219 pixels), and no clipping on frames 8, 27, 42, and 71. The separate reconstruction reused the original camera poses and reached `Mesh ready` after COLMAP undistortion and OpenMVS Dense. The complete mesh quality needs a controlled comparison with the original masks.
+
+`geomdl` offers spline interpolation and least-squares curve or surface approximation. Those tools can describe a measured profile. Free-form curve fitting does not enforce circularity or share the turntable axis, so the rim envelope uses the existing perspective circle fit. [geomdl fitting API](https://nurbs-python.readthedocs.io/en/latest/module_fitting.html)
+
+The Dense experiment uses `geomdl` on a selected front flange band and exports a separate OBJ in the reconstruction coordinate frame. [Front flange profile results](../../turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md#front-flange-profile-from-the-saved-dense-reconstruction)
+
+**Sources → Masks** defaults to the rim-refined gallery after a fit and exposes the input masks alongside it. The same tab offers preview, reconstruction, and refitting. A refit builds the complete replacement before publishing it. [Gallery regression test](../../../test/project_shell_test.dart) · [Refit regression test](../../../python/test_turntable_wheel_geometry.py)

@@ -14,19 +14,44 @@ class SceneView extends StatefulWidget {
   const SceneView({super.key, required this.outputPath, required this.textured})
     : dense = false,
       tsdf = false,
+      advancingFront = false,
+      rimMesh = null,
       sparseImages = null;
 
   const SceneView.dense({super.key, required this.outputPath})
     : dense = true,
       tsdf = false,
+      advancingFront = false,
+      rimMesh = null,
       textured = false,
       sparseImages = null;
 
   const SceneView.tsdf({super.key, required this.outputPath})
     : dense = false,
       tsdf = true,
+      advancingFront = false,
+      rimMesh = null,
       textured = false,
       sparseImages = null;
+
+  const SceneView.advancingFront({super.key, required this.outputPath})
+    : dense = false,
+      tsdf = false,
+      advancingFront = true,
+      rimMesh = null,
+      textured = false,
+      sparseImages = null;
+
+  const SceneView.rimProfile({
+    super.key,
+    required this.outputPath,
+    required File mesh,
+  }) : dense = false,
+       tsdf = false,
+       advancingFront = false,
+       textured = false,
+       rimMesh = mesh,
+       sparseImages = null;
 
   const SceneView.colmap({
     super.key,
@@ -34,6 +59,8 @@ class SceneView extends StatefulWidget {
     required File images,
   }) : dense = false,
        tsdf = false,
+       advancingFront = false,
+       rimMesh = null,
        sparseImages = images,
        textured = false;
 
@@ -41,6 +68,8 @@ class SceneView extends StatefulWidget {
   final bool textured;
   final bool dense;
   final bool tsdf;
+  final bool advancingFront;
+  final File? rimMesh;
   final File? sparseImages;
 
   @override
@@ -68,6 +97,8 @@ class _SceneViewState extends State<SceneView> {
           widget.outputPath,
           textured: widget.textured,
           tsdf: widget.tsdf,
+          advancingFront: widget.advancingFront,
+          rimMesh: widget.rimMesh,
         ),
       };
       if (!mounted || _closed) {

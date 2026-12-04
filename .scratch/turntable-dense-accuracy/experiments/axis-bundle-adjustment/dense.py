@@ -4,9 +4,11 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import sys
 import subprocess
 
-from axis_ba import repo
+repo = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(repo / 'python'))
 from turntable_free_space import depth_view_ids
 from turntable_holdout import _image_rows, prepare_holdout
 

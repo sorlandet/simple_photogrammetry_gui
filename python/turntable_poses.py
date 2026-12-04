@@ -294,7 +294,7 @@ def quaternion(rotation):
     return w, x, y, z
 
 
-def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, distance, roll=0.0):
+def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, distance, roll=0.0, *, translation=None):
     destination = Path(folder)
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "cameras.txt").write_text(
@@ -307,11 +307,12 @@ def write_model(folder, names, angles, width, height, cx, cy, focal, tilt, dista
         "#   IMAGE_ID, QW, QX, QY, QZ, TX, TY, TZ, CAMERA_ID, NAME",
         "#   POINTS2D[] as (X, Y, POINT3D_ID)",
     ]
+    offset = f"0 0 {distance:.8f}" if translation is None else " ".join(f"{value:.8f}" for value in translation)
     for index, (name, angle) in enumerate(zip(names, angles), start=1):
         w, x, y, z = quaternion(camera_rotation(angle, tilt, roll))
         lines.append(
             f"{index} {w:.8f} {x:.8f} {y:.8f} {z:.8f} "
-            f"0 0 {distance:.8f} 1 {name}"
+            f"{offset} 1 {name}"
         )
         lines.append("")
     (destination / "images.txt").write_text("\n".join(lines) + "\n")

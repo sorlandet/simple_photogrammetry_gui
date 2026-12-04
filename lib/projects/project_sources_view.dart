@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as path;
 import 'package:simple_photogrammetry_gui/projects/project_photo_gallery.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/projects/project_subtabs.dart';
 import 'package:simple_photogrammetry_gui/projects/project_video.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
+import 'package:simple_photogrammetry_gui/utils/wheel_geometry.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _cream = Color(0xffebdbb2);
@@ -18,12 +20,14 @@ class ProjectSourcesView extends StatelessWidget {
     required this.record,
     required this.imageFolder,
     this.showMasks = false,
+    this.maskRefinement,
   });
 
   final String outputPath;
   final JobRecord? record;
   final String imageFolder;
   final bool showMasks;
+  final Widget? maskRefinement;
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +50,15 @@ class ProjectSourcesView extends StatelessWidget {
       labels: const ['Video', 'Images', 'Masks'],
       children: [
         _VideoDetails(video: video),
-        _sourceGallery(ProjectStage.sources, sampling: sampling),
-        _sourceGallery(ProjectStage.masks),
+        _sourceGallery(sampling: sampling),
+        _MasksGallery(outputPath: outputPath, refinement: maskRefinement),
       ],
     );
   }
 
-  Widget _sourceGallery(ProjectStage stage, {String? sampling}) {
+  Widget _sourceGallery({String? sampling}) {
     final data = describeStage(
-      stage: stage,
+      stage: ProjectStage.sources,
       outputPath: outputPath,
       record: record,
       imageFolder: imageFolder,
@@ -69,11 +73,87 @@ class ProjectSourcesView extends StatelessWidget {
         ],
         if (data.entries.isNotEmpty) ...[
           const SizedBox(height: 12),
+          projectPhotoGallery(record?.images ?? imageFolder, data.entries),
+        ],
+      ],
+    );
+  }
+}
+
+class _MasksGallery extends StatefulWidget {
+  const _MasksGallery({required this.outputPath, this.refinement});
+
+  final String outputPath;
+  final Widget? refinement;
+
+  @override
+  State<_MasksGallery> createState() => _MasksGalleryState();
+}
+
+class _MasksGalleryState extends State<_MasksGallery> {
+  bool _preferRefined = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final project = widget.outputPath;
+    final original = describeStage(
+      stage: ProjectStage.masks,
+      outputPath: project,
+    );
+    final geometry =
+        WheelGeometry.read(project) ?? WheelGeometry.fromText('', '', '');
+    final fit = geometry.fitDirectory(project);
+    final refinedFolder = path.join(fit, 'masks');
+    final refined = geometry.fitReport(project) == null
+        ? const <String>[]
+        : ([...photoNamesIn(refinedFolder)]..sort(comparePhotoNames));
+    final hasRefined = refined.isNotEmpty;
+    final showRefined = hasRefined && _preferRefined;
+    final names = showRefined ? refined : original.entries;
+    final usedInPipeline = File(path.join(project, 'rim_mask_report.json'))
+        .existsSync();
+    final version = showRefined
+        ? File(path.join(fit, 'report.json')).statSync().modified
+        : null;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        if (widget.refinement != null) ...[
+          widget.refinement!,
+          const Divider(height: 28),
+        ],
+        if (hasRefined) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: true, label: const Text('Rim-refined')),
+                ButtonSegment(
+                  value: false,
+                  label: Text(usedInPipeline ? 'Pipeline masks' : 'Original'),
+                ),
+              ],
+              selected: {showRefined},
+              onSelectionChanged: (selection) =>
+                  setState(() => _preferRefined = selection.single),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(
+          showRefined
+              ? '${names.length} rim-refined ${names.length == 1 ? 'mask' : 'masks'}.'
+              : usedInPipeline && !hasRefined && names.isNotEmpty
+              ? '${names.length} rim-refined ${names.length == 1 ? 'mask' : 'masks'} used in this reconstruction.'
+              : original.message,
+          style: const TextStyle(color: _cream, fontSize: 16),
+        ),
+        if (names.isNotEmpty) ...[
+          const SizedBox(height: 12),
           projectPhotoGallery(
-            stage == ProjectStage.masks
-                ? maskDirectory(outputPath)
-                : (record?.images ?? imageFolder),
-            data.entries,
+            showRefined ? refinedFolder : maskDirectory(project),
+            names,
+            version: version,
           ),
         ],
       ],

@@ -33,6 +33,53 @@ COLMAP viewer. Double-click a point to inspect its observations and reprojection
 errors. Double-click a camera to see its image and connected views. macOS opens
 the viewer inside the app. Other desktop systems open it in the browser.
 
+For a video turntable project, **Refine turntable poses** uses the saved
+angles and COLMAP-guided matches at 4 px to fit the shared rotation axis.
+**Reconstruct with refined poses** creates a separate project from the same
+photos and masks. It resumes the photogrammetry pipeline at undistortion.
+The refined project identifies its active poses under **Cameras → COLMAP**.
+
+For a video turntable project, open **Settings → Rim dimensions** to record
+the wheel size (for example, `17×8.0`), offset (`ET+24`), bolt pattern (`4×100`),
+and the source of the specifications. These can be saved before measuring the
+wheel. With foreground masks and estimated cameras available, **Fit rim and
+refine masks** fits the visible front lip and clips the existing masks. With
+outer measurements it projects a barrel of the measured proportions. With no
+measurements it bounds the projection using the front lip and the axis vanishing
+point, without estimating a physical scale. **Preview fitted masks** shows the
+fitted lip and the pixels removed from the selected frame. **Reconstruct with rim geometry** uses the
+fitted masks in a separate project. The camera model from the source project
+is used by default. **Use fitted camera poses** selects the experimental pose
+estimate from the rim fit.
+
+Open **Sources → Masks** to browse the fitted masks. The gallery selects
+**Rim-refined** after a fit and offers **Original** for comparison. You can
+rerun the fit and start a reconstruction from this tab.
+
+After a video turntable project reaches **Dense**, open **Wheel analysis**.
+**Analyze rim profile** compares a geomdl spline with a linear profile on
+reserved sectors and displays the deviation map and 3D flange preview. The
+analysis folder also contains the OBJ. **Check five-spoke symmetry** estimates
+the phase for a wheel with five identical spokes, checks each spoke against the
+other four and records candidate points and RGB vetoes. Both actions read the
+saved Dense cloud. Their results are shown for that cloud's generation.
+
+Install the analysis dependencies into the Python environment the app uses for
+turntable masks (`rembg-venv` in the tools directory):
+
+```sh
+"$tools/rembg-venv/bin/python" -m pip install -r python/requirements-wheel-analysis.txt
+```
+
+On Windows, the interpreter in that environment is `rembg-venv/Scripts/python.exe`.
+
+After Dense, open **Mesh → Advancing front** and click **Build advancing front**
+to generate an alternate mesh from the existing OpenMVS point cloud and its
+camera visibility. That subtab previews the experimental result. The
+**Pipeline mesh** subtab shows the surface used for texturing. These controls
+require a COLMAP build with `guided_geometric_verifier` or
+`advancing_front_mesher`, respectively. The macOS COLMAP 4.2.1 build was tested.
+
 With the turntable Python dependencies installed, run the video and camera
 checks without opening the app:
 
@@ -97,7 +144,7 @@ Lastly, choose **Photogrammetry** or **Gaussian Splatting**, select a quality, a
 In a turntable photogrammetry project, save the experimental mesh as
 `experiments/tsdf.ply` inside the project folder to preview it in **TSDF**.
 
-The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About, which explains each step of the pipeline, the tools it uses, and how to take photos that reconstruct well.
+The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About. Its **Turntable** tab covers video capture, mask refinement, camera poses, Dense analysis, and mesh previews.
 
 ## Building:
 

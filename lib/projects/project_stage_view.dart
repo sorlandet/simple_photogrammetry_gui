@@ -9,8 +9,10 @@ import 'package:simple_photogrammetry_gui/projects/project_sources_view.dart';
 import 'package:simple_photogrammetry_gui/projects/project_stages.dart';
 import 'package:simple_photogrammetry_gui/projects/project_subtabs.dart';
 import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
+import 'package:simple_photogrammetry_gui/projects/wheel_analysis_view.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
+import 'package:simple_photogrammetry_gui/utils/wheel_analysis.dart';
 
 /// The body of one pipeline tab.
 class ProjectStageView extends StatelessWidget {
@@ -23,6 +25,15 @@ class ProjectStageView extends StatelessWidget {
     this.toolDirectory,
     this.onBuildColmapDatabase,
     this.buildingColmapDatabase = false,
+    this.onRefineTurntablePoses,
+    this.onStartRefinedProject,
+    this.onBuildAdvancingFront,
+    this.onAnalyzeWheel,
+    this.runningWheelAnalysis,
+    this.refiningTurntablePoses = false,
+    this.startingRefinedProject = false,
+    this.buildingAdvancingFront = false,
+    this.maskRefinement,
   });
 
   final ProjectStage stage;
@@ -32,6 +43,15 @@ class ProjectStageView extends StatelessWidget {
   final String? toolDirectory;
   final VoidCallback? onBuildColmapDatabase;
   final bool buildingColmapDatabase;
+  final VoidCallback? onRefineTurntablePoses;
+  final VoidCallback? onStartRefinedProject;
+  final VoidCallback? onBuildAdvancingFront;
+  final ValueChanged<WheelAnalysis>? onAnalyzeWheel;
+  final WheelAnalysis? runningWheelAnalysis;
+  final bool refiningTurntablePoses;
+  final bool startingRefinedProject;
+  final bool buildingAdvancingFront;
+  final Widget? maskRefinement;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +61,7 @@ class ProjectStageView extends StatelessWidget {
         record: record,
         imageFolder: imageFolder,
         showMasks: stage == ProjectStage.masks,
+        maskRefinement: maskRefinement,
       );
     }
     if (stage == ProjectStage.dense && outputPath.isNotEmpty) {
@@ -50,7 +71,7 @@ class ProjectStageView extends StatelessWidget {
       if (cloud.type == FileSystemEntityType.file ||
           (archive.type == FileSystemEntityType.file &&
               record?.failed != jobDense)) {
-        return SceneView.dense(
+        final dense = SceneView.dense(
           key: ValueKey((
             outputPath,
             cloud.modified,
@@ -59,6 +80,21 @@ class ProjectStageView extends StatelessWidget {
           )),
           outputPath: outputPath,
         );
+        if (record?.usesTurntablePoses == true && cloud.size > 0) {
+          return ProjectSubtabs(
+            key: ValueKey(outputPath),
+            labels: const ['Cloud', 'Wheel analysis'],
+            children: [
+              dense,
+              WheelAnalysisView(
+                project: outputPath,
+                onAnalyze: onAnalyzeWheel,
+                running: runningWheelAnalysis,
+              ),
+            ],
+          );
+        }
+        return dense;
       }
     }
     if (stage == ProjectStage.cameras) {
@@ -88,6 +124,10 @@ class ProjectStageView extends StatelessWidget {
             imagesFile: images,
             onBuildDatabase: images == null ? null : onBuildColmapDatabase,
             buildingDatabase: buildingColmapDatabase,
+            onRefinePoses: onRefineTurntablePoses,
+            onStartRefinedProject: onStartRefinedProject,
+            refiningPoses: refiningTurntablePoses,
+            startingRefinedProject: startingRefinedProject,
           ),
         ],
       );
@@ -108,14 +148,62 @@ class ProjectStageView extends StatelessWidget {
         texturedObjName,
       _ => null,
     };
-    if (preview != null) {
-      return SceneView(
-        key: ValueKey((outputPath, preview)),
-        outputPath: outputPath,
-        textured: stage == ProjectStage.texture,
+    final primary = preview == null
+        ? _stageDescription()
+        : SceneView(
+            key: ValueKey((outputPath, preview)),
+            outputPath: outputPath,
+            textured: stage == ProjectStage.texture,
+          );
+    if (stage == ProjectStage.mesh &&
+        record?.usesTurntablePoses == true &&
+        advancingFrontInputsReady(outputPath)) {
+      final alternative = advancingFrontMeshRelative(outputPath);
+      final stat = alternative == null
+          ? null
+          : File(path.join(outputPath, alternative)).statSync();
+      return ProjectSubtabs(
+        key: ValueKey(outputPath),
+        labels: const ['Pipeline mesh', 'Advancing front'],
+        children: [
+          primary,
+          if (stat != null)
+            SceneView.advancingFront(
+              key: ValueKey((outputPath, stat.modified, stat.size)),
+              outputPath: outputPath,
+            )
+          else
+            ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: onBuildAdvancingFront,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xffebdbb2),
+                    ),
+                    icon: const Icon(Icons.polyline_outlined),
+                    label: Text(
+                      buildingAdvancingFront
+                          ? 'Building advancing front…'
+                          : 'Build advancing front',
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Reuses the Dense cloud and its camera visibility.',
+                    style: TextStyle(color: Color(0xffbdae93)),
+                  ),
+                ),
+              ],
+            ),
+        ],
       );
     }
-    return _stageDescription();
+    return primary;
   }
 
   Widget _stageDescription() {

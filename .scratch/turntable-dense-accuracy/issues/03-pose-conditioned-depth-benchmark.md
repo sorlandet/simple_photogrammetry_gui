@@ -12,9 +12,9 @@ Compare depth estimators first, then compare fused clouds using one shared fusio
 
 ## Evidence to collect
 
-- [ ] Read the Depth Anything 3 paper and the authors’ implementation. Record the pose and intrinsics inputs, their coordinate conventions, depth scale and alignment behavior, model weights, and requirements for a reproducible run. [Depth Anything 3, ICLR 2026](https://arxiv.org/abs/2511.10647)
-- [ ] Review MVSAnywhere as a second candidate for posed multi-view depth. Record its available baseline settings and the strengths and limits of its published geometry evaluations. [MVSAnywhere, CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf)
-- [ ] Verify the posed inference path on a small angular subset. Record any resizing, intrinsics scaling, and depth-scale alignment before comparing maps. Estimate any required alignment from training data only.
+- [x] Read the Depth Anything 3 paper and the authors’ implementation. Record the pose and intrinsics inputs, their coordinate conventions, depth scale and alignment behavior, model weights, and requirements for a reproducible run. [Depth Anything 3, ICLR 2026](https://arxiv.org/abs/2511.10647)
+- [x] Review MVSAnywhere as a second candidate for posed multi-view depth. Record its available baseline settings and the strengths and limits of its published geometry evaluations. [MVSAnywhere, CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf)
+- [x] Verify the posed inference path on a small angular subset. Record any resizing, intrinsics scaling, and depth-scale alignment before comparing maps. Estimate any required alignment from training data only.
 - [ ] Run the [shared benchmark](01-rotation-flow-fusion.md#shared-benchmark). Report per-view depth error, cloud accuracy on tracked spokes, coverage, and false occupancy in gaps. Break down results by region as well as for the full face. [Martine geometry benchmark, 2026](https://arxiv.org/abs/2611.11602)
 - [ ] Keep links, tested versions, exact run commands, runtime and memory, and results in this card.
 
@@ -66,7 +66,7 @@ python3 "$scripts/score.py"
 
 ### Axis-constrained bundle adjustment on ssr-5
 
-**2026-12-05.** In each fold, adjusted just three shared orbit parameters (tilt, roll, and the azimuth of the camera-to-axis displacement) and the 3D coordinates of training landmarks. The recorded angles, intrinsics, camera radius and height in the orbit coordinates stayed fixed. A zero update reproduces all saved rotations within the precision of the exported quaternions and all saved translations. Baseline and constrained fits both optimize the same landmark coordinates using a 2 px soft-L1 loss. [Orbit solver](../experiments/axis-bundle-adjustment/axis_ba.py)
+**2026-12-05.** In each fold, adjusted just three shared orbit parameters (tilt, roll, and the azimuth of the camera-to-axis displacement) and the 3D coordinates of training landmarks. The recorded angles, intrinsics, camera radius and height in the orbit coordinates stayed fixed. A zero update reproduces all saved rotations within the precision of the exported quaternions and all saved translations. Baseline and constrained fits both optimize the same landmark coordinates using a 2 px soft-L1 loss. [Orbit solver](../../../python/turntable_axis.py)
 
 Built tracks exclusively from training-to-training COLMAP links. Required at least three views spanning 8° and accepted links with no more than 4 px of initial Sampson error and more than 3 px of image motion. Track merging allows one feature per frame. Held-out observations were used only for evaluation, and each required consistent links to at least two training observations. An additional 11 and 25 independently measured RGB probe pairs each used two held-out frames. The angles came from the original recording, so the test evaluates the orbit adjustment conditional on those saved angles. [Fit and evaluation](../experiments/axis-bundle-adjustment/compare.py)
 
@@ -110,4 +110,115 @@ python3 "$scripts/dense.py" "$project_dir" "$run_dir/repeat" "$SPG_OPENMVS_BIN" 
 python3 "$scripts/score_dense.py" "$project_dir" "$run_dir" --repeat-axis "$run_dir/repeat"
 ```
 
+**Application integration.** **Cameras → COLMAP → Refine turntable poses** computes the 4 px variant after the masked SIFT database is ready. The fit on all 72 `ssr-5` views used 4,619 tracks and produced a tilt update of −1.495°. Its training reprojection P90 changed from 3.403 to 3.026 px. **Reconstruct with refined poses** creates a separate project with a fresh Dense workspace and begins at undistortion. The original camera model, Dense maps, and mesh stay available in the source project. The real `ssr-5` pipeline smoke test resumed at undistortion and reached **Mesh ready** in 48 seconds on macOS. [Pose job](../../../python/turntable_refine_poses.py) · [Project resume test](../../../test/refined_turntable_project_test.dart)
+
 Pass `--repeat "$earlier_calibration_run_dir"` to score the saved-pose repeats from the previous calibration benchmark.
+
+### Guided matching upstream of axis-constrained bundle adjustment
+
+**2026-12-05.** Reused the original masked SIFT detections and pairs. COLMAP 4.2.1 reverified the raw matches using the saved poses at 2 and 4 px on separate database copies. Each orbit fit used links with both endpoints in its training set. The two variants and the original fit used the same shared intrinsics, orbit constraints, training split, and loss. The independent pose score uses the same 11 and 25 manually tracked RGB probe pairs at 640 × 360. Automatic held-out observations depend on the database and have different membership across variants. [Database preparation](../../fork-ideas/issues/16-turntable-background-masks.md#comments)
+
+| Sector | Verified graph used for axis BA | Training tracks | Tilt change | Independent RGB pair P90 |
+| --- | --- | ---: | ---: | ---: |
+| 30–80° | Original | 2,183 | −1.54° | 0.328 px |
+| 30–80° | Guided, 2 px | 3,472 | −1.28° | 0.433 px |
+| 30–80° | Guided, 4 px | 3,885 | −1.52° | 0.327 px |
+| 300–350° | Original | 2,446 | −1.62° | 0.603 px |
+| 300–350° | Guided, 2 px | 3,587 | −1.44° | 0.605 px |
+| 300–350° | Guided, 4 px | 3,970 | −1.70° | 0.611 px |
+
+`model_comparer --alignment_error proj_center` compared all 72 cameras in each guided fit with the original axis-BA fit. Center errors after alignment were below 1.5 × 10⁻¹⁴ scene units. Rotation differences were constant around each turn, at 0.286° and 0.178° for 2 px and 0.138° and 0.088° for 4 px. Center agreement follows from the same radius, height, and measured angles. `errors.csv` and `errors_summary.txt` verify the exported camera geometry. The independent RGB probes evaluate its agreement with the images. [COLMAP CLI](https://colmap.github.io/cli.html#commands)
+
+Rebuilt Dense twice per guided option with OpenMVS 2.4.0 (`8dad1e7`) and the existing settings. Verified that the map references and neighbors all came from the 61 or 63 training views. All 11 and 25 RGB probes were measurable in every run. Each cell below gives both repeats as a range.
+
+| Sector | Poses | Spoke pixels supported | Opening pixels occupied | Frontmost transfer P90 |
+| --- | --- | ---: | ---: | ---: |
+| 30–80° | Saved | 3,538–3,598 / 3,644 | 1,087–1,146 / 1,568 | 5.85–6.31 px |
+| 30–80° | Axis BA, original | 3,546–3,626 / 3,644 | 1,010–1,108 / 1,568 | 4.80–15.89 px |
+| 30–80° | Axis BA, guided 2 px | 3,621–3,627 / 3,644 | 1,117–1,127 / 1,568 | 5.37–6.95 px |
+| 30–80° | Axis BA, guided 4 px | 3,584–3,604 / 3,644 | 1,100–1,174 / 1,568 | 4.31–4.80 px |
+| 300–350° | Saved | 4,500–4,508 / 4,535 | 1,747–1,774 / 2,339 | 6.94–7.40 px |
+| 300–350° | Axis BA, original | 4,487–4,496 / 4,535 | 1,713–1,787 / 2,339 | 4.86–11.52 px |
+| 300–350° | Axis BA, guided 2 px | 4,483 / 4,535 | 1,335–1,605 / 2,339 | 4.94–8.13 px |
+| 300–350° | Axis BA, guided 4 px | 4,480–4,514 / 4,535 | 1,368–1,647 / 2,339 | 4.89–4.91 px |
+
+The 4 px branch lowered dense transfer P90 relative to the saved poses in all four runs. Opening occupancy improved in the 300–350° fold, and varied within or slightly above the saved-pose range in the 30–80° fold. This makes 4 px the candidate for a second recording. The current benchmark shares one recording and one calibration across both sectors.
+
+For each guided database copy, run the existing axis-BA commands above with an explicit database and fresh run directory. `original_run` is the previous original-match axis-BA run with both `*-fixed` branches. Reuse its unmodified fixed branches as the primary control.
+
+```sh
+python3 "$scripts/compare.py" "$project_dir" "$run_dir" --match-database "$guided_database"
+for sector in 30 300; do
+  ln -s "$original_run/$sector-fixed" "$run_dir/$sector-fixed"
+  mkdir -p "$run_dir/$sector/compare-original"
+  colmap model_comparer --alignment_error proj_center \
+    --input_path1 "$original_run/$sector/sparse" --input_path2 "$run_dir/$sector/sparse" \
+    --output_path "$run_dir/$sector/compare-original"
+done
+python3 "$scripts/dense.py" "$project_dir" "$run_dir" "$SPG_OPENMVS_BIN" axis
+mkdir "$run_dir/repeat"
+ln -s "$run_dir/30" "$run_dir/repeat/30"
+ln -s "$run_dir/300" "$run_dir/repeat/300"
+python3 "$scripts/dense.py" "$project_dir" "$run_dir/repeat" "$SPG_OPENMVS_BIN" axis
+python3 "$scripts/score_dense.py" "$project_dir" "$run_dir" --repeat-axis "$run_dir/repeat"
+```
+
+### First posed DA3 depth comparison on ssr-5
+
+**2026-12-05.** Ran `depth-anything/DA3-BASE` (`f4a6c9b3c95e41c82048423d3493a81ec3fa810e`, SHA-256 `e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5`) with the authors' code at `3d835ec1a5802d64a8b8b15f817a1ab54809bfe4`. DA3 received eight 448 × 252 RGB images with the application’s refined world-to-camera matrices and shared intrinsics. Prepared both methods' RGB with OpenCV and propagated the resize using pixel centers. DA3 reported that it used supplied camera conditions. Its output pose matrices and intrinsics agreed with the inputs, and its output depth grid stayed 448 × 252. `align_to_input_ext_scale=True` aligned the depth via the authors' Umeyama camera alignment. OpenMVS `2.4.0` (`8dad1e7`) processed the same eight resized images and fixed poses with local neighbors, verified from the depth headers. This comparison scores raw depth on images included in both inputs. The full held-out cloud comparison remains open. [DA3 checkpoint](https://huggingface.co/depth-anything/DA3-BASE) · [Pose API](https://github.com/ByteDance-Seed/Depth-Anything-3/blob/3d835ec1a5802d64a8b8b15f817a1ab54809bfe4/docs/API.md) · [Benchmark script](../experiments/pose-conditioned-depth/pose_depth.py)
+
+Re-triangulated the 36 manually tracked RGB pairs (22 observations from frames 12 and 17, 50 from 67 and 62) with those same poses. Both estimators had usable depth at all 72 sample rays. Used nearest sampling at each projected probe to preserve depth discontinuities at foreground edges. The values below are in scene units. The reference shares the recording's camera calibration and poses.
+
+| Metric on 72 observations | OpenMVS | DA3-BASE |
+| --- | ---: | ---: |
+| Median absolute error | 0.0080 | 0.0809 |
+| P90 absolute error | 0.0211 | 0.1140 |
+| Median signed error | +0.0007 | +0.0809 |
+
+Two CPU inferences produced identical depth and confidence arrays on the M4 Max. DA3 took 11.6 and 11.7 s per batch (excluding model loading), with 3.80 GiB peak process RSS in the repeat. OpenMVS depth estimation took 1.73 s with 115 MB peak RSS. DA3's median signed error varied from +0.021 to +0.113 across the four sampled views. A single DA3 scale fitted on the opposite probe pair gave factors of 0.9844 and 0.9720. The resulting P90 errors on the two evaluated pairs were 0.0659 and 0.0928 against OpenMVS at 0.0307 and 0.0194. Scale explained part of the error and transferred unevenly. Keep OpenMVS as the control. This result covers one checkpoint and one small batch from a single recording.
+
+Reproduce with the full refined pinhole model from **Refine turntable poses** and the same `ssr-5` project. The working environment was Python 3.11.11, PyTorch 2.13.0, torchvision 0.28.0, OpenCV 5.0.0, and Hugging Face Hub 0.36.0. In the pinned DA3 checkout, move `from .colmap import export_to_colmap` from module scope in `src/depth_anything_3/utils/export/__init__.py` to the `elif export_format == "colmap"` branch. The raw-depth test writes NumPy arrays directly. The lazy import avoids loading a second OpenMP runtime from PyCOLMAP on macOS. The model weights, calls, and outputs use the same upstream API.
+
+```sh
+scripts=.scratch/turntable-dense-accuracy/experiments/pose-conditioned-depth
+python3 -m unittest discover -s "$scripts"
+python3 "$scripts/pose_depth.py" prepare "$project_dir" "$refined_sparse" "$run_dir" \
+  10 12 15 17 61 62 65 67 --width 448
+python3 "$scripts/pose_depth.py" openmvs "$run_dir" "$SPG_OPENMVS_BIN"
+PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
+  python3 "$scripts/pose_depth.py" infer "$run_dir" "$da3_weights" --device cpu
+python3 "$scripts/pose_depth.py" score "$run_dir" "$refined_sparse"
+```
+
+**MVSAnywhere candidate.** The authors supply `mvsanywhere_hero` with the metadata-conditioned cost volume and `mvsanywhere_dot` as its simpler counterpart. Their custom COLMAP runner accepts sparse models, and the small demo exposes a direct reference/source image interface with poses and intrinsics, one refinement and 640 × 480 input. Start by verifying pose inversion and the resulting pixel grid against the same probe score. The demo selects CUDA. The paper uses RGB-D-derived reference meshes and a 5 cm threshold for its meshing F-score, which gives a different measure from the local spoke and opening probes. [Upstream runner and checkpoints](https://github.com/nianticlabs/mvsanywhere#-custom-data) · [Demo](https://github.com/nianticlabs/mvsanywhere/blob/main/simple_demo.py) · [Paper, §4.3](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf#page=7)
+
+### Front flange profile from the saved Dense reconstruction
+
+Used the original `ssr-5` OpenMVS cloud of 316,509 vertices in its own world coordinates. The saved axis is +Z through the origin. Restricted the experiment to the front flange ribbon (`r = 0.835–0.900`, `z = 0.080–0.175` in scene units) and verified its location by projecting the points and fitted ribbon onto frames 25 and 48. The window was selected during exploratory inspection. We reserved object azimuths `[30°, 80°)` and `[270°, 320°)` from spline fitting. This split measures circumferential consistency in one Dense reconstruction.
+
+The training estimate takes a median axial coordinate in each radius and 10° azimuth cell, then a median across azimuth cells for each radius. `geomdl` fits a cubic curve to the supported samples. A straight-line fit uses the same samples, radius range, and evaluation points. The score is the P90 of absolute axial offsets between Dense points and the profile.
+
+| Reserved object azimuth | Dense points | Linear P90 | `geomdl` P90 |
+| --- | ---: | ---: | ---: |
+| 30–80° | 5,417 | 0.03039 | 0.02884 |
+| 270–320° | 6,308 | 0.02573 | 0.02448 |
+
+The fitted profile has nearby points within 0.01 scene units across all sampled profile positions in the reserved 10° sectors. The larger point-to-profile residuals show that the observed cloud still contains substantial scatter in the ribbon. The OBJ covers the fitted radial band only and provides a separate surface in the original coordinate frame. Use it as a geometric reference before replacing any portion of the pipeline mesh.
+
+Reproduce with NumPy, SciPy, OpenCV, Matplotlib, and `geomdl==5.5.1` available to Python:
+
+```sh
+PYTHONPATH=python MPLBACKEND=Agg python3 \
+  python/turntable_rim_profile.py \
+  "$project_dir/temp/model_dense.ply" "$new_output_dir" \
+  --radius 0.835 0.900 --axial 0.080 0.175 \
+  --holdout 30 80 --holdout 270 320
+PYTHONPATH=python python3 -m unittest discover \
+  -s .scratch/turntable-dense-accuracy/experiments/rim-profile
+```
+
+[Experiment implementation](../../../python/turntable_rim_profile.py) · [Spline fitting API](https://nurbs-python.readthedocs.io/en/latest/module_fitting.html)
+
+**Application integration.** **Dense → Wheel analysis → Analyze rim profile** chooses the front flange crop from a sector-wise estimate of the saved cloud's outer radius and axial reference. The fit requires broad angular support. It saves a deviation map, OBJ, and 3D preview for the current Dense cloud. [Application entry point](../../../python/turntable_wheel_analysis.py)
+
+The macOS application's bundled runner built the map and the profile surface from the original `ssr-5` cloud. Automatic crop selection gave geomdl axial P90 values of 0.0284 and 0.0233 on the two reserved azimuth sectors, in scene units.

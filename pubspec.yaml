@@ -80,7 +80,17 @@ flutter:
   uses-material-design: true
 
   assets:
+    - python/turntable_advancing_front.py
+    - python/turntable_axis.py
     - python/turntable_colmap_features.py
+    - python/turntable_poses.py
+    - python/turntable_refine_poses.py
+    - python/turntable_rim_profile.py
+    - python/turntable_spoke_symmetry.py
+    - python/turntable_holdout.py
+    - python/turntable_free_space.py
+    - python/turntable_wheel_analysis.py
+    - python/turntable_wheel_geometry.py
     - assets/colmap_viewer/
     - assets/colmap_viewer/assets/
     - assets/supersplat_viewer/index.html
