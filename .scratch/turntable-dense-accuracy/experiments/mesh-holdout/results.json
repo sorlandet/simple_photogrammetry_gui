@@ -1,0 +1,804 @@
+{
+  "30-80": {
+    "sector_start_degrees": 30.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 61,
+    "held_out": [
+      "frame_0007.png",
+      "frame_0008.png",
+      "frame_0009.png",
+      "frame_0010.png",
+      "frame_0011.png",
+      "frame_0012.png",
+      "frame_0013.png",
+      "frame_0014.png",
+      "frame_0015.png",
+      "frame_0016.png",
+      "frame_0017.png"
+    ],
+    "annotated_frames": [
+      "frame_0010.png",
+      "frame_0012.png",
+      "frame_0014.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "poisson": {
+        "triangles": 1281465,
+        "coverage": {
+          "opening": {
+            "occupied": 1568,
+            "pixels": 1568
+          },
+          "spoke": {
+            "occupied": 3644,
+            "pixels": 3644
+          }
+        },
+        "frames": {
+          "frame_0010.png": {
+            "spoke": {
+              "pixels": 1201,
+              "occupied": 1201
+            },
+            "opening": {
+              "pixels": 551,
+              "occupied": 551
+            }
+          },
+          "frame_0012.png": {
+            "spoke": {
+              "pixels": 1143,
+              "occupied": 1143
+            },
+            "opening": {
+              "pixels": 540,
+              "occupied": 540
+            }
+          },
+          "frame_0014.png": {
+            "spoke": {
+              "pixels": 1300,
+              "occupied": 1300
+            },
+            "opening": {
+              "pixels": 477,
+              "occupied": 477
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.041842902051264286,
+          "p90": 0.07320632447789022
+        }
+      },
+      "tsdf": {
+        "triangles": 1212529,
+        "coverage": {
+          "opening": {
+            "occupied": 130,
+            "pixels": 1568
+          },
+          "spoke": {
+            "occupied": 3607,
+            "pixels": 3644
+          }
+        },
+        "frames": {
+          "frame_0010.png": {
+            "spoke": {
+              "pixels": 1201,
+              "occupied": 1176
+            },
+            "opening": {
+              "pixels": 551,
+              "occupied": 17
+            }
+          },
+          "frame_0012.png": {
+            "spoke": {
+              "pixels": 1143,
+              "occupied": 1142
+            },
+            "opening": {
+              "pixels": 540,
+              "occupied": 65
+            }
+          },
+          "frame_0014.png": {
+            "spoke": {
+              "pixels": 1300,
+              "occupied": 1289
+            },
+            "opening": {
+              "pixels": 477,
+              "occupied": 48
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.007702730074015562,
+          "p90": 0.03550908920111917
+        }
+      }
+    }
+  },
+  "100-150": {
+    "sector_start_degrees": 100.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "poisson": {
+        "triangles": 1316661,
+        "coverage": {
+          "opening": {
+            "occupied": 3686,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3498,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 827
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 633
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1118
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 1364
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1553
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 1689
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.07325922249413175,
+          "p90": 0.3690120532065828
+        }
+      },
+      "tsdf": {
+        "triangles": 1177453,
+        "coverage": {
+          "opening": {
+            "occupied": 415,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3426,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 804
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 55
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1095
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 41
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1527
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 319
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        }
+      },
+      "rgb_poisson": {
+        "triangles": 1178218,
+        "coverage": {
+          "opening": {
+            "occupied": 3686,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3498,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 827
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 633
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1118
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 1364
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1553
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 1689
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.0746397071864493,
+          "p90": 0.37653918634168804
+        }
+      },
+      "observed": {
+        "triangles": 1836152,
+        "coverage": {
+          "opening": {
+            "occupied": 611,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3491,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 824
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 112
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1115
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 97
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1552
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 402
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        }
+      },
+      "trimmed": {
+        "triangles": 1310480,
+        "coverage": {
+          "opening": {
+            "occupied": 465,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3442,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 814
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 65
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1095
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 49
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1533
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 351
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        }
+      }
+    }
+  },
+  "100-150-repeat": {
+    "sector_start_degrees": 100.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "poisson": {
+        "triangles": 1367510,
+        "coverage": {
+          "opening": {
+            "occupied": 3686,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3498,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 827
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 633
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1118
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 1364
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1553
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 1689
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.057613166560645634,
+          "p90": 0.0772885301223547
+        }
+      },
+      "tsdf": {
+        "triangles": 1194273,
+        "coverage": {
+          "opening": {
+            "occupied": 454,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3395,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 810
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 30
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1084
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 38
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1501
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 386
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        }
+      },
+      "rgb_poisson": {
+        "triangles": 1186775,
+        "coverage": {
+          "opening": {
+            "occupied": 3686,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3498,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 827
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 633
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1118
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 1364
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1553
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 1689
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.057970097690257294,
+          "p90": 0.08254545525815615
+        }
+      },
+      "observed": {
+        "triangles": 1862828,
+        "coverage": {
+          "opening": {
+            "occupied": 680,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3481,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 819
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 132
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1112
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 109
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1550
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 439
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        }
+      },
+      "trimmed": {
+        "triangles": 1325900,
+        "coverage": {
+          "opening": {
+            "occupied": 518,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3405,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 811
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 53
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1089
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 56
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1505
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 409
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        }
+      }
+    }
+  },
+  "300-350": {
+    "sector_start_degrees": 300.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0062.png",
+      "frame_0063.png",
+      "frame_0064.png",
+      "frame_0065.png",
+      "frame_0066.png",
+      "frame_0067.png",
+      "frame_0068.png",
+      "frame_0069.png",
+      "frame_0070.png"
+    ],
+    "annotated_frames": [
+      "frame_0063.png",
+      "frame_0065.png",
+      "frame_0067.png"
+    ],
+    "paired_probes": 25,
+    "available_probes": 25,
+    "variants": {
+      "poisson": {
+        "triangles": 1259189,
+        "coverage": {
+          "opening": {
+            "occupied": 2339,
+            "pixels": 2339
+          },
+          "spoke": {
+            "occupied": 4535,
+            "pixels": 4535
+          }
+        },
+        "frames": {
+          "frame_0063.png": {
+            "spoke": {
+              "pixels": 1379,
+              "occupied": 1379
+            },
+            "opening": {
+              "pixels": 881,
+              "occupied": 881
+            }
+          },
+          "frame_0065.png": {
+            "spoke": {
+              "pixels": 1595,
+              "occupied": 1595
+            },
+            "opening": {
+              "pixels": 689,
+              "occupied": 689
+            }
+          },
+          "frame_0067.png": {
+            "spoke": {
+              "pixels": 1561,
+              "occupied": 1561
+            },
+            "opening": {
+              "pixels": 769,
+              "occupied": 769
+            }
+          }
+        },
+        "depth": {
+          "matched": 25,
+          "median": 0.03938293638241808,
+          "p90": 0.05901033021512286
+        }
+      },
+      "tsdf": {
+        "triangles": 1223240,
+        "coverage": {
+          "opening": {
+            "occupied": 100,
+            "pixels": 2339
+          },
+          "spoke": {
+            "occupied": 4428,
+            "pixels": 4535
+          }
+        },
+        "frames": {
+          "frame_0063.png": {
+            "spoke": {
+              "pixels": 1379,
+              "occupied": 1363
+            },
+            "opening": {
+              "pixels": 881,
+              "occupied": 69
+            }
+          },
+          "frame_0065.png": {
+            "spoke": {
+              "pixels": 1595,
+              "occupied": 1557
+            },
+            "opening": {
+              "pixels": 689,
+              "occupied": 31
+            }
+          },
+          "frame_0067.png": {
+            "spoke": {
+              "pixels": 1561,
+              "occupied": 1508
+            },
+            "opening": {
+              "pixels": 769,
+              "occupied": 0
+            }
+          }
+        },
+        "depth": {
+          "matched": 25,
+          "median": 0.0165696633627892,
+          "p90": 0.051019631285289344
+        }
+      }
+    }
+  }
+}

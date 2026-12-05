@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Settings is the first tab in both modes, and a project that has not started opens there.
 - [x] The tab shows the mode, the quality, the description, and the folder paths.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 (it defines which results each step must produce)
 
-**Status:** done
+**Stage:** done
 
 - [x] The job file in the output folder holds the settings and the last completed step, written atomically
 - [x] Quitting during dense reconstruction and resuming continues there, without redoing alignment

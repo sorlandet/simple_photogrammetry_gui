@@ -1,6 +1,10 @@
 # 02 — RGB-confirmed free space for depth estimation and fusion
 
+**Stage:** review
+
 **Status:** ready-for-agent
+
+**Next:** Проверить, спасает ли положительное подтверждение глубины спиц от удаления при обрезке TSDF, не возвращая перемычки в просветах.
 
 **Type:** research
 
@@ -456,3 +460,62 @@ PYTHONPATH=python python3 -m unittest discover -s "$suite/experiments/spoke-symm
 **Application integration.** **Dense → Wheel analysis → Check five-spoke symmetry** estimates the phase from occupied Dense cells in two radial bands. The reported folds are conditional on that shared phase. It displays the simulated-gap results and stores candidate PLYs with a separate RGB-veto result when the matching RGB workspace is available. [Application entry point](../../../python/turntable_wheel_analysis.py)
 
 The macOS application's bundled runner processed the original `ssr-5` cloud with an automatic phase of 6.68°. It predicted 522 of 1,102 eligible cells in the simulated gaps and retained 282 of 304 proposals after the RGB veto. This run uses the automatic phase and scaled crop. The manually phased run above supplies the independently annotated RGB comparison.
+
+### Opening coverage in the saved application projects
+
+Rasterized the saved decimated meshes with their own Dense pinhole cameras at 640 × 360. A labeled mesh pixel counts as occupied if its ray intersects the surface. The Dense occupancy counts use projected points within 1.5 px. These six annotated frames contributed to the full-turn reconstructions. The TSDF preview incorporates RGB rejection and other changes, so the saved-file comparison measures the combined effect of that branch.
+
+| Saved artifact | Opening pixels occupied (out of 3,907) | Spoke pixels occupied (out of 8,179) |
+| --- | ---: | ---: |
+| Original Dense cloud | 3,386 | 8,179 |
+| Pipeline mesh | 3,907 | 8,179 |
+| Refined-pose pipeline mesh | 3,903 | 8,179 |
+| Rim-refined-mask pipeline mesh | 3,907 | 8,179 |
+| TSDF preview | 95 | 7,997 |
+
+Outer rim clipping removed a slice of background near the table, and the standard mesh still covered the labeled interior openings. The saved TSDF preview preserved more openings and also omitted some labeled spoke pixels. In the controlled mesher comparison above, Advancing Front with visibility also left more openings when fed the same Dense input as Poisson. The visible spoke surface remains noisy in both the standard mesh and the TSDF preview. [Saved spoke depth diagnosis](01-rotation-flow-fusion.md#depth-errors-in-the-saved-application-reconstruction)
+
+### Geometry-only review of the four local SSR projects
+
+Kept the saved main meshes and job checkpoints. Filled the missing Advancing Front and TSDF previews, rim-fitted masks, COLMAP feature databases, and rim/spoke diagnostics. Flutter's artifact readers verified all four projects. The two 72-frame Poisson variants end geometry at `decimate` and the 36-frame OpenMVS project ends it at `mesh`. The original 72-frame project retains its historical `texture` checkpoint. No texture job ran.
+
+For each missing TSDF preview, estimated depth from that project's own frames, masks, and poses with OpenMVS CPU and two geometric iterations. Applied RGB free-space rejection, PCL support, observed-corner TSDF (`voxel=0.005`, `truncation=0.06`), confidence re-estimation, mixed depth/RGB trim, and a minimum component area of `0.0004`. The 36-frame preview has 1,112,490 faces. The Rim geometry Dense analysis used the original run's rim band (`r=0.835–0.900`, `z=0.080–0.175`, holdouts `[30,80)`, `[270,320)`) after its automatic crop produced a folded spline.
+
+Reprojected the three 72-frame TSDF previews on the same six labeled input views used above. Refined poses covered 43 of 3,907 opening pixels and 8,122 of 8,179 spoke pixels. Rim geometry covered 110 openings and 8,136 spoke pixels. The original TSDF covered 95 and 7,997, respectively. These are in-sample coverage checks of the saved previews, not depth accuracy or a controlled isolation of pose or mask changes.
+
+### Pipeline geometry versus TSDF on excluded views
+
+**2026-12-05.** Compared the current app's stock geometry branch (fusion weight 4, Poisson depth 10, SurfaceTrimmer 4, and decimator at 0.1) with the complete RGB/PCL/TSDF branch. Reused the frozen depth workspaces and previously built TSDF surfaces for sectors `[30°, 80°)` and `[300°, 350°)`, and ran both branches from scratch with a new `[100°, 150°)` holdout. The new sector excludes frames 22–30 from OpenMVS, stereo neighbors, RGB background estimation, and TSDF. Marked patches of metal and confirmed openings in frames 23, 25, and 28 from the original RGB before inspecting the meshes. The saved camera model is fixed across the variants. Checked the reference and stereo-neighbor IDs in all 63 raw, RGB-filtered, and recalibrated map headers against the training cameras. The two archived folds also passed that check. [New annotation polygons](../ssr-5-holdout-100-annotations.json)
+
+| Excluded sector | Branch | Opening pixels blocked | Spoke pixels covered | Probes measured | Depth median / P90 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30–80° | Pipeline mesh | 1,568 / 1,568 | 3,644 / 3,644 | 11 / 11 | 0.0418 / 0.0732 |
+| 30–80° | TSDF | 130 / 1,568 | 3,607 / 3,644 | 11 / 11 | 0.0077 / 0.0355 |
+| 100–150° | Pipeline mesh | 3,686 / 3,686 | 3,498 / 3,498 | 11 / 11 | 0.0733 / 0.3690 |
+| 100–150° | RGB-filtered maps, same Poisson pipeline | 3,686 / 3,686 | 3,498 / 3,498 | 11 / 11 | 0.0746 / 0.3765 |
+| 100–150° | TSDF | 415 / 3,686 | 3,426 / 3,498 | 11 / 11 | 0.0236 / 0.0321 |
+| 300–350° | Pipeline mesh | 2,339 / 2,339 | 4,535 / 4,535 | 25 / 25 | 0.0394 / 0.0590 |
+| 300–350° | TSDF | 100 / 2,339 | 4,428 / 4,535 | 25 / 25 | 0.0166 / 0.0510 |
+
+All scores above use the same 640 × 360 calibration and frontmost camera-Z raster. Metrics are paired on visible probes whose two endpoints were both excluded. This scorer uses integer pixel centers with the same `load_cameras` intrinsics for the labeled polygons and track sampling, rather than the earlier separate probe offset. The new holdout measures 11 tracks from frame 23 to frame 28. The high stock P90 there includes two spoke probes with hits about 0.37 scene units in front of their reference. Those probes were also matched by TSDF with errors below 0.01. The depth reference uses the same footage and calibration, not an independent millimeter measurement.
+
+The RGB-only control rejected 668,530 depth samples and still covered all labeled openings after Poisson. The tested TSDF branch kept most windows open and lowered paired depth error in all three sectors. It left 72 labeled spoke pixels uncovered in the new sector and still blocked 319 opening pixels in frame 28 alone. The full combination changes more than one step, so this A/B does not isolate TSDF from PCL or from the later trim. Keep the production mesh unchanged while checking how to recover missing spoke support. [Per-frame scores](../experiments/mesh-holdout/results.json)
+
+**TSDF stage audit on the new holdout.** Before trimming, TSDF left only 7 labeled metal pixels uncovered and blocked 611 opening pixels. The mixed trim raised the missing-metal count to 56 and lowered blocked windows to 465. The component cut moved the counts to 72 and 415. Paired spoke depth stayed unchanged across those three stages. Thus 65 of the 72 missing labeled spoke pixels appeared after extraction. Eroding each RGB region with OpenCV's elliptical 2 px kernel still left 41 of 2,181 metal pixels uncovered and 227 of 2,211 opening pixels blocked on the final TSDF. The pipeline mesh covered every opening pixel even after erosion. Frame 28 contains 319 of the 415 remaining blocked opening pixels. Use these separate metal and opening samples as controls when testing a protection rule based on positive depth evidence from training views only.
+
+**Independent replay of the new holdout.** Both Poisson variants again blocked all 3,686 opening pixels. The TSDF branch blocked 454 of 3,686, covered 3,395 of 3,498 spoke pixels and kept P90 at 0.0321. The stock Poisson P90 moved from 0.3690 to 0.0773. None of the 63 raw depth-file hashes matched between the two independent CPU depth runs, while each fusion kept its own frozen hashes unchanged. In the replay, 17 of 103 missing spoke pixels were already absent after extraction, 76 more were lost at the mixed trim, and 10 more at the component cut. The opening and depth advantages repeated. The large stock P90 on the first run should not be treated as a stable effect size.
+
+Reproduce the new fold with the app's tool directory and PCL helpers built in `build/pcl_depth_edges`. The run directory must be new. The stock and RGB-only Poisson branches verify that fusion leaves their respective depth maps byte-for-byte unchanged.
+
+```sh
+suite=.scratch/turntable-dense-accuracy
+experiment="$suite/experiments/mesh-holdout"
+cmake -S CPP/PclDepthEdges -B build/pcl_depth_edges -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pcl_depth_edges
+bash "$experiment/reconstruct.sh" "$project_dir" "$run_dir" "$tools_bin" 100 50
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/score_mesh.py" \
+  "$project_dir" "$run_dir/raw/split.json" "$suite/ssr-5-holdout-100-annotations.json" \
+  "$suite/ssr-5-spoke-tracks.json" "$run_dir/stock/model_surface_decimated.ply" \
+  "$run_dir/tsdf.ply" --rgb-poisson "$run_dir/rgb-poisson/model_surface_decimated.ply" --include-tsdf-stages
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```

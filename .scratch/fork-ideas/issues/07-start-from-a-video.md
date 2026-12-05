@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Works with `.mp4` and `.mov` from an iPhone
 - [x] Frames chosen by frames per second or by a target count; progress shown; Stop works

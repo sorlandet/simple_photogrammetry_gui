@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Installed `v1.1.6`, latest `V1.1.5`: no prompt
 - [x] Installed `v1.1.6`, latest `v1.2.0`: prompt

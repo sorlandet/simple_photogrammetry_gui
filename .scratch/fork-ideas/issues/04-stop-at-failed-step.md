@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Alignment that builds no model stops at step 3 with a message naming camera alignment
 - [x] A non-zero exit code is reported with the tool name and the code

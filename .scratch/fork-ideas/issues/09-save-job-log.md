@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Written while the job runs, with timestamps and the full command lines
 - [x] Brush's redrawn progress lines are filtered as in the window, so the file stays small

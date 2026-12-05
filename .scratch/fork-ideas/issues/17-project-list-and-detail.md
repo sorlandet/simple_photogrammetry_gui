@@ -6,7 +6,7 @@ This reopens an in-app web view for the Scene tab on macOS. [ADR 0001](../../../
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] The list and the detail sit side by side. A row shows the folder name, the mode, and the status from `job.json`. Choosing it updates the detail in place.
 - [x] The tab set above stays fixed for the mode. A stage with no file says it has not run, or shows the failure recorded for it.

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] A 30,000-step run leaves only `export_30000.ply` from Brush in the output folder
 - [x] The autotune cache lives under the app's cache folder and the next run reuses it

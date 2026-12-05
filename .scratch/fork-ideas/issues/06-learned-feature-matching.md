@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Saved like the other settings, with help text that says it is slower on the CPU but more robust
 - [x] Extraction uses feature type `ALIKED_N16ROT` and matching uses `ALIKED_LIGHTGLUE`, with GPU options off on macOS

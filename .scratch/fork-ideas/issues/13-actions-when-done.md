@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Show in Finder on macOS, the matching action in Explorer on Windows and the file manager on Linux
 - [x] The ZIP contains the OBJ, the MTL and every texture it references

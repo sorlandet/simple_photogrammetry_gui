@@ -1,5 +1,7 @@
 # Ideas from other forks
 
+[Current Kanban board](../board.md)
+
 Backlog of features and fixes found in the forks of
 [edin45/simple_photogrammetry_gui](https://github.com/edin45/simple_photogrammetry_gui)
 that are worth bringing into the `macos-support` branch. Surveyed on 2026-12-02.

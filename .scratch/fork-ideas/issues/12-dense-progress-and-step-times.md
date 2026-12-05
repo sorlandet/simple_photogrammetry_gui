@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Progress comes from OpenMVS's output: the total from "Selecting images for dense reconstruction completed: N images", one step per "Depth-map for image N estimated"
 - [x] Each step's duration is shown when it finishes

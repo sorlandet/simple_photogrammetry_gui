@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Warns below about 20 photos
 - [x] Each photo gets a sharpness score; blurry ones are listed with thumbnails

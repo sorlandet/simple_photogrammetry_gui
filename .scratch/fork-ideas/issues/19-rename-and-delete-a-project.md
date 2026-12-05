@@ -12,7 +12,7 @@ Rename, remove, and delete are unavailable while that project is running. A row 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Rename changes the project folder and the row. A taken name is refused. The photo folder stays where it is.
 - [x] Remove drops the row and leaves the folder on disk. The empty prompt shows when that project was selected.

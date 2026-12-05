@@ -10,7 +10,7 @@ A video uses this same action. Card 07 extracts the frames into the project. Unt
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] New project asks for a photo folder and nothing else. The new row is selected, and the detail shows that project.
 - [x] The project folder is created under Documents, in `Simple Photogrammetry`, named from the source. A taken name gets the next free suffix.

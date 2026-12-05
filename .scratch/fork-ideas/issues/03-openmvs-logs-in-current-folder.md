@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Opening About repeatedly creates no files in the app's current folder
 - [x] The OpenMVS version is still shown

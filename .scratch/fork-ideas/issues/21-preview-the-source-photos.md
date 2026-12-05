@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Sources shows a thumbnail for each imported photo, in filename order.
 - [x] A click opens that photo larger, with its file name.

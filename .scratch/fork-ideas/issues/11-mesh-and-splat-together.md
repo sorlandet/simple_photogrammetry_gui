@@ -4,6 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
+**Stage:** backlog
+
 **Status:** needs-triage
 
 - [ ] The mode switch offers Photogrammetry, Gaussian Splatting and Both

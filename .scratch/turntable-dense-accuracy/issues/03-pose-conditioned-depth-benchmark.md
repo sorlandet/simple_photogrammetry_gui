@@ -1,6 +1,10 @@
 # 03 — Benchmark pose-conditioned depth against OpenMVS
 
+**Stage:** ready
+
 **Status:** ready-for-agent
+
+**Next:** Сравнить DA3 и OpenMVS на отложенных секторах с одним fusion, сохранив OpenMVS как контроль.
 
 **Type:** research
 

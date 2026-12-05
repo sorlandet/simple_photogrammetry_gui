@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 (stop at the step that failed)
 
-**Status:** done
+**Stage:** done
 
 - [x] Counts are read from the sparse model that camera alignment writes
 - [x] Starting thresholds: under 70% of photos aligned or under 500 points is poor; under 90% or under 2,000 points is limited; tuned on our test sets

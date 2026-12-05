@@ -6,7 +6,7 @@ The description is stored in the project and shown on its detail. A project with
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] New project asks for a name and a description, then for the source folder. The new row is selected.
 - [x] The project folder is created under Documents, in `Simple Photogrammetry`, with the name the user entered. A taken name is refused.

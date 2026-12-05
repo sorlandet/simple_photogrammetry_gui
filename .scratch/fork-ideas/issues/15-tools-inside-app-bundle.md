@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Stage:** done
 
 - [x] Lookup order: environment variable, then the bundle, then the current Application Support folder
 - [x] The missing-tools dialog lists every place it looked

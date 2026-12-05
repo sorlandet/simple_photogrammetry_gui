@@ -1,6 +1,10 @@
 # 01 — Rotation-flow consistency for turntable depth fusion
 
+**Stage:** ready
+
 **Status:** ready-for-agent
+
+**Next:** Проверить следующее изменение fusion на неизменных depth maps и позах, с отложенными секторами.
 
 **Type:** research
 
@@ -140,3 +144,7 @@ python3 "$scripts/fuse_trace.py" "$rgb_dir" "$trace_run" \
 OPENBLAS_NUM_THREADS=1 python3 "$scripts/audit_pixels.py" "$project_dir" \
   "$trace_run" "$gate_dir" "$trace_run/audit.json"
 ```
+
+### Depth errors in the saved application reconstruction
+
+Re-ran the 83 tracked RGB spoke probes on the original `ssr-5` project's saved 640 × 360 depth maps, 316,509 OpenMVS points, and actual decimated pipeline mesh. Absolute depth P90 was 0.0320 on the raw depth maps, 0.0662 on the closest projected point within 1.5 px, 0.1089 on the frontmost point in that neighborhood, and 0.0812 on the mesh, all in scene units. The frontmost cloud point was closer than the triangulated reference in all 83 comparisons. The references come from the same recording and saved poses. These scores support a stage diagnosis on the observed spokes. Moving reflections are a plausible source of bad matches, and this check does not measure their effect independently. [Saved mesh comparison](02-rgb-free-space-depth.md#opening-coverage-in-the-saved-application-projects)

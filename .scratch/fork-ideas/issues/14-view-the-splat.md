@@ -4,7 +4,7 @@
 
 **Blocked by:** 13 (adds the place for result actions)
 
-**Status:** done
+**Stage:** done
 
 - [x] Opens from the Done actions
 - [x] Works offline, with no upload

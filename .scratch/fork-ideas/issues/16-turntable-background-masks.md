@@ -2,9 +2,11 @@
 
 **What to build:** Select Video offers Turntable for a spinning object filmed from a fixed camera. OpenCV and SciPy estimate the period and camera tilt from the source frames. The operator picks an angular step for one full revolution. The project keeps the measured angles and uses them for its COLMAP camera poses. BRIA RMBG-2.0 masks the background, and OpenMVS uses the undistorted masks when building the dense cloud. Ordinary video import stays on [card 07](07-start-from-a-video.md).
 
-**Blocked by:** None
+**Blocked by:** turntable-dense-accuracy#02
 
-**Status:** needs-triage
+**Stage:** review
+
+**Next:** Проверить лицевую часть SSR после разбора пропусков спиц в TSDF. На трёх отложенных секторах штатный меш закрыл все размеченные просветы.
 
 - [x] Mask model is rembg's `bria-rmbg` (BRIA RMBG-2.0)
 - [x] Select Video offers Turntable as its own choice
