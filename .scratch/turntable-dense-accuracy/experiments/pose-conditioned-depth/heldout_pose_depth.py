@@ -1,0 +1,199 @@
+"""Hold out angular blocks when comparing posed DA3 and OpenMVS."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import cv2
+import numpy as np
+
+from pose_depth import compare_samples, prepare
+from turntable_free_space import _depth_map, _read_image, depth_view_ids
+from turntable_holdout import _image_rows, sample_projected_cloud_depth, score_view
+from turntable_spoke_symmetry import load_cameras
+from turntable_tsdf import reconstruct_from_views
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mesh-holdout'))
+from score_mesh import score as score_meshes
+
+
+BOUNDS = np.array([[-1.1, -1.1, -.65], [1.1, 1.1, .45]])
+VOXEL, BAND = .0075, .06
+METHODS = ('openmvs', 'da3')
+
+
+def select_training(split, groups=6):
+    training = set(split['training'])
+    if training & set(split['held_out']):
+        raise ValueError('Training and holdout overlap')
+    if groups < 1 or len(training) < 3 * groups:
+        raise ValueError('Need a distinct triplet per angular group')
+    end = split['sector_start_degrees'] + split['sector_width_degrees']
+    angles = split['angles_degrees']
+    ordered = sorted(training, key=lambda name: ((angles[name] - end) % 360, name))
+    centers = [(2*i + 1) * len(ordered) // (2*groups) for i in range(groups)]
+    return [ordered[c-1:c+2] for c in centers]
+
+
+def prepare_fold(project, model, output, split_path, groups=6):
+    split = json.loads(split_path.read_text())
+    triples = select_training(split, groups)
+    names = sorted(name for batch in triples for name in batch)
+    prepare(project, model, output, [int(Path(name).stem.rsplit('_', 1)[1]) for name in names], 448)
+    manifest = {**split, 'training': names, 'training_triplets': triples}
+    (output / 'split.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+
+def foreground_points(depth, foreground, camera, bounds=BOUNDS):
+    if depth.shape != foreground.shape:
+        raise ValueError('Expected depth and foreground in the same image grid')
+    r, t, k = camera
+    valid = np.isfinite(depth) & (depth > 0.)
+    y, x = np.nonzero(valid & foreground)
+    rays = np.column_stack((x, y, np.ones(len(x)))) @ np.linalg.inv(k).T
+    cloud = ((rays * depth[y, x, None]) - t) @ r
+    inside = ((cloud >= bounds[0]) & (cloud <= bounds[1])).all(axis=1)
+    result = np.zeros_like(depth, dtype=np.float32)
+    result[y[inside], x[inside]] = depth[y[inside], x[inside]]
+    return result, cloud[inside].astype(np.float32), {'native_valid': int(valid.sum()), 'foreground_valid': len(x),
+                                                      'within_volume': int(inside.sum())}
+
+
+def paired_support(a, b):
+    if a.shape != b.shape:
+        raise ValueError('Shared support requires identical grids')
+    common = np.isfinite(a) & np.isfinite(b) & (a > 0.) & (b > 0.)
+    return np.where(common, a, 0.), np.where(common, b, 0.)
+
+
+def load_aligned(run, split):
+    with np.load(run / 'inputs.npz') as archive:
+        names, size, poses, ks = (archive[name] for name in ('names', 'size', 'extrinsics', 'intrinsics'))
+    allowed = {name: int(row.split()[0]) for _, name, row, _ in _image_rows(run / 'dense/sparse/images.txt')}
+    if set(names) & set(split['held_out']) or set(names) != set(split['training']) or set(names) != allowed.keys():
+        raise ValueError('Prepared maps, sparse model and training split disagree')
+    calibrated = {name: (e[:3, :3].astype(float), e[:3, 3].astype(float), k)
+                  for name, e, k in zip(names, poses, ks, strict=True)}
+    with np.load(run / 'da3.npz') as archive:
+        np.testing.assert_array_equal(archive['names'], names)
+        np.testing.assert_allclose(archive['extrinsics'], poses[:, :3], atol=1e-6)
+        np.testing.assert_allclose(archive['intrinsics'], ks, atol=1e-5)
+        learned = dict(zip(names, archive['depth'], strict=True))
+        meta = {key: archive[key].item() for key in ('inference_seconds', 'peak_rss_bytes', 'device', 'torch_version')}
+
+    expected = set(allowed.values())
+    reference, neighbors = {}, {}
+    for path in sorted(run.glob('depth*.dmap')):
+        data = path.read_bytes()
+        name, depth, scale, k, r, center = _depth_map(data)
+        ids = depth_view_ids(data)
+        if name in reference or name not in allowed or not ids or ids[0] != allowed[name] or not set(ids) <= expected:
+            raise ValueError(f'DMap references a duplicate or withheld image: {path.name}')
+        er, et, ek = calibrated[name]
+        np.testing.assert_allclose(r, er, atol=1e-6)
+        np.testing.assert_allclose(-r @ center, et, atol=1e-6)
+        np.testing.assert_allclose(k, ek, atol=1e-6)
+        reference[name] = depth.astype(np.float32) * scale
+        neighbors[name] = list(ids[1:])
+    if reference.keys() != learned.keys() or any(a.shape != tuple(size[::-1]) for maps in (reference, learned) for a in maps.values()):
+        raise ValueError('Both sources must provide a map for each view on the prepared grid')
+    return size, calibrated, {'openmvs': reference, 'da3': learned}, neighbors, meta
+
+
+def projected_depths(points, cameras, tracks, withheld, radius):
+    reference, front, nearest = [], [], []
+    for source, track in sorted(tracks['frames'].items()):
+        if source not in withheld or track['target'] not in withheld:
+            continue
+        r, t, k = cameras[source]
+        xyz = points @ r.T + t
+        keep = xyz[:, 2] > 0.
+        hom = xyz[keep] @ k.T
+        starts = [p['start'] for p in track['probes']]
+        reference.extend(p['reference_depth'] for p in track['probes'])
+        near, first = sample_projected_cloud_depth(np.asarray(starts), hom[:, :2] / hom[:, 2, None], xyz[keep, 2], radius)
+        front.extend(first)
+        nearest.extend(near)
+    return np.asarray(reference), np.asarray(front), np.asarray(nearest)
+
+
+def audit(project, run, annotations, track_path, mesh_dir, shared_support=False):
+    split = json.loads((run / 'split.json').read_text())
+    held = set(split['held_out'])
+    labels, tracks = (json.loads(p.read_text()) for p in (annotations, track_path))
+    if not set(labels['frames']) <= held or labels['size'] != tracks['image_size']:
+        raise ValueError('Evaluation labels must be on the reserved views and share the track grid')
+    size, training, maps, neighbors, da3_info = load_aligned(run, split)
+    cameras = load_cameras(project / 'temp/dense/sparse', labels['size'])
+    views, points, per_view = {m: [] for m in METHODS}, {m: [] for m in METHODS}, {}
+    for name, (r, t, k) in training.items():
+        native = _read_image(project / 'temp/image_masks' / f'{name}.png', cv2.IMREAD_GRAYSCALE)
+        fg = cv2.resize(native, tuple(size), interpolation=cv2.INTER_AREA) != 0
+        p = k @ np.column_stack((r, t))
+        per_view[name] = {'foreground_pixels': int(fg.sum())}
+        for method in METHODS:
+            masked, xyz, row = foreground_points(maps[method][name], fg, (r, t, k))
+            per_view[name][method] = row
+            points[method].append(xyz)
+            views[method].append((split['angles_degrees'][name], p, masked))
+    clouds = {m: np.concatenate(p) for m, p in points.items()}
+    # Freeze lattice seeds before any support ablation. Both methods still supply their own depths.
+    seeds = np.concatenate([clouds[name][::8] for name in METHODS])
+    if shared_support:
+        kept_views, kept_clouds = {m: [] for m in METHODS}, {m: [] for m in METHODS}
+        for name, a, b in zip(training, views['openmvs'], views['da3'], strict=True):
+            grids = paired_support(a[2], b[2])
+            per_view[name]['shared_valid_pixels'] = int(np.count_nonzero(grids[0]))
+            for method, grid, view in zip(METHODS, grids, (a, b), strict=True):
+                kept_views[method].append((*view[:2], grid))
+                _, xyz, _ = foreground_points(grid, grid > 0, training[name])
+                kept_clouds[method].append(xyz)
+        views, clouds = kept_views, {m: np.concatenate(p) for m, p in kept_clouds.items()}
+    regions, samples = {}, {}
+    for method, cloud in clouds.items():
+        by_frame = {name: score_view(cloud, *cameras[name], labels['size'], polygons, labels['radius_px'])
+                    for name, polygons in labels['frames'].items()}
+        regions[method] = {'unfused_points': len(cloud), 'frames': by_frame,
+                           'regions': {label: {k: sum(frame[label][k] for frame in by_frame.values()) for k in ('occupied', 'pixels')}
+                                       for label in ('opening', 'spoke')}}
+        samples[method] = projected_depths(cloud, cameras, tracks, held, labels['radius_px'])
+    common_reference = samples['openmvs'][0]
+    np.testing.assert_array_equal(common_reference, samples['da3'][0])
+    paired = {metric: compare_samples(common_reference, samples['openmvs'][i], samples['da3'][i])
+              for i, metric in enumerate(('frontmost', 'nearest'), 1)}
+    mesh_dir.mkdir(parents=True, exist_ok=True)
+    mesh_paths = {m: mesh_dir / f'{m}.ply' for m in METHODS}
+    fusion = {m: reconstruct_from_views(seeds, views[m], mesh_paths[m], VOXEL, BAND, recover_boundary='observed')
+              for m in METHODS}
+    if any(fusion['openmvs'][key] != fusion['da3'][key] for key in ('grid', 'active')):
+        raise ValueError('OpenMVS and DA3 were evaluated on different lattices')
+    return {'sector': [split['sector_start_degrees'], split['sector_width_degrees']], 'held_out': split['held_out'],
+            'support': 'shared_pixels' if shared_support else 'each_estimators_valid_pixels',
+            'training_triplets': split['training_triplets'], 'openmvs_neighbor_ids': neighbors, 'da3': da3_info,
+            'grid': size.tolist(), 'volume': BOUNDS.tolist(), 'per_view_depth_coverage': per_view,
+            'unfused': regions, 'unfused_paired_depth': paired, 'common_seed_points': len(seeds),
+            'fusion': fusion, 'heldout_mesh': score_meshes(project, split, labels, tracks, mesh_paths)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    preparation = commands.add_parser('prepare')
+    for arg in ('project', 'model', 'output', 'split_path'):
+        preparation.add_argument(arg, type=Path)
+    preparation.add_argument('--groups', type=int, default=6)
+    score = commands.add_parser('audit')
+    for arg in ('project', 'run', 'annotations', 'track_path', 'mesh_dir'):
+        score.add_argument(arg, type=Path)
+    score.add_argument('--shared-support', action='store_true')
+    args = vars(parser.parse_args())
+    if args.pop('command') == 'prepare':
+        prepare_fold(**args)
+    else:
+        print(json.dumps(audit(**args), indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    cv2.setNumThreads(1)
+    main()

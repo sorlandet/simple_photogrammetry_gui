@@ -1,10 +1,10 @@
 # 03 — Benchmark pose-conditioned depth against OpenMVS
 
-**Stage:** ready
+**Stage:** in-progress
 
 **Status:** ready-for-agent
 
-**Next:** Сравнить DA3 и OpenMVS на отложенных секторах с одним fusion, сохранив OpenMVS как контроль.
+**Next:** OpenMVS остаётся контролем. Проверить, меняется ли результат DA3-BASE на секторе 300–350°, если дать ему те же тройки соседних кадров, что и OpenMVS, вместо общего пакета из 18. Сверить масштаб по камерам для каждой тройки, не подгоняя глубину по отложенным трекам. Не менять fusion и затем повторить на секторе 30–80°.
 
 **Type:** research
 
@@ -192,6 +192,36 @@ python3 "$scripts/pose_depth.py" openmvs "$run_dir" "$SPG_OPENMVS_BIN"
 PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
   python3 "$scripts/pose_depth.py" infer "$run_dir" "$da3_weights" --device cpu
 python3 "$scripts/pose_depth.py" score "$run_dir" "$refined_sparse"
+```
+
+### Paired DA3-BASE and OpenMVS holdouts with one fusion
+
+Ran the first paired held-out Dense comparison on the original saved pinhole poses for `ssr-5`. Used the existing 30–80° and 300–350° splits. For each, chose six evenly spaced training positions along the remaining arc and took each position with its adjacent capture frames. Each estimator received the same 18 images at 448 × 252, the same camera grid, and the same camera extrinsics. All 36 OpenMVS DMap headers referenced only offered training views and listed the other two frames in the local triplet. DA3-BASE used all 18 images in one forward with supplied cameras and its camera-only scale alignment. The checkpoint hash and code revision match the [earlier paired run](#first-posed-da3-depth-comparison-on-ssr-5). This compares estimators under the same image budget, poses and fusion, but **not** identical stereo context. No holdout images went into depth estimation or fusion. [Runner](../experiments/pose-conditioned-depth/heldout_pose_depth.py) · [Per-view and paired metrics](../experiments/pose-conditioned-depth/heldout-pose-depth-results.json)
+
+Ran both estimators with unmasked RGB and applied the same saved BRIA foreground mask after depth. Backprojected each valid depth, using the same wheel-coordinate safety volume `x,y ∈ [−1.1, 1.1]`, `z ∈ [−0.65, 0.45]` in scene units. Used the combined, subsampled positions from both methods only to choose a common TSDF lattice. Each TSDF field contains only its own measurements, with 30° sector averaging, 0.0075-unit voxels, a 0.06 half-band and observed-corner extraction. Did not use model confidence, PCL gating, RGB free-space trim, component filtering or textures. In a second pass restricted both sources to exactly the same valid pixels, with the same fixed lattice and original depth values. The meshes are controls for the estimator comparison, not the application's Baseline or Spoke protection profiles.
+
+| Held-out sector and valid support | Paired TSDF depth P90, OpenMVS → DA3 | Mesh hits in labeled opening pixels | Mesh hits on labeled spokes |
+| --- | ---: | ---: | ---: |
+| 30–80°, native per estimator | 0.18204 → 0.03502 | 1,546 → 1,516 / 1,568 | 3,623 → 3,644 / 3,644 |
+| 30–80°, same valid pixels | 0.18204 → 0.03502 | 1,546 → 1,512 / 1,568 | 3,623 → 3,644 / 3,644 |
+| 300–350°, native per estimator | 0.05939 → 0.27909 | 2,171 → 2,339 / 2,339 | 4,532 → 4,535 / 4,535 |
+| 300–350°, same valid pixels | 0.05939 → 0.25511 | 2,171 → 2,339 / 2,339 | 4,532 → 4,533 / 4,535 |
+
+All 11 and 25 held-out probes have paired mesh depth respectively. In 30–80°, DA3 reduces the P90 without lowering the median error (0.02367 → 0.02440). In 300–350° both the median and the P90 are worse with DA3. The same-valid-pixel test does not remove that reversal. Before fusion, the closest projected cloud samples are also worse with DA3 on both folds (P90 0.05528 → 0.60186 and 0.10631 → 0.26855), even though the 30–80° frontmost P90 improves (0.24738 → 0.07665). Do not treat a single frontmost or fused score as a general win. Neither untrimmed fusion branch preserves most annotated openings. The probe sets are small and both folds come from one video. Keep OpenMVS as the control and check matched estimator context before evaluating an application change.
+
+DA3 CPU inference took 44.63 s and 43.14 s with 3.59 and 3.86 GiB peak process RSS, excluding model loading from the timer. OpenMVS 2.4.0 (`8dad1e7`) logged 7.73 s and 12.18 s for map estimation and 121.88 MB and 142.39 MB peak resident memory. These are observations on the M4 Max, not isolated performance benchmarks. No application files or project stages were replaced.
+
+```sh
+suite=.scratch/turntable-dense-accuracy
+scripts="$suite/experiments/pose-conditioned-depth"
+python3 "$scripts/heldout_pose_depth.py" prepare "$project_dir" "$project_dir/temp/dense/sparse" \
+  "$new_run" "$frozen_split"
+python3 "$scripts/pose_depth.py" openmvs "$new_run" "$SPG_OPENMVS_BIN"
+PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
+  python3 "$scripts/pose_depth.py" infer "$new_run" "$da3_weights" --device cpu
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$scripts/heldout_pose_depth.py" audit \
+  "$project_dir" "$new_run" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" "$new_run/tsdf"
+# Repeat audit with a different mesh folder and --shared-support for the identical-pixel control.
 ```
 
 **MVSAnywhere candidate.** The authors supply `mvsanywhere_hero` with the metadata-conditioned cost volume and `mvsanywhere_dot` as its simpler counterpart. Their custom COLMAP runner accepts sparse models, and the small demo exposes a direct reference/source image interface with poses and intrinsics, one refinement and 640 × 480 input. Start by verifying pose inversion and the resulting pixel grid against the same probe score. The demo selects CUDA. The paper uses RGB-D-derived reference meshes and a 5 cm threshold for its meshing F-score, which gives a different measure from the local spoke and opening probes. [Upstream runner and checkpoints](https://github.com/nianticlabs/mvsanywhere#-custom-data) · [Demo](https://github.com/nianticlabs/mvsanywhere/blob/main/simple_demo.py) · [Paper, §4.3](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf#page=7)
