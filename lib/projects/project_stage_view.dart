@@ -12,6 +12,7 @@ import 'package:simple_photogrammetry_gui/projects/scene_view.dart';
 import 'package:simple_photogrammetry_gui/projects/wheel_analysis_view.dart';
 import 'package:simple_photogrammetry_gui/utils/job_resume.dart';
 import 'package:simple_photogrammetry_gui/utils/scene_viewer.dart';
+import 'package:simple_photogrammetry_gui/utils/tsdf_comparison.dart';
 import 'package:simple_photogrammetry_gui/utils/wheel_analysis.dart';
 
 /// The body of one pipeline tab.
@@ -28,6 +29,8 @@ class ProjectStageView extends StatelessWidget {
     this.onRefineTurntablePoses,
     this.onStartRefinedProject,
     this.onBuildAdvancingFront,
+    this.onBuildTsdfComparison,
+    this.buildingTsdfComparison = false,
     this.onAnalyzeWheel,
     this.runningWheelAnalysis,
     this.refiningTurntablePoses = false,
@@ -46,6 +49,8 @@ class ProjectStageView extends StatelessWidget {
   final VoidCallback? onRefineTurntablePoses;
   final VoidCallback? onStartRefinedProject;
   final VoidCallback? onBuildAdvancingFront;
+  final VoidCallback? onBuildTsdfComparison;
+  final bool buildingTsdfComparison;
   final ValueChanged<WheelAnalysis>? onAnalyzeWheel;
   final WheelAnalysis? runningWheelAnalysis;
   final bool refiningTurntablePoses;
@@ -133,14 +138,7 @@ class ProjectStageView extends StatelessWidget {
       );
     }
     if (stage == ProjectStage.tsdf) {
-      final preview = tsdfMeshRelative(outputPath);
-      if (preview != null) {
-        final stat = File(path.join(outputPath, preview)).statSync();
-        return SceneView.tsdf(
-          key: ValueKey((outputPath, stat.modified, stat.size)),
-          outputPath: outputPath,
-        );
-      }
+      return _tsdfStage();
     }
     final preview = switch (stage) {
       ProjectStage.mesh => sceneMeshRelative(outputPath),
@@ -204,6 +202,72 @@ class ProjectStageView extends StatelessWidget {
       );
     }
     return primary;
+  }
+
+  Widget _tsdfStage() {
+    final comparison = tsdfComparison(outputPath);
+    final saved = tsdfMeshRelative(outputPath);
+    Widget preview(String file) {
+      final mesh = File(file);
+      final stat = mesh.statSync();
+      return SceneView.tsdfComparison(
+        key: ValueKey((file, stat.modified, stat.size)),
+        outputPath: outputPath,
+        mesh: mesh,
+      );
+    }
+
+    final body = comparison == null
+        ? saved == null
+              ? _stageDescription()
+              : preview(path.join(outputPath, saved))
+        : ProjectSubtabs(
+            key: ValueKey(outputPath),
+            labels: [
+              'Baseline',
+              'Spoke protection',
+              if (saved != null) 'Saved TSDF',
+            ],
+            children: [
+              preview(comparison.baseline.path),
+              preview(comparison.protected.path),
+              if (saved != null) preview(path.join(outputPath, saved)),
+            ],
+          );
+    if (onBuildTsdfComparison == null && !buildingTsdfComparison) return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: buildingTsdfComparison
+                    ? null
+                    : onBuildTsdfComparison,
+                icon: const Icon(Icons.compare_outlined),
+                label: Text(
+                  buildingTsdfComparison
+                      ? 'Building TSDF comparison…'
+                      : comparison == null
+                      ? 'Build TSDF comparison'
+                      : 'Rebuild TSDF comparison',
+                ),
+              ),
+              const Text(
+                'Uses new preview depth maps. Mesh and Texture are unchanged.',
+                style: TextStyle(color: Color(0xffbdae93)),
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: body),
+      ],
+    );
   }
 
   Widget _stageDescription() {

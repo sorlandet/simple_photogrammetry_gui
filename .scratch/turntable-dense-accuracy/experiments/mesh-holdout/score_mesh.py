@@ -10,10 +10,11 @@ import numpy as np
 from turntable_spoke_symmetry import load_cameras
 
 
-def raster_depth(camera_points, faces, intrinsics, size):
-    """Render camera-Z at integer pixel centers in the calibrated image grid."""
+def raster_depth(camera_points, faces, intrinsics, size, *, return_faces=False):
+    """Render camera-Z and optionally its source triangle at calibrated pixel centers."""
     width, height = size
     depth = np.full((height, width), np.inf)
+    face_ids = np.full((height, width), len(faces), dtype=np.intp) if return_faces else None
     z = camera_points[:, 2]
     if np.any(~np.isfinite(camera_points)) or np.any(z <= 0):
         raise ValueError("Expected a finite mesh entirely in front of the camera")
@@ -41,8 +42,18 @@ def raster_depth(camera_points, faces, intrinsics, size):
         inside = (u >= 0) & (v >= 0) & (u + v <= 1)
         weights = np.column_stack((1 - u[inside] - v[inside], u[inside], v[inside]))
         sample = 1 / np.sum(inv_z[face[inside]] * weights, axis=1)
-        np.minimum.at(depth, (y[inside], x[inside]), sample)
+        pixels = y[inside], x[inside]
+        if return_faces:
+            closer = sample < depth[pixels]
+            face_ids[pixels[0][closer], pixels[1][closer]] = len(faces)
+        np.minimum.at(depth, pixels, sample)
+        if return_faces:
+            nearest = sample == depth[pixels]
+            np.minimum.at(face_ids, (pixels[0][nearest], pixels[1][nearest]), face[inside][nearest])
         start = stop
+    if return_faces:
+        face_ids[~np.isfinite(depth)] = -1
+        return depth, face_ids
     return depth
 
 

@@ -1,0 +1,1374 @@
+{
+  "100-first": {
+    "thresholds": [
+      0.02,
+      0.03,
+      0.04,
+      0.06,
+      0.1
+    ],
+    "trace_frame": "frame_0028.png",
+    "source_votes_verified": true,
+    "groups": {
+      "lost_spoke": {
+        "rays": 8,
+        "distinct_faces": 8,
+        "rays_with_trim_support": [
+          8,
+          2,
+          1,
+          0,
+          0
+        ],
+        "face_view_votes": 31,
+        "votes_all_bria_foreground": 31,
+        "gap_fraction_p10_p50_p90": [
+          0.025338292121887207,
+          0.03029489517211914,
+          0.03826618194580078
+        ],
+        "face_ids": [
+          305970,
+          334752,
+          342111,
+          342118,
+          342121,
+          342170,
+          349421,
+          356678
+        ]
+      },
+      "cleared_opening": {
+        "rays": 146,
+        "distinct_faces": 144,
+        "rays_with_trim_support": [
+          146,
+          133,
+          121,
+          78,
+          18
+        ],
+        "face_view_votes": 853,
+        "votes_all_bria_foreground": 853,
+        "gap_fraction_p10_p50_p90": [
+          0.03877859115600586,
+          0.06143534183502197,
+          0.10259695053100588
+        ],
+        "face_ids": [
+          227295,
+          237191,
+          242238,
+          263616,
+          263625,
+          268789,
+          268813,
+          274192,
+          274198,
+          274256,
+          279997,
+          280000,
+          280085,
+          286260,
+          286295,
+          292561,
+          292570,
+          292608,
+          292631,
+          292710,
+          292784,
+          292786,
+          292948,
+          292951,
+          292977,
+          298678,
+          298680,
+          298692,
+          298734,
+          298762,
+          298821,
+          298880,
+          298884,
+          299090,
+          299108,
+          305184,
+          305251,
+          305416,
+          305463,
+          312254,
+          312266,
+          319675,
+          319732,
+          319741,
+          319742,
+          319993,
+          319994,
+          326882,
+          326931,
+          326932,
+          327198,
+          334292,
+          334297,
+          341632,
+          349012,
+          420172,
+          420180,
+          530830,
+          530835,
+          536207,
+          536211,
+          541775,
+          541777,
+          541778,
+          588065,
+          593457,
+          593459,
+          598802,
+          598831,
+          603925,
+          609205,
+          630795,
+          636131,
+          636147,
+          636162,
+          636165,
+          641789,
+          641793,
+          641819,
+          647410,
+          653262,
+          653265,
+          653266,
+          1290008,
+          1296169,
+          1296189,
+          1296190,
+          1296195,
+          1296224,
+          1296234,
+          1296244,
+          1296262,
+          1302481,
+          1302482,
+          1302487,
+          1302500,
+          1302503,
+          1302505,
+          1302509,
+          1302518,
+          1302534,
+          1302535,
+          1302557,
+          1302559,
+          1302565,
+          1302649,
+          1308523,
+          1308533,
+          1308535,
+          1308552,
+          1308557,
+          1308560,
+          1308563,
+          1308570,
+          1308571,
+          1308580,
+          1308597,
+          1320302,
+          1320306,
+          1326249,
+          1326562,
+          1326649,
+          1326650,
+          1333003,
+          1333115,
+          1333302,
+          1333460,
+          1333461,
+          1333473,
+          1340489,
+          1347120,
+          1347150,
+          1347177,
+          1347178,
+          1347209,
+          1347222,
+          1353543,
+          1353630,
+          1353632,
+          1353644,
+          1353645,
+          1353695,
+          1359331,
+          1359351
+        ]
+      },
+      "near_cleared_opening": {
+        "rays": 50,
+        "distinct_faces": 50,
+        "rays_with_trim_support": [
+          50,
+          43,
+          39,
+          12,
+          1
+        ],
+        "face_view_votes": 312,
+        "votes_all_bria_foreground": 312,
+        "gap_fraction_p10_p50_p90": [
+          0.03185197114944458,
+          0.05457496643066406,
+          0.09899479150772098
+        ],
+        "face_ids": [
+          263616,
+          263625,
+          268789,
+          268813,
+          274256,
+          280085,
+          286260,
+          286295,
+          292561,
+          292570,
+          292608,
+          292631,
+          292710,
+          292784,
+          292786,
+          292948,
+          292951,
+          292977,
+          298678,
+          298680,
+          298692,
+          298734,
+          298762,
+          298821,
+          298880,
+          298884,
+          299090,
+          299108,
+          305184,
+          305251,
+          305416,
+          305463,
+          312254,
+          312266,
+          319675,
+          319732,
+          319741,
+          319742,
+          319993,
+          319994,
+          327198,
+          530830,
+          530835,
+          536207,
+          536211,
+          541775,
+          541777,
+          541778,
+          1302557,
+          1308597
+        ]
+      },
+      "same_frame_near_opening_no_rgb": {
+        "rays": 0,
+        "distinct_faces": 0,
+        "rays_with_trim_support": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "face_view_votes": 0,
+        "votes_all_bria_foreground": 0,
+        "gap_fraction_p10_p50_p90": [],
+        "face_ids": []
+      }
+    },
+    "votes_by_observed_face_id": {
+      "305970": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.05836129188537598,
+          "centroid_measured_gap_fraction": 0.05945467948913574,
+          "min_clearance_ratio": 1.0365887880325317,
+          "frame": "frame_0006.png",
+          "angle_deg": 25.604463517880905,
+          "grid_xy": [
+            387,
+            80
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.08907485008239746,
+          "centroid_measured_gap_fraction": 0.0901724100112915,
+          "min_clearance_ratio": 1.06501042842865,
+          "frame": "frame_0051.png",
+          "angle_deg": 249.82847388927107,
+          "grid_xy": [
+            157,
+            119
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.09928953647613525,
+          "centroid_measured_gap_fraction": 0.09969937801361084,
+          "min_clearance_ratio": 1.0757052898406982,
+          "frame": "frame_0058.png",
+          "angle_deg": 284.6647182762193,
+          "grid_xy": [
+            195,
+            76
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "334752": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.02426326274871826,
+          "centroid_measured_gap_fraction": 0.025126934051513672,
+          "min_clearance_ratio": 1.0041797161102295,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            340,
+            78
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.024275779724121094,
+          "centroid_measured_gap_fraction": 0.025160789489746094,
+          "min_clearance_ratio": 1.0036998987197876,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            348,
+            81
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.037026405334472656,
+          "centroid_measured_gap_fraction": 0.03725874423980713,
+          "min_clearance_ratio": 1.0163134336471558,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            169,
+            175
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03826618194580078,
+          "centroid_measured_gap_fraction": 0.0388256311416626,
+          "min_clearance_ratio": 1.0141139030456543,
+          "frame": "frame_0050.png",
+          "angle_deg": 245.2595745229999,
+          "grid_xy": [
+            165,
+            146
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03585493564605713,
+          "centroid_measured_gap_fraction": 0.03728377819061279,
+          "min_clearance_ratio": 1.0134745836257935,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            179,
+            114
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "342111": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.025969743728637695,
+          "centroid_measured_gap_fraction": 0.026477336883544922,
+          "min_clearance_ratio": 1.005732536315918,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            340,
+            78
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.0254213809967041,
+          "centroid_measured_gap_fraction": 0.02603292465209961,
+          "min_clearance_ratio": 1.0053150653839111,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            349,
+            81
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03455376625061035,
+          "centroid_measured_gap_fraction": 0.036522626876831055,
+          "min_clearance_ratio": 1.0116796493530273,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            180,
+            113
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "342118": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.02619194984436035,
+          "centroid_measured_gap_fraction": 0.02789902687072754,
+          "min_clearance_ratio": 1.0050899982452393,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            341,
+            79
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.035445332527160645,
+          "centroid_measured_gap_fraction": 0.03622579574584961,
+          "min_clearance_ratio": 1.0131522417068481,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            169,
+            174
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03390145301818848,
+          "centroid_measured_gap_fraction": 0.0350414514541626,
+          "min_clearance_ratio": 1.0106990337371826,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            180,
+            113
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03471088409423828,
+          "centroid_measured_gap_fraction": 0.03587174415588379,
+          "min_clearance_ratio": 1.0134003162384033,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            187,
+            106
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "342121": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.028496265411376953,
+          "centroid_measured_gap_fraction": 0.028816580772399902,
+          "min_clearance_ratio": 1.0073469877243042,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            341,
+            78
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.027078866958618164,
+          "centroid_measured_gap_fraction": 0.027425169944763184,
+          "min_clearance_ratio": 1.0069401264190674,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            349,
+            81
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.036363840103149414,
+          "centroid_measured_gap_fraction": 0.03681683540344238,
+          "min_clearance_ratio": 1.0143663883209229,
+          "frame": "frame_0047.png",
+          "angle_deg": 229.93915983599751,
+          "grid_xy": [
+            167,
+            166
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.02907240390777588,
+          "centroid_measured_gap_fraction": 0.029606342315673828,
+          "min_clearance_ratio": 1.007298231124878,
+          "frame": "frame_0052.png",
+          "angle_deg": 254.4411168321632,
+          "grid_xy": [
+            169,
+            131
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "342170": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.027756094932556152,
+          "centroid_measured_gap_fraction": 0.028194904327392578,
+          "min_clearance_ratio": 1.0060980319976807,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            344,
+            79
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.025338292121887207,
+          "centroid_measured_gap_fraction": 0.02653658390045166,
+          "min_clearance_ratio": 1.004966139793396,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            352,
+            82
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.037320852279663086,
+          "centroid_measured_gap_fraction": 0.03806161880493164,
+          "min_clearance_ratio": 1.0130481719970703,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            167,
+            172
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.032611727714538574,
+          "centroid_measured_gap_fraction": 0.03337407112121582,
+          "min_clearance_ratio": 1.010693907737732,
+          "frame": "frame_0047.png",
+          "angle_deg": 229.93915983599751,
+          "grid_xy": [
+            165,
+            165
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.025456786155700684,
+          "centroid_measured_gap_fraction": 0.026273369789123535,
+          "min_clearance_ratio": 1.0037599802017212,
+          "frame": "frame_0052.png",
+          "angle_deg": 254.4411168321632,
+          "grid_xy": [
+            169,
+            130
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.032723188400268555,
+          "centroid_measured_gap_fraction": 0.03349864482879639,
+          "min_clearance_ratio": 1.0078831911087036,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            188,
+            104
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "349421": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.027903318405151367,
+          "centroid_measured_gap_fraction": 0.028786420822143555,
+          "min_clearance_ratio": 1.0057858228683472,
+          "frame": "frame_0002.png",
+          "angle_deg": 4.83457928764153,
+          "grid_xy": [
+            341,
+            79
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03029489517211914,
+          "centroid_measured_gap_fraction": 0.033352017402648926,
+          "min_clearance_ratio": 1.0090597867965698,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            181,
+            113
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "356678": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.026997685432434082,
+          "centroid_measured_gap_fraction": 0.027954578399658203,
+          "min_clearance_ratio": 1.0053790807724,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            354,
+            83
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.035515666007995605,
+          "centroid_measured_gap_fraction": 0.03759777545928955,
+          "min_clearance_ratio": 1.0140901803970337,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            167,
+            170
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.025088071823120117,
+          "centroid_measured_gap_fraction": 0.025508761405944824,
+          "min_clearance_ratio": 1.0024428367614746,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            190,
+            103
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.027564167976379395,
+          "centroid_measured_gap_fraction": 0.02793896198272705,
+          "min_clearance_ratio": 1.005899429321289,
+          "frame": "frame_0057.png",
+          "angle_deg": 280.12801180894195,
+          "grid_xy": [
+            196,
+            98
+          ],
+          "bria_foreground_samples": 7
+        }
+      ]
+    },
+    "per_view_detail_scope": "lost_spoke; CLI also exports the opening controls"
+  },
+  "100-repeat": {
+    "thresholds": [
+      0.02,
+      0.03,
+      0.04,
+      0.06,
+      0.1
+    ],
+    "trace_frame": "frame_0028.png",
+    "source_votes_verified": true,
+    "groups": {
+      "lost_spoke": {
+        "rays": 6,
+        "distinct_faces": 6,
+        "rays_with_trim_support": [
+          6,
+          4,
+          0,
+          0,
+          0
+        ],
+        "face_view_votes": 22,
+        "votes_all_bria_foreground": 22,
+        "gap_fraction_p10_p50_p90": [
+          0.030488646030426024,
+          0.034147024154663086,
+          0.04044584035873413
+        ],
+        "face_ids": [
+          347257,
+          347268,
+          354083,
+          382089,
+          382097,
+          418265
+        ]
+      },
+      "cleared_opening": {
+        "rays": 162,
+        "distinct_faces": 159,
+        "rays_with_trim_support": [
+          162,
+          154,
+          142,
+          63,
+          8
+        ],
+        "face_view_votes": 969,
+        "votes_all_bria_foreground": 969,
+        "gap_fraction_p10_p50_p90": [
+          0.04212749004364014,
+          0.05626869201660156,
+          0.08124659061431885
+        ],
+        "face_ids": [
+          248290,
+          248639,
+          258907,
+          258909,
+          264241,
+          269769,
+          269771,
+          275364,
+          275429,
+          275430,
+          275431,
+          275456,
+          275459,
+          281199,
+          281245,
+          281248,
+          287277,
+          287296,
+          287297,
+          287334,
+          287335,
+          287337,
+          293558,
+          293568,
+          293569,
+          293576,
+          293578,
+          293594,
+          293595,
+          293614,
+          293632,
+          293845,
+          299706,
+          299714,
+          299737,
+          299738,
+          299749,
+          299753,
+          299778,
+          299797,
+          299808,
+          305959,
+          306002,
+          306005,
+          306013,
+          306022,
+          306031,
+          306041,
+          306043,
+          306044,
+          306068,
+          306095,
+          312573,
+          312577,
+          312579,
+          312588,
+          312591,
+          312598,
+          312613,
+          312616,
+          312639,
+          319203,
+          319207,
+          319213,
+          319228,
+          319230,
+          319255,
+          325948,
+          325950,
+          325966,
+          325981,
+          333000,
+          333007,
+          333348,
+          340038,
+          340039,
+          340072,
+          347023,
+          347025,
+          360710,
+          360714,
+          367688,
+          367702,
+          374629,
+          389230,
+          403400,
+          410690,
+          417944,
+          506708,
+          506743,
+          634866,
+          634867,
+          634877,
+          634906,
+          634909,
+          640304,
+          640306,
+          640307,
+          640318,
+          640319,
+          645698,
+          1273582,
+          1280036,
+          1293902,
+          1300748,
+          1307719,
+          1307721,
+          1307723,
+          1307741,
+          1307767,
+          1307806,
+          1307829,
+          1307840,
+          1307876,
+          1307877,
+          1307878,
+          1314300,
+          1314587,
+          1314603,
+          1314605,
+          1314609,
+          1314610,
+          1314613,
+          1314632,
+          1314647,
+          1314652,
+          1314674,
+          1314713,
+          1314732,
+          1314733,
+          1314734,
+          1314798,
+          1321552,
+          1321555,
+          1321566,
+          1321567,
+          1321570,
+          1321571,
+          1321576,
+          1321613,
+          1321663,
+          1328210,
+          1341324,
+          1348364,
+          1348393,
+          1348395,
+          1355460,
+          1355482,
+          1355487,
+          1355537,
+          1362134,
+          1368512,
+          1368533,
+          1368585,
+          1368598,
+          1368600,
+          1374661,
+          1380398,
+          1385847
+        ]
+      },
+      "near_cleared_opening": {
+        "rays": 54,
+        "distinct_faces": 53,
+        "rays_with_trim_support": [
+          54,
+          50,
+          43,
+          12,
+          0
+        ],
+        "face_view_votes": 344,
+        "votes_all_bria_foreground": 344,
+        "gap_fraction_p10_p50_p90": [
+          0.04173409938812256,
+          0.05305415391921997,
+          0.06970779895782471
+        ],
+        "face_ids": [
+          248639,
+          258907,
+          258909,
+          264241,
+          269769,
+          269771,
+          275429,
+          275430,
+          275431,
+          275456,
+          275459,
+          281245,
+          281248,
+          287277,
+          287296,
+          287297,
+          287334,
+          287335,
+          287337,
+          293558,
+          293568,
+          293569,
+          293576,
+          293578,
+          293594,
+          293595,
+          293614,
+          293632,
+          293845,
+          299737,
+          299738,
+          299749,
+          299753,
+          299778,
+          299797,
+          299808,
+          306031,
+          306043,
+          306044,
+          306068,
+          306095,
+          333348,
+          360710,
+          360714,
+          367688,
+          374629,
+          389230,
+          1273582,
+          1280036,
+          1293902,
+          1307877,
+          1321663,
+          1328210
+        ]
+      },
+      "same_frame_near_opening_no_rgb": {
+        "rays": 0,
+        "distinct_faces": 0,
+        "rays_with_trim_support": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "face_view_votes": 0,
+        "votes_all_bria_foreground": 0,
+        "gap_fraction_p10_p50_p90": [],
+        "face_ids": []
+      }
+    },
+    "votes_by_observed_face_id": {
+      "347257": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.029221653938293457,
+          "centroid_measured_gap_fraction": 0.029416441917419434,
+          "min_clearance_ratio": 1.008061170578003,
+          "frame": "frame_0001.png",
+          "angle_deg": 0.0,
+          "grid_xy": [
+            333,
+            76
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03423619270324707,
+          "centroid_measured_gap_fraction": 0.037267327308654785,
+          "min_clearance_ratio": 1.012818455696106,
+          "frame": "frame_0045.png",
+          "angle_deg": 219.57087782428306,
+          "grid_xy": [
+            174,
+            181
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03353524208068848,
+          "centroid_measured_gap_fraction": 0.03416764736175537,
+          "min_clearance_ratio": 1.0106849670410156,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            182,
+            112
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.035602688789367676,
+          "centroid_measured_gap_fraction": 0.03621363639831543,
+          "min_clearance_ratio": 1.0117145776748657,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            188,
+            105
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03632783889770508,
+          "centroid_measured_gap_fraction": 0.03692030906677246,
+          "min_clearance_ratio": 1.013975739479065,
+          "frame": "frame_0057.png",
+          "angle_deg": 280.12801180894195,
+          "grid_xy": [
+            194,
+            100
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "347268": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.026950716972351074,
+          "centroid_measured_gap_fraction": 0.02787172794342041,
+          "min_clearance_ratio": 1.0058369636535645,
+          "frame": "frame_0001.png",
+          "angle_deg": 0.0,
+          "grid_xy": [
+            335,
+            77
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.0305941104888916,
+          "centroid_measured_gap_fraction": 0.032364845275878906,
+          "min_clearance_ratio": 1.0092499256134033,
+          "frame": "frame_0045.png",
+          "angle_deg": 219.57087782428306,
+          "grid_xy": [
+            172,
+            181
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.030965805053710938,
+          "centroid_measured_gap_fraction": 0.032378435134887695,
+          "min_clearance_ratio": 1.0081723928451538,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            181,
+            112
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.030476927757263184,
+          "centroid_measured_gap_fraction": 0.0333484411239624,
+          "min_clearance_ratio": 1.0086023807525635,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            188,
+            105
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "354083": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03092646598815918,
+          "centroid_measured_gap_fraction": 0.03142666816711426,
+          "min_clearance_ratio": 1.0092302560806274,
+          "frame": "frame_0003.png",
+          "angle_deg": 9.641844704598705,
+          "grid_xy": [
+            350,
+            82
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.0315171480178833,
+          "centroid_measured_gap_fraction": 0.03333425521850586,
+          "min_clearance_ratio": 1.010257363319397,
+          "frame": "frame_0055.png",
+          "angle_deg": 269.48839583052404,
+          "grid_xy": [
+            182,
+            112
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.031267404556274414,
+          "centroid_measured_gap_fraction": 0.03230845928192139,
+          "min_clearance_ratio": 1.0100237131118774,
+          "frame": "frame_0056.png",
+          "angle_deg": 275.5125865571909,
+          "grid_xy": [
+            189,
+            105
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.0340578556060791,
+          "centroid_measured_gap_fraction": 0.036195993423461914,
+          "min_clearance_ratio": 1.0112426280975342,
+          "frame": "frame_0057.png",
+          "angle_deg": 280.12801180894195,
+          "grid_xy": [
+            194,
+            100
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "382089": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.035294413566589355,
+          "centroid_measured_gap_fraction": 0.036042213439941406,
+          "min_clearance_ratio": 1.0091749429702759,
+          "frame": "frame_0020.png",
+          "angle_deg": 95.28605024049126,
+          "grid_xy": [
+            394,
+            183
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.036504268646240234,
+          "centroid_measured_gap_fraction": 0.03706693649291992,
+          "min_clearance_ratio": 1.014459252357483,
+          "frame": "frame_0021.png",
+          "angle_deg": 99.81418618393758,
+          "grid_xy": [
+            390,
+            189
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.0411069393157959,
+          "centroid_measured_gap_fraction": 0.0416409969329834,
+          "min_clearance_ratio": 1.0190068483352661,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            177,
+            173
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03707528114318848,
+          "centroid_measured_gap_fraction": 0.04048442840576172,
+          "min_clearance_ratio": 1.0157662630081177,
+          "frame": "frame_0047.png",
+          "angle_deg": 229.93915983599751,
+          "grid_xy": [
+            175,
+            167
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "382097": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03872823715209961,
+          "centroid_measured_gap_fraction": 0.039556264877319336,
+          "min_clearance_ratio": 1.0166360139846802,
+          "frame": "frame_0021.png",
+          "angle_deg": 99.81418618393758,
+          "grid_xy": [
+            390,
+            189
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.04053759574890137,
+          "centroid_measured_gap_fraction": 0.040921807289123535,
+          "min_clearance_ratio": 1.0177998542785645,
+          "frame": "frame_0045.png",
+          "angle_deg": 219.57087782428306,
+          "grid_xy": [
+            179,
+            180
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.040564894676208496,
+          "centroid_measured_gap_fraction": 0.04243111610412598,
+          "min_clearance_ratio": 1.0179145336151123,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            176,
+            172
+          ],
+          "bria_foreground_samples": 7
+        }
+      ],
+      "418265": [
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.039620041847229004,
+          "centroid_measured_gap_fraction": 0.04006314277648926,
+          "min_clearance_ratio": 1.018609642982483,
+          "frame": "frame_0019.png",
+          "angle_deg": 90.72094731711059,
+          "grid_xy": [
+            393,
+            178
+          ],
+          "bria_foreground_samples": 7
+        },
+        {
+          "vote": true,
+          "passing_samples": 7,
+          "min_measured_gap_fraction": 0.03405499458312988,
+          "centroid_measured_gap_fraction": 0.03712618350982666,
+          "min_clearance_ratio": 1.0126605033874512,
+          "frame": "frame_0046.png",
+          "angle_deg": 225.47488280733646,
+          "grid_xy": [
+            179,
+            169
+          ],
+          "bria_foreground_samples": 7
+        }
+      ]
+    },
+    "per_view_detail_scope": "lost_spoke; CLI also exports the opening controls"
+  }
+}

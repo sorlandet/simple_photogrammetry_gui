@@ -89,6 +89,11 @@ flutter:
     - python/turntable_spoke_symmetry.py
     - python/turntable_holdout.py
     - python/turntable_free_space.py
+    - python/turntable_mesh_components.py
+    - python/turntable_mesh_free_space.py
+    - python/turntable_pcl_mesh.py
+    - python/turntable_tsdf.py
+    - python/turntable_tsdf_preview.py
     - python/turntable_wheel_analysis.py
     - python/turntable_wheel_geometry.py
     - assets/colmap_viewer/

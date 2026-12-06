@@ -12,6 +12,27 @@ from turntable_mesh_free_space import (
 
 
 class TurntableMeshFreeSpaceTest(unittest.TestCase):
+    def test_bria_requires_its_own_separated_pair_and_leaves_room_at_mask_edges(self):
+        header = (b'ply\nformat binary_little_endian 1.0\nelement vertex 6\n'
+                  b'property float x\nproperty float y\nproperty float z\n'
+                  b'element face 2\nproperty list int int vertex_indices\nend_header\n')
+        points = np.array([(4, 10, 1), (5, 10, 1), (4, 11, 1),
+                           (12, 10, 1), (13, 10, 1), (12, 11, 1)], dtype='<f4')
+        faces = np.array([[3, 0, 1, 2], [3, 3, 4, 5]], dtype='<i4')
+        projection = np.eye(3, 4)
+        mask = np.ones((24, 24), dtype=bool)
+        mask[:, :2] = False
+        views = [(0, projection, mask), (90, projection, mask)]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'source.ply'
+            source.write_bytes(header + points.tobytes() + faces.tobytes())
+            guarded = trim_ply(source, root / 'guarded.ply', [], bria_views=views, bria_margin=4)
+            no_mixing = trim_ply(source, root / 'no-mixing.ply', views[1:], bria_views=views[:1],
+                                 bria_margin=4, combine_free_space=True)
+        self.assertEqual(guarded['remaining_faces'], 1)
+        self.assertEqual(no_mixing['remaining_faces'], 2)
+
     @unittest.skipUnless(os.environ.get('SPG_PCL_DEPTH_EDGES'), 'set SPG_PCL_DEPTH_EDGES to the built helper')
     def test_pcl_guard_excludes_only_depth_limits_near_the_far_side(self):
         depth = np.full((9, 13), 4, dtype=np.float32)

@@ -6,6 +6,15 @@ from score_mesh import paired_errors, raster_depth, select_probes
 
 
 class MeshRasterTest(unittest.TestCase):
+    def test_raster_identifies_the_frontmost_triangle_not_the_first_input_triangle(self):
+        points = np.array([[0, 0, 3], [12, 0, 3], [0, 12, 3],
+                           [0, 0, 2], [8, 0, 2], [0, 8, 2]], dtype=float)
+        faces = np.array([[0, 1, 2], [3, 4, 5]])
+        depth, ids = raster_depth(points, faces, np.eye(3), (5, 5), return_faces=True)
+        self.assertEqual(depth[1, 1], 2)
+        self.assertEqual(ids[1, 1], 1)
+        self.assertEqual(ids[4, 4], -1)
+
     def test_frontmost_surface_uses_perspective_correct_camera_depth(self):
         # The principal point is zero in this test, so the integer pixel
         # centers are at the coordinates below.

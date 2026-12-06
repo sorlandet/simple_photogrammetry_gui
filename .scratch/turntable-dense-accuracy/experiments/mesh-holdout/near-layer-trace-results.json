@@ -1,0 +1,1199 @@
+{
+  "control-first": {
+    "frame": "frame_0028.png",
+    "group": "near_layer_restoration",
+    "training_views": 63,
+    "rays": [
+      {
+        "xy": [
+          336,
+          228
+        ],
+        "reference_depth": 3.157379502379292,
+        "face_id": 342121,
+        "observed_depth": 3.157379502379292,
+        "baseline_depth": 4.294782155594234,
+        "protected_depth": 3.157379502379292,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              341,
+              78
+            ],
+            "min_patch_gap": 0.027493927478790203,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              349,
+              81
+            ],
+            "min_patch_gap": 0.027078928947448677,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0047.png",
+            "angle": 229.93915983599751,
+            "centroid_xy": [
+              167,
+              166
+            ],
+            "min_patch_gap": 0.034653716087341246,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0052.png",
+            "angle": 254.4411168321632,
+            "centroid_xy": [
+              169,
+              131
+            ],
+            "min_patch_gap": 0.027444195747375444,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 385,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          337,
+          228
+        ],
+        "reference_depth": 3.160104201463231,
+        "face_id": 342111,
+        "observed_depth": 3.160104201463231,
+        "baseline_depth": 4.297351572215487,
+        "protected_depth": 3.160104201463231,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              340,
+              78
+            ],
+            "min_patch_gap": 0.02584718704223632,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              349,
+              81
+            ],
+            "min_patch_gap": 0.025421366691589453,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              180,
+              113
+            ],
+            "min_patch_gap": 0.031913242340087855,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 257,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 0,
+        "pcl_004_sectors": 2,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          336,
+          229
+        ],
+        "reference_depth": 3.165613206622785,
+        "face_id": 349421,
+        "observed_depth": 3.165613206622785,
+        "baseline_depth": 4.300434589792974,
+        "protected_depth": 3.165613206622785,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              341,
+              79
+            ],
+            "min_patch_gap": 0.02590153932571404,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              181,
+              113
+            ],
+            "min_patch_gap": 0.029240982532501292,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 257,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 2,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          337,
+          229
+        ],
+        "reference_depth": 3.162530033648074,
+        "face_id": 342118,
+        "observed_depth": 3.162530033648074,
+        "baseline_depth": 4.30300972758435,
+        "protected_depth": 3.162530033648074,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              341,
+              79
+            ],
+            "min_patch_gap": 0.025191798210144167,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              169,
+              174
+            ],
+            "min_patch_gap": 0.033415286540985134,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              180,
+              113
+            ],
+            "min_patch_gap": 0.030913014411926287,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              187,
+              106
+            ],
+            "min_patch_gap": 0.033668322563171316,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 897,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          338,
+          229
+        ],
+        "reference_depth": 3.161829107108831,
+        "face_id": 334752,
+        "observed_depth": 3.161829107108831,
+        "baseline_depth": 4.2982078651901725,
+        "protected_depth": 3.161829107108831,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              340,
+              78
+            ],
+            "min_patch_gap": 0.024263310432434126,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              348,
+              81
+            ],
+            "min_patch_gap": 0.023773896694183394,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              169,
+              175
+            ],
+            "min_patch_gap": 0.03663970232009883,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0050.png",
+            "angle": 245.2595745229999,
+            "centroid_xy": [
+              165,
+              146
+            ],
+            "min_patch_gap": 0.03439618110656739,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              179,
+              114
+            ],
+            "min_patch_gap": 0.03374407529830936,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 385,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          334,
+          230
+        ],
+        "reference_depth": 3.1540128730270798,
+        "face_id": 342170,
+        "observed_depth": 3.1540128730270798,
+        "baseline_depth": 4.2972902250765275,
+        "protected_depth": 3.1540128730270798,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0002.png",
+            "angle": 4.83457928764153,
+            "centroid_xy": [
+              344,
+              79
+            ],
+            "min_patch_gap": 0.026219992637634304,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              352,
+              82
+            ],
+            "min_patch_gap": 0.025065462589263898,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              167,
+              172
+            ],
+            "min_patch_gap": 0.03330913543701164,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0047.png",
+            "angle": 229.93915983599751,
+            "centroid_xy": [
+              165,
+              165
+            ],
+            "min_patch_gap": 0.03090778589248666,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0052.png",
+            "angle": 254.4411168321632,
+            "centroid_xy": [
+              169,
+              130
+            ],
+            "min_patch_gap": 0.02383517980575567,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              188,
+              104
+            ],
+            "min_patch_gap": 0.028040854930877712,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 897,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 1,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      },
+      {
+        "xy": [
+          330,
+          231
+        ],
+        "reference_depth": 3.154175608014153,
+        "face_id": 356678,
+        "observed_depth": 3.154175608014153,
+        "baseline_depth": 4.270559455650723,
+        "protected_depth": 3.154175608014153,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              354,
+              83
+            ],
+            "min_patch_gap": 0.025486662387848025,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              167,
+              170
+            ],
+            "min_patch_gap": 0.03437198400497432,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              190,
+              103
+            ],
+            "min_patch_gap": 0.0224916934967041,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0057.png",
+            "angle": 280.12801180894195,
+            "centroid_xy": [
+              196,
+              98
+            ],
+            "min_patch_gap": 0.026017417907714835,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 641,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 4,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.4079995525022,
+          "faces": 1215772
+        }
+      }
+    ]
+  },
+  "control-repeat": {
+    "frame": "frame_0028.png",
+    "group": "near_layer_restoration",
+    "training_views": 63,
+    "rays": [
+      {
+        "xy": [
+          328,
+          222
+        ],
+        "reference_depth": 3.193086928613334,
+        "face_id": 418265,
+        "observed_depth": 3.193086928613334,
+        "baseline_depth": 4.266057068642865,
+        "protected_depth": 3.193086928613334,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0019.png",
+            "angle": 90.72094731711059,
+            "centroid_xy": [
+              393,
+              178
+            ],
+            "min_patch_gap": 0.03898183584213255,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              179,
+              169
+            ],
+            "min_patch_gap": 0.03291371345520022,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 136,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 0,
+        "pcl_004_sectors": 2,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      },
+      {
+        "xy": [
+          333,
+          224
+        ],
+        "reference_depth": 3.1824339149592347,
+        "face_id": 382097,
+        "observed_depth": 3.1824339149592347,
+        "baseline_depth": 4.2920274682724635,
+        "protected_depth": 3.1824339149592347,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0021.png",
+            "angle": 99.81418618393758,
+            "centroid_xy": [
+              390,
+              189
+            ],
+            "min_patch_gap": 0.03696873426437386,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0045.png",
+            "angle": 219.57087782428306,
+            "centroid_xy": [
+              179,
+              180
+            ],
+            "min_patch_gap": 0.038155851364135795,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              176,
+              172
+            ],
+            "min_patch_gap": 0.03827282428741463,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 136,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 2,
+        "pcl_004_sectors": 2,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      },
+      {
+        "xy": [
+          334,
+          224
+        ],
+        "reference_depth": 3.1897403829442643,
+        "face_id": 382089,
+        "observed_depth": 3.1897403829442643,
+        "baseline_depth": 4.292822861518428,
+        "protected_depth": 3.1897403829442643,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0020.png",
+            "angle": 95.28605024049126,
+            "centroid_xy": [
+              394,
+              183
+            ],
+            "min_patch_gap": 0.029358441829681503,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0021.png",
+            "angle": 99.81418618393758,
+            "centroid_xy": [
+              390,
+              189
+            ],
+            "min_patch_gap": 0.034748437404632515,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              177,
+              173
+            ],
+            "min_patch_gap": 0.03938698530197149,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0047.png",
+            "angle": 229.93915983599751,
+            "centroid_xy": [
+              175,
+              167
+            ],
+            "min_patch_gap": 0.03608158826828012,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 136,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 1,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      },
+      {
+        "xy": [
+          334,
+          228
+        ],
+        "reference_depth": 3.161161644785619,
+        "face_id": 354083,
+        "observed_depth": 3.161161644785619,
+        "baseline_depth": 4.284172869821466,
+        "protected_depth": 3.161161644785619,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              350,
+              82
+            ],
+            "min_patch_gap": 0.029414861202240017,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              182,
+              112
+            ],
+            "min_patch_gap": 0.030462510585784974,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              189,
+              105
+            ],
+            "min_patch_gap": 0.03022418737411492,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0057.png",
+            "angle": 280.12801180894195,
+            "centroid_xy": [
+              194,
+              100
+            ],
+            "min_patch_gap": 0.03146748065948479,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 769,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 2,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": true,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      },
+      {
+        "xy": [
+          335,
+          228
+        ],
+        "reference_depth": 3.161218434764573,
+        "face_id": 347257,
+        "observed_depth": 3.161218434764573,
+        "baseline_depth": 4.28566330233952,
+        "protected_depth": 3.161218434764573,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0001.png",
+            "angle": 0.0,
+            "centroid_xy": [
+              333,
+              76
+            ],
+            "min_patch_gap": 0.028222393989562944,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0045.png",
+            "angle": 219.57087782428306,
+            "centroid_xy": [
+              174,
+              181
+            ],
+            "min_patch_gap": 0.0330748248100281,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              182,
+              112
+            ],
+            "min_patch_gap": 0.030898666381836026,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              188,
+              105
+            ],
+            "min_patch_gap": 0.03194886922836315,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0057.png",
+            "angle": 280.12801180894195,
+            "centroid_xy": [
+              194,
+              100
+            ],
+            "min_patch_gap": 0.034255254268646285,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 897,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 1,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": false,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      },
+      {
+        "xy": [
+          334,
+          230
+        ],
+        "reference_depth": 3.159648242294753,
+        "face_id": 347268,
+        "observed_depth": 3.159648242294753,
+        "baseline_depth": 4.272088172472752,
+        "protected_depth": 3.159648242294753,
+        "same_face_as_original_hit": true,
+        "depth_votes": [
+          {
+            "frame": "frame_0001.png",
+            "angle": 0.0,
+            "centroid_xy": [
+              335,
+              77
+            ],
+            "min_patch_gap": 0.02595370292663568,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0045.png",
+            "angle": 219.57087782428306,
+            "centroid_xy": [
+              172,
+              181
+            ],
+            "min_patch_gap": 0.029434924125671502,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0055.png",
+            "angle": 269.48839583052404,
+            "centroid_xy": [
+              181,
+              112
+            ],
+            "min_patch_gap": 0.028335840702056858,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0056.png",
+            "angle": 275.5125865571909,
+            "centroid_xy": [
+              188,
+              105
+            ],
+            "min_patch_gap": 0.02877442836761479,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 897,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 2,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": true,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 9.539701507222457,
+          "faces": 1231831
+        }
+      }
+    ]
+  },
+  "poses-30": {
+    "frame": "frame_0012.png",
+    "group": "near_layer_regression",
+    "training_views": 61,
+    "rays": [
+      {
+        "xy": [
+          185,
+          208
+        ],
+        "reference_depth": 3.3833862410523627,
+        "face_id": 1289138,
+        "observed_depth": 3.3451100683989035,
+        "baseline_depth": 3.4025323555404197,
+        "protected_depth": 3.3451100683989035,
+        "track_target_reprojection_px": {
+          "baseline": 1.4399695776660724,
+          "protected": 2.8116823551509373
+        },
+        "depth_votes": [
+          {
+            "frame": "frame_0058.png",
+            "angle": 284.6647182762193,
+            "centroid_xy": [
+              421,
+              156
+            ],
+            "min_patch_gap": 0.023864240646362278,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0059.png",
+            "angle": 289.28649317360595,
+            "centroid_xy": [
+              421,
+              163
+            ],
+            "min_patch_gap": 0.022670800685882675,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0060.png",
+            "angle": 295.3453146124566,
+            "centroid_xy": [
+              418,
+              173
+            ],
+            "min_patch_gap": 0.021440517902374223,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0061.png",
+            "angle": 299.9525610204943,
+            "centroid_xy": [
+              415,
+              180
+            ],
+            "min_patch_gap": 0.021867918968200728,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0062.png",
+            "angle": 304.69284814705276,
+            "centroid_xy": [
+              411,
+              188
+            ],
+            "min_patch_gap": 0.022211420536041304,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0064.png",
+            "angle": 314.4422393239272,
+            "centroid_xy": [
+              400,
+              202
+            ],
+            "min_patch_gap": 0.021427993774414178,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0066.png",
+            "angle": 324.34402331480953,
+            "centroid_xy": [
+              385,
+              215
+            ],
+            "min_patch_gap": 0.020180201530456632,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 1536,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 0,
+        "pcl_004_sectors": 0,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": false,
+        "protected_rejected": false,
+        "baseline_pre_component": {
+          "area": 5.0933258185430834e-05,
+          "faces": 4
+        },
+        "protected_pre_component": {
+          "area": 0.003664029956590244,
+          "faces": 472
+        }
+      },
+      {
+        "xy": [
+          357,
+          210
+        ],
+        "reference_depth": 3.386344373207815,
+        "face_id": 740826,
+        "observed_depth": 3.3169125164615068,
+        "baseline_depth": 3.350046613700806,
+        "protected_depth": 3.3169125164615068,
+        "track_target_reprojection_px": {
+          "baseline": 2.904069992422815,
+          "protected": 5.600026922561393
+        },
+        "depth_votes": [
+          {
+            "frame": "frame_0045.png",
+            "angle": 219.57087782428306,
+            "centroid_xy": [
+              213,
+              96
+            ],
+            "min_patch_gap": 0.022261395454406863,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0046.png",
+            "angle": 225.47488280733646,
+            "centroid_xy": [
+              220,
+              91
+            ],
+            "min_patch_gap": 0.022823035717010498,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0047.png",
+            "angle": 229.93915983599751,
+            "centroid_xy": [
+              227,
+              88
+            ],
+            "min_patch_gap": 0.023069627285003724,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0048.png",
+            "angle": 234.436490159291,
+            "centroid_xy": [
+              233,
+              85
+            ],
+            "min_patch_gap": 0.02374398469924932,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0052.png",
+            "angle": 254.4411168321632,
+            "centroid_xy": [
+              266,
+              76
+            ],
+            "min_patch_gap": 0.027750611305236816,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0054.png",
+            "angle": 264.9481527044707,
+            "centroid_xy": [
+              284,
+              74
+            ],
+            "min_patch_gap": 0.025556578636169558,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 384,
+        "depth_4_sector_bits": 0,
+        "pcl_002_sectors": 2,
+        "pcl_004_sectors": 2,
+        "pcl_002_separated": false,
+        "pcl_004_separated": false,
+        "baseline_rejected": false,
+        "protected_rejected": false,
+        "baseline_pre_component": {
+          "area": 0.00011289034669945532,
+          "faces": 19
+        },
+        "protected_pre_component": {
+          "area": 8.508455080687542,
+          "faces": 1100933
+        }
+      }
+    ]
+  },
+  "rim-30": {
+    "frame": "frame_0012.png",
+    "group": "near_layer_regression",
+    "training_views": 61,
+    "rays": [
+      {
+        "xy": [
+          185,
+          208
+        ],
+        "reference_depth": 3.3019080860199024,
+        "face_id": 1562465,
+        "observed_depth": 3.2165899084679452,
+        "baseline_depth": 3.2923081138278767,
+        "protected_depth": 3.2165899084679452,
+        "track_target_reprojection_px": {
+          "baseline": 1.9662087050115695,
+          "protected": 6.844038552655163
+        },
+        "depth_votes": [
+          {
+            "frame": "frame_0003.png",
+            "angle": 9.641844704598705,
+            "centroid_xy": [
+              287,
+              240
+            ],
+            "min_patch_gap": 0.035483105182647634,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0004.png",
+            "angle": 14.640278955239841,
+            "centroid_xy": [
+              274,
+              240
+            ],
+            "min_patch_gap": 0.03802927255630495,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0005.png",
+            "angle": 19.4789114631715,
+            "centroid_xy": [
+              261,
+              238
+            ],
+            "min_patch_gap": 0.03843417882919309,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0032.png",
+            "angle": 154.90250227533556,
+            "centroid_xy": [
+              220,
+              74
+            ],
+            "min_patch_gap": 0.04664040088653576,
+            "votes_at_4_percent": true
+          },
+          {
+            "frame": "frame_0065.png",
+            "angle": 319.42168434909627,
+            "centroid_xy": [
+              398,
+              201
+            ],
+            "min_patch_gap": 0.029153070449829066,
+            "votes_at_4_percent": false
+          },
+          {
+            "frame": "frame_0071.png",
+            "angle": 350.34095543881466,
+            "centroid_xy": [
+              337,
+              234
+            ],
+            "min_patch_gap": 0.026172327995300337,
+            "votes_at_4_percent": false
+          }
+        ],
+        "rgb_sector_bits": 0,
+        "bria_sector_bits": 0,
+        "depth_2_sector_bits": 3105,
+        "depth_4_sector_bits": 32,
+        "pcl_002_sectors": 3,
+        "pcl_004_sectors": 3,
+        "pcl_002_separated": true,
+        "pcl_004_separated": true,
+        "baseline_rejected": true,
+        "protected_rejected": false,
+        "baseline_pre_component": null,
+        "protected_pre_component": {
+          "area": 0.013494798155654632,
+          "faces": 1700
+        }
+      }
+    ]
+  }
+}

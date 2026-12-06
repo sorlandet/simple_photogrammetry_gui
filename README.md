@@ -141,8 +141,26 @@ python3 python/turntable_mesh_components.py "$trimmed_ply" "$cleaned_ply" --min-
 
 Lastly, choose **Photogrammetry** or **Gaussian Splatting**, select a quality, and click **Start**. Photogrammetry pauses when the mesh is ready. Inspect the geometry in **Mesh**, then click **Texture the mesh** to save **textured.obj** in the output folder and preview the textured model in **Texture**. A Gaussian splat is saved as **export_&lt;steps&gt;.ply** (export_30000.ply with the default 30,000 training steps).
 
-In a turntable photogrammetry project, save the experimental mesh as
-`experiments/tsdf.ply` inside the project folder to preview it in **TSDF**.
+In a turntable photogrammetry project, open **TSDF** after Dense and select
+**Build TSDF comparison**. It estimates fresh CPU preview depth maps from the
+saved images, poses and masks, then compares **Baseline** with **Spoke
+protection** on a shared TSDF surface. Spoke protection is experimental. It
+retains more shallow surface detail and adds a conservative cross-view BRIA
+cut. It does not replace **Mesh**, change **Texture**, or overwrite a saved
+`experiments/tsdf.ply`, which remains available as **Saved TSDF**.
+
+The comparison needs the project's OpenMVS build, `pcl_depth_edges` and
+`pcl_depth_triangles` from the tools build above, and `scikit-image` in the same
+Python environment as the turntable tools. It writes a pair of previews and an
+input/profile report under `experiments/`. To run the same operation without
+starting the application:
+
+```sh
+"$tools/rembg-venv/bin/python" python/turntable_tsdf_preview.py "$project_dir" \
+  --tools "$tools" --pcl-helpers build/pcl_depth_edges
+```
+
+Omit `--pcl-helpers` when both helpers are already in the tools directory.
 
 The ⚙ button (⌘, on macOS) opens Settings, which are kept between launches. The ⓘ button opens About. Its **Turntable** tab covers video capture, mask refinement, camera poses, Dense analysis, and mesh previews.
 

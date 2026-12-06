@@ -56,9 +56,12 @@ def depth_space_faces(vertices, faces, views):
     return _separated_support(free_space_votes(vertices, faces, views))
 
 
-def rgb_space_limits(views):
-    """An RGB-confirmed background ray has no object-space depth limit."""
-    core = np.ones((3, 3), dtype=np.uint8)
+def rgb_space_limits(views, *, margin=0):
+    """A confirmed background ray is clear after guarding its image-space boundary."""
+    if not isinstance(margin, int) or margin < 0:
+        raise ValueError('Expected a nonnegative whole-pixel background margin')
+    width = 3 + 2 * margin
+    core = np.ones((width, width), dtype=np.uint8)
     for angle, projection, mask in views:
         interior = cv2.erode(mask.astype(np.uint8), core, borderType=cv2.BORDER_CONSTANT, borderValue=0)
         yield angle, projection, np.where(interior, np.inf, 0)
@@ -232,10 +235,16 @@ def write_face_subset(target, header, vertices, surviving):
     return len(vertex_indices)
 
 
-def trim_ply(source, target, views, *, cloud=None, depth_views=(), combine_free_space=False):
+def trim_ply(source, target, views, *, cloud=None, depth_views=(), combine_free_space=False,
+             bria_views=None, bria_margin=0, depth_gap=.02):
+    if not np.isfinite(depth_gap) or depth_gap < .02:
+        raise ValueError('Use a coherent depth gap of at least 0.02')
     header, vertices, faces = _read_triangle_ply(source)
     xyz = np.column_stack([vertices[axis] for axis in 'xyz']).astype(np.float32, copy=False)
     rgb_votes = free_space_votes(xyz, faces, rgb_space_limits(views))
+    if depth_gap != .02:
+        depth_views = ((angle, projection, limits * (1.02 / (1 + depth_gap)))
+                       for angle, projection, limits in depth_views)
     depth_votes = free_space_votes(xyz, faces, depth_views)
     contradicted = _separated_support(rgb_votes)
     unsupported = unsupported_faces(xyz, faces, cloud) if cloud is not None else np.zeros_like(contradicted)
@@ -245,6 +254,13 @@ def trim_ply(source, target, views, *, cloud=None, depth_views=(), combine_free_
         # One vote per sector even when RGB and depth both support removal.
         mixed = _separated_support(rgb_votes | depth_votes) & ~(contradicted | depth_contradicted)
         rejected |= mixed
+    if bria_views is not None:
+        # A BRIA vote is correlated with the RGB seeds. It never completes a
+        # mixed pair, and both of its own views must clear the margin.
+        surviving_ids = np.flatnonzero(~rejected)
+        bits = free_space_votes(xyz, faces[surviving_ids], rgb_space_limits(bria_views, margin=bria_margin))
+        extra = _separated_support(bits)
+        rejected[surviving_ids[extra]] = True
     surviving = faces[~rejected]
     vertex_count = write_face_subset(target, header, vertices, surviving)
     report = {'source_faces': len(faces), 'removed_faces': int(rejected.sum()),
@@ -254,6 +270,11 @@ def trim_ply(source, target, views, *, cloud=None, depth_views=(), combine_free_
               'remaining_faces': len(surviving), 'remaining_vertices': vertex_count}
     if combine_free_space:
         report['mixed_contradicted_faces'] = int(mixed.sum())
+    if bria_views is not None:
+        report['bria_contradicted_faces'] = int(extra.sum())
+        report['bria_margin_px'] = bria_margin
+    if depth_gap != .02:
+        report['depth_gap'] = depth_gap
     return report
 
 

@@ -46,6 +46,7 @@ import 'package:simple_photogrammetry_gui/utils/checkForUpdate.dart';
 import 'package:simple_photogrammetry_gui/utils/getMemoryUsage.dart';
 import 'package:simple_photogrammetry_gui/utils/hardware_info.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:simple_photogrammetry_gui/utils/tsdf_comparison.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:path/path.dart' as path;
 import 'package:window_manager/window_manager.dart';
@@ -64,6 +65,10 @@ enum _ProjectWork {
   advancingFront(
     'Building advancing front',
     'Could not build the advancing front mesh.',
+  ),
+  tsdfComparison(
+    'Building TSDF comparison',
+    'Could not build the TSDF comparison.',
   ),
   rimProfile('Analyzing rim profile', 'Could not analyze the rim profile.'),
   spokeSymmetry('Checking spoke symmetry', 'Could not check spoke symmetry.');
@@ -1574,7 +1579,8 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
     final cameraStage = stage == ProjectStage.cameras;
     final meshStage = stage == ProjectStage.mesh;
     final denseStage = stage == ProjectStage.dense;
-    final String? tools = cameraStage || meshStage || denseStage
+    final tsdfStage = stage == ProjectStage.tsdf;
+    final String? tools = cameraStage || meshStage || denseStage || tsdfStage
         ? widget.model.toolDirectory
         : null;
     final canRun =
@@ -1626,6 +1632,18 @@ class _ScanningScreenViewState extends State<ScanningScreenView>
               modules: const ['turntable_colmap_features.py'],
             )
           : null,
+      onBuildTsdfComparison:
+          canRun && tsdfStage && tsdfComparisonInputsReady(folder)
+          ? () => _runProjectPythonTool(
+              folder,
+              tools,
+              _ProjectWork.tsdfComparison,
+              tsdfComparisonEntry,
+              modules: tsdfComparisonModules,
+              arguments: tsdfComparisonArguments(tools),
+            )
+          : null,
+      buildingTsdfComparison: work == _ProjectWork.tsdfComparison,
       onAnalyzeWheel: canRun && denseStage
           ? (mode) {
               final directory = mode.directory(folder);

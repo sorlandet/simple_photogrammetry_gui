@@ -34,6 +34,17 @@ class SceneView extends StatefulWidget {
       textured = false,
       sparseImages = null;
 
+  const SceneView.tsdfComparison({
+    super.key,
+    required this.outputPath,
+    required File mesh,
+  }) : dense = false,
+       tsdf = true,
+       advancingFront = false,
+       rimMesh = mesh,
+       textured = false,
+       sparseImages = null;
+
   const SceneView.advancingFront({super.key, required this.outputPath})
     : dense = false,
       tsdf = false,

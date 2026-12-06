@@ -1,0 +1,1016 @@
+{
+  "30": {
+    "sector_start_degrees": 30.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 61,
+    "held_out": [
+      "frame_0007.png",
+      "frame_0008.png",
+      "frame_0009.png",
+      "frame_0010.png",
+      "frame_0011.png",
+      "frame_0012.png",
+      "frame_0013.png",
+      "frame_0014.png",
+      "frame_0015.png",
+      "frame_0016.png",
+      "frame_0017.png"
+    ],
+    "annotated_frames": [
+      "frame_0010.png",
+      "frame_0012.png",
+      "frame_0014.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "baseline": {
+        "triangles": 1212529,
+        "coverage": {
+          "opening": {
+            "occupied": 130,
+            "pixels": 1568
+          },
+          "spoke": {
+            "occupied": 3607,
+            "pixels": 3644
+          }
+        },
+        "frames": {
+          "frame_0010.png": {
+            "spoke": {
+              "pixels": 1201,
+              "occupied": 1176
+            },
+            "opening": {
+              "pixels": 551,
+              "occupied": 17
+            }
+          },
+          "frame_0012.png": {
+            "spoke": {
+              "pixels": 1143,
+              "occupied": 1142
+            },
+            "opening": {
+              "pixels": 540,
+              "occupied": 65
+            }
+          },
+          "frame_0014.png": {
+            "spoke": {
+              "pixels": 1300,
+              "occupied": 1289
+            },
+            "opening": {
+              "pixels": 477,
+              "occupied": 48
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.007702730074015562,
+          "p90": 0.03550908920111917
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03550908920111917,
+          "candidate_p90": 0.03550908920111917
+        }
+      },
+      "gap_0.03": {
+        "triangles": 1353074,
+        "coverage": {
+          "opening": {
+            "occupied": 150,
+            "pixels": 1568
+          },
+          "spoke": {
+            "occupied": 3630,
+            "pixels": 3644
+          }
+        },
+        "frames": {
+          "frame_0010.png": {
+            "spoke": {
+              "pixels": 1201,
+              "occupied": 1199
+            },
+            "opening": {
+              "pixels": 551,
+              "occupied": 18
+            }
+          },
+          "frame_0012.png": {
+            "spoke": {
+              "pixels": 1143,
+              "occupied": 1142
+            },
+            "opening": {
+              "pixels": 540,
+              "occupied": 84
+            }
+          },
+          "frame_0014.png": {
+            "spoke": {
+              "pixels": 1300,
+              "occupied": 1289
+            },
+            "opening": {
+              "pixels": 477,
+              "occupied": 48
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.009936160223528834,
+          "p90": 0.04705877101580791
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03550908920111917,
+          "candidate_p90": 0.04705877101580791
+        }
+      },
+      "gap_0.04": {
+        "triangles": 1456685,
+        "coverage": {
+          "opening": {
+            "occupied": 197,
+            "pixels": 1568
+          },
+          "spoke": {
+            "occupied": 3631,
+            "pixels": 3644
+          }
+        },
+        "frames": {
+          "frame_0010.png": {
+            "spoke": {
+              "pixels": 1201,
+              "occupied": 1200
+            },
+            "opening": {
+              "pixels": 551,
+              "occupied": 34
+            }
+          },
+          "frame_0012.png": {
+            "spoke": {
+              "pixels": 1143,
+              "occupied": 1142
+            },
+            "opening": {
+              "pixels": 540,
+              "occupied": 99
+            }
+          },
+          "frame_0014.png": {
+            "spoke": {
+              "pixels": 1300,
+              "occupied": 1289
+            },
+            "opening": {
+              "pixels": 477,
+              "occupied": 64
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.009936160223528834,
+          "p90": 0.04705877101580791
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03550908920111917,
+          "candidate_p90": 0.04705877101580791
+        }
+      }
+    },
+    "gaps": [
+      0.02,
+      0.03,
+      0.04
+    ],
+    "baseline_matches_archive": true,
+    "min_component_area": 0.0004,
+    "rejected_before_components": {
+      "baseline": 494423,
+      "gap_0.03": 344433,
+      "gap_0.04": 235977
+    }
+  },
+  "100-first": {
+    "sector_start_degrees": 100.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "baseline": {
+        "triangles": 1177453,
+        "coverage": {
+          "opening": {
+            "occupied": 415,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3426,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 804
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 55
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1095
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 41
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1527
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 319
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208900125632619,
+          "candidate_p90": 0.03208900125632619
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1409,
+          "at_face_height": 1400,
+          "baseline_hits": 1409,
+          "preserved_within_002": 1409
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 456,
+            "at_face_height": 452,
+            "baseline_hits": 456,
+            "preserved_within_002": 456
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 474,
+            "at_face_height": 471,
+            "baseline_hits": 474,
+            "preserved_within_002": 474
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 479,
+            "at_face_height": 477,
+            "baseline_hits": 479,
+            "preserved_within_002": 479
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 0,
+          "rays": 8
+        }
+      },
+      "gap_0.03": {
+        "triangles": 1313113,
+        "coverage": {
+          "opening": {
+            "occupied": 440,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3471,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 815
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 69
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1105
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 41
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1551
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 330
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208900125632619,
+          "candidate_p90": 0.03208900125632619
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1412,
+          "at_face_height": 1404,
+          "baseline_hits": 1409,
+          "preserved_within_002": 1370
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 459,
+            "at_face_height": 456,
+            "baseline_hits": 456,
+            "preserved_within_002": 449
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 474,
+            "at_face_height": 471,
+            "baseline_hits": 474,
+            "preserved_within_002": 473
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 479,
+            "at_face_height": 477,
+            "baseline_hits": 479,
+            "preserved_within_002": 448
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 6,
+          "rays": 8
+        }
+      },
+      "gap_0.04": {
+        "triangles": 1412420,
+        "coverage": {
+          "opening": {
+            "occupied": 461,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3480,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 816
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 78
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1112
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 41
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1552
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 342
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.023569021740012186,
+          "p90": 0.03208900125632619
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208900125632619,
+          "candidate_p90": 0.03208900125632619
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1413,
+          "at_face_height": 1406,
+          "baseline_hits": 1409,
+          "preserved_within_002": 1357
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 459,
+            "at_face_height": 457,
+            "baseline_hits": 456,
+            "preserved_within_002": 446
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 475,
+            "at_face_height": 472,
+            "baseline_hits": 474,
+            "preserved_within_002": 472
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 479,
+            "at_face_height": 477,
+            "baseline_hits": 479,
+            "preserved_within_002": 439
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 7,
+          "rays": 8
+        }
+      }
+    },
+    "gaps": [
+      0.02,
+      0.03,
+      0.04
+    ],
+    "baseline_matches_archive": true,
+    "min_component_area": 0.0004,
+    "rejected_before_components": {
+      "baseline": 525672,
+      "gap_0.03": 379973,
+      "gap_0.04": 273890
+    }
+  },
+  "100-repeat": {
+    "sector_start_degrees": 100.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "paired_probes": 11,
+    "available_probes": 11,
+    "variants": {
+      "baseline": {
+        "triangles": 1194273,
+        "coverage": {
+          "opening": {
+            "occupied": 454,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3395,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 810
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 30
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1084
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 38
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1501
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 386
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208493531575751,
+          "candidate_p90": 0.03208493531575751
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1404,
+          "at_face_height": 1400,
+          "baseline_hits": 1404,
+          "preserved_within_002": 1404
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 447,
+            "at_face_height": 446,
+            "baseline_hits": 447,
+            "preserved_within_002": 447
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 468,
+            "at_face_height": 468,
+            "baseline_hits": 468,
+            "preserved_within_002": 468
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 489,
+            "at_face_height": 486,
+            "baseline_hits": 489,
+            "preserved_within_002": 489
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 0,
+          "rays": 6
+        }
+      },
+      "gap_0.03": {
+        "triangles": 1339275,
+        "coverage": {
+          "opening": {
+            "occupied": 457,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3451,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 815
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 31
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1106
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 39
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1530
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 387
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208493531575751,
+          "candidate_p90": 0.03208493531575751
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1405,
+          "at_face_height": 1401,
+          "baseline_hits": 1404,
+          "preserved_within_002": 1348
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 447,
+            "at_face_height": 446,
+            "baseline_hits": 447,
+            "preserved_within_002": 430
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 469,
+            "at_face_height": 469,
+            "baseline_hits": 468,
+            "preserved_within_002": 463
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 489,
+            "at_face_height": 486,
+            "baseline_hits": 489,
+            "preserved_within_002": 455
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 2,
+          "rays": 6
+        }
+      },
+      "gap_0.04": {
+        "triangles": 1440186,
+        "coverage": {
+          "opening": {
+            "occupied": 477,
+            "pixels": 3686
+          },
+          "spoke": {
+            "occupied": 3474,
+            "pixels": 3498
+          }
+        },
+        "frames": {
+          "frame_0023.png": {
+            "spoke": {
+              "pixels": 827,
+              "occupied": 815
+            },
+            "opening": {
+              "pixels": 633,
+              "occupied": 49
+            }
+          },
+          "frame_0025.png": {
+            "spoke": {
+              "pixels": 1118,
+              "occupied": 1111
+            },
+            "opening": {
+              "pixels": 1364,
+              "occupied": 39
+            }
+          },
+          "frame_0028.png": {
+            "spoke": {
+              "pixels": 1553,
+              "occupied": 1548
+            },
+            "opening": {
+              "pixels": 1689,
+              "occupied": 389
+            }
+          }
+        },
+        "depth": {
+          "matched": 11,
+          "median": 0.02378581672993141,
+          "p90": 0.03208493531575751
+        },
+        "paired_depth_against_baseline": {
+          "probes": 11,
+          "baseline_p90": 0.03208493531575751,
+          "candidate_p90": 0.03208493531575751
+        },
+        "edges": {
+          "pixels": 1905,
+          "hit": 1406,
+          "at_face_height": 1402,
+          "baseline_hits": 1404,
+          "preserved_within_002": 1324
+        },
+        "edge_frames": {
+          "frame_0023.png": {
+            "pixels": 598,
+            "hit": 447,
+            "at_face_height": 446,
+            "baseline_hits": 447,
+            "preserved_within_002": 426
+          },
+          "frame_0025.png": {
+            "pixels": 623,
+            "hit": 470,
+            "at_face_height": 470,
+            "baseline_hits": 468,
+            "preserved_within_002": 459
+          },
+          "frame_0028.png": {
+            "pixels": 684,
+            "hit": 489,
+            "at_face_height": 486,
+            "baseline_hits": 489,
+            "preserved_within_002": 439
+          }
+        },
+        "trace_patch_near_hits": {
+          "restored_within_002": 6,
+          "rays": 6
+        }
+      }
+    },
+    "gaps": [
+      0.02,
+      0.03,
+      0.04
+    ],
+    "baseline_matches_archive": true,
+    "min_component_area": 0.0004,
+    "rejected_before_components": {
+      "baseline": 536928,
+      "gap_0.03": 381024,
+      "gap_0.04": 272339
+    }
+  },
+  "300": {
+    "sector_start_degrees": 300.0,
+    "sector_width_degrees": 50.0,
+    "training_views": 63,
+    "held_out": [
+      "frame_0062.png",
+      "frame_0063.png",
+      "frame_0064.png",
+      "frame_0065.png",
+      "frame_0066.png",
+      "frame_0067.png",
+      "frame_0068.png",
+      "frame_0069.png",
+      "frame_0070.png"
+    ],
+    "annotated_frames": [
+      "frame_0063.png",
+      "frame_0065.png",
+      "frame_0067.png"
+    ],
+    "paired_probes": 25,
+    "available_probes": 25,
+    "variants": {
+      "baseline": {
+        "triangles": 1223240,
+        "coverage": {
+          "opening": {
+            "occupied": 100,
+            "pixels": 2339
+          },
+          "spoke": {
+            "occupied": 4428,
+            "pixels": 4535
+          }
+        },
+        "frames": {
+          "frame_0063.png": {
+            "spoke": {
+              "pixels": 1379,
+              "occupied": 1363
+            },
+            "opening": {
+              "pixels": 881,
+              "occupied": 69
+            }
+          },
+          "frame_0065.png": {
+            "spoke": {
+              "pixels": 1595,
+              "occupied": 1557
+            },
+            "opening": {
+              "pixels": 689,
+              "occupied": 31
+            }
+          },
+          "frame_0067.png": {
+            "spoke": {
+              "pixels": 1561,
+              "occupied": 1508
+            },
+            "opening": {
+              "pixels": 769,
+              "occupied": 0
+            }
+          }
+        },
+        "depth": {
+          "matched": 25,
+          "median": 0.0165696633627892,
+          "p90": 0.051019631285289344
+        },
+        "paired_depth_against_baseline": {
+          "probes": 25,
+          "baseline_p90": 0.051019631285289344,
+          "candidate_p90": 0.051019631285289344
+        }
+      },
+      "gap_0.03": {
+        "triangles": 1357688,
+        "coverage": {
+          "opening": {
+            "occupied": 109,
+            "pixels": 2339
+          },
+          "spoke": {
+            "occupied": 4474,
+            "pixels": 4535
+          }
+        },
+        "frames": {
+          "frame_0063.png": {
+            "spoke": {
+              "pixels": 1379,
+              "occupied": 1370
+            },
+            "opening": {
+              "pixels": 881,
+              "occupied": 77
+            }
+          },
+          "frame_0065.png": {
+            "spoke": {
+              "pixels": 1595,
+              "occupied": 1577
+            },
+            "opening": {
+              "pixels": 689,
+              "occupied": 32
+            }
+          },
+          "frame_0067.png": {
+            "spoke": {
+              "pixels": 1561,
+              "occupied": 1527
+            },
+            "opening": {
+              "pixels": 769,
+              "occupied": 0
+            }
+          }
+        },
+        "depth": {
+          "matched": 25,
+          "median": 0.0165696633627892,
+          "p90": 0.051019631285289344
+        },
+        "paired_depth_against_baseline": {
+          "probes": 25,
+          "baseline_p90": 0.051019631285289344,
+          "candidate_p90": 0.051019631285289344
+        }
+      },
+      "gap_0.04": {
+        "triangles": 1454894,
+        "coverage": {
+          "opening": {
+            "occupied": 128,
+            "pixels": 2339
+          },
+          "spoke": {
+            "occupied": 4492,
+            "pixels": 4535
+          }
+        },
+        "frames": {
+          "frame_0063.png": {
+            "spoke": {
+              "pixels": 1379,
+              "occupied": 1377
+            },
+            "opening": {
+              "pixels": 881,
+              "occupied": 87
+            }
+          },
+          "frame_0065.png": {
+            "spoke": {
+              "pixels": 1595,
+              "occupied": 1580
+            },
+            "opening": {
+              "pixels": 689,
+              "occupied": 41
+            }
+          },
+          "frame_0067.png": {
+            "spoke": {
+              "pixels": 1561,
+              "occupied": 1535
+            },
+            "opening": {
+              "pixels": 769,
+              "occupied": 0
+            }
+          }
+        },
+        "depth": {
+          "matched": 25,
+          "median": 0.01818821479060917,
+          "p90": 0.052639648067240426
+        },
+        "paired_depth_against_baseline": {
+          "probes": 25,
+          "baseline_p90": 0.051019631285289344,
+          "candidate_p90": 0.052639648067240426
+        }
+      }
+    },
+    "gaps": [
+      0.02,
+      0.03,
+      0.04
+    ],
+    "baseline_matches_archive": true,
+    "min_component_area": 0.0004,
+    "rejected_before_components": {
+      "baseline": 499356,
+      "gap_0.03": 354861,
+      "gap_0.04": 251551
+    }
+  }
+}

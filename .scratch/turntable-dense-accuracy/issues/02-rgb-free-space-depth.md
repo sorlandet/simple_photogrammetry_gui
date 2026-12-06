@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Сравнить текущий RGB-фильтр с межракурсными голосами существующих BRIA-масок на замороженных картах глубины. Отдельно измерить конфликты с глубиной и сохранность кромки спицы.
+**Next:** Для `Rim geometry` сравнить ближний и дальний слои луча `(185, 208)` кадра 12 по одним и тем же обучающим ракурсам. Проверить видимость и знак ошибки глубины для обеих гипотез. Отдельная запись другого диска всё ещё нужна перед изменением основной ветки Mesh.
 
 **Type:** research
 
@@ -759,4 +759,196 @@ This does not require hand-labeling more frames. The practical next experiment i
 PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_evidence.py" \
   "$project_dir" "$run_dir" "$evaluation_rays_npz" "$sector_annotations"
 # For the 100–150° run, also pass --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json".
+```
+
+### Adding direct BRIA votes to the frozen TSDF trim
+
+Replayed the existing mixed RGB/depth trim on three angular holdouts and the independent depth replay of 100–150°. In each run the reconstructed baseline matched the archived final mesh byte for byte. Kept the TSDF input mesh, poses, original RGB-filtered and calibrated depth maps, and component area cutoff of 0.0004 fixed. Added a BRIA-only rejection when all seven triangle samples fell in the eroded BRIA background in two nonadjacent 30° sectors. Reused the same 3 × 3 erosion and training grid as for the RGB background. RGB uses masks as seeds, so RGB and BRIA from the same sector are not independent votes. BRIA was not mixed with individual RGB or depth votes to form a new pair. For the second variant, kept newly rejected triangles when all seven samples agreed with PCL-confirmed depth to 0.02 scene units in two nonadjacent sectors. No symmetry or new manual annotations were used.
+
+| Held-out sector | Blocked opening pixels, baseline / BRIA / BRIA with PCL veto | Covered spoke interiors, same order | Baseline edge hits preserved within 0.02, same order | New BRIA candidate faces / with PCL conflict |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° | 130 / 1 / 45 | 3,607 / 3,607 / 3,607 | — | 230,527 / 48,621 |
+| 100–150°, first | 415 / 83 / 203 | 3,426 / 3,416 / 3,416 | 1,409 / 773 / 848 | 225,132 / 43,667 |
+| 100–150°, repeat | 454 / 106 / 230 | 3,395 / 3,384 / 3,384 | 1,404 / 748 / 854 | 231,621 / 42,095 |
+| 300–350° | 100 / 24 / 24 | 4,428 / 4,405 / 4,406 | — | 245,028 / 46,658 |
+
+The unprotected cut opened 80% and 77% of the pixels previously blocked in the two 100–150° runs. It also removed or shifted the frontmost surface on 45% and 47% of the baseline edge hits. PCL protection reduced that edge loss to 40% and 39% and left more opening pixels blocked. All paired depth probes survived with unchanged P90 (11 in each of the first three runs and 25 in the last), so those sparse probes and the spoke-interior coverage alone would have missed the edge damage. Only the 100–150° fold has narrow edge labels, and its two depth runs share the same photos and labels. Keep the current trim. Trace the votes against real edges back to the original training images and mask boundaries before testing a new rejection rule. [Per-frame coverage, edge depths and face counts](../experiments/mesh-holdout/mask-trim-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_trim.py" \
+  "$project_dir" "$run_dir/rgb" "$run_dir/calibrated" "$run_dir/pcl.ply" \
+  "$run_dir/pcl.json" "$run_dir/observed.ply" "$run_dir/tsdf.ply" \
+  build/pcl_depth_edges/pcl_depth_edges "$sector_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$new_output_dir"
+# For the 100–150° runs, add --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json".
+```
+
+### Tracing BRIA votes on the metal edges
+
+Re-rendered the first-hit triangles of the unchanged baseline meshes in the three labeled 100–150° views and verified the original depth rasters exactly. Traced each triangle's three vertices, three midpoints and center through the 63 training cameras. The votes at zero additional shift match the original BRIA trim bit for bit. The CSV logs join each evaluation ray to the baseline face ID, and each voting training image to the limiting sample in both voting-grid and original mask coordinates. The evaluation images and masks do not contribute any votes.
+
+Computed the minimum chessboard distance to foreground or outside the image across the seven samples. A vote survives an additional integer shift radius `r` if its original 3 × 3 free-space footprint stays clear for every displacement within `r` pixels along either axis. The table counts rays whose first triangle still has two nonadjacent 30° sectors with this margin. The grid is 640 × 360, so four grid pixels span eight pixels on the native 1280 × 720 masks. This is a sensitivity bound on the rounded sampling grid, not a measurement of camera error.
+
+| Run | Held-out ray outcome after BRIA trim | Total rays | BRIA pair at shift radius 0 / 1 / 2 / 4 / 8 px |
+| --- | --- | ---: | ---: |
+| First | Opening cleared | 332 | 331 / 282 / 224 / 102 / 42 |
+| First | Metal edge lost or shifted | 636 | 627 / 495 / 284 / 33 / 1 |
+| Repeat | Opening cleared | 348 | 348 / 307 / 245 / 125 / 60 |
+| Repeat | Metal edge lost or shifted | 656 | 640 / 493 / 282 / 37 / 5 |
+
+Every damaged-edge ray with direct BRIA support had at least one separated pair whose two votes came from internal mask holes, classified by connectivity to the raster border. There may also be pairs involving the exterior background. Loss of isolated components or raster ties can account for some changes without a direct vote on the baseline first-hit face, so do not attribute all lost edges to that face's vote. Some edge rays also kept nearly the same depth even after removal of the original first triangle.
+
+At a four-pixel margin about 5–6% of initially supported damaged-edge rays still had a separated pair, versus 31–36% of initially supported cleared-opening rays. At eight pixels only 1 and 5 damaged-edge rays still had support, and most useful rays lost support too. This measures vote sensitivity, but cannot tell whether a mask contour was misplaced, whether the pose or depth shifted the projection, or whether the silhouette changes due to occlusion. These counts are on the original first-hit faces, not results of re-trimming. A cautious next test is to run the same trim and component filter with a fixed extra margin, score the full re-render, and check transfer across angular folds without adopting a threshold from the two replays. [Per-frame counts and vote verification](../experiments/mesh-holdout/mask-vote-trace-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_vote_trace.py" \
+  "$project_dir" "$run_dir/rgb" "$mask_trim_output" \
+  "$suite/ssr-5-holdout-100-annotations.json" "$suite/ssr-5-holdout-100-edge-labels.json" \
+  "$new_output_dir"
+```
+
+### Whole-mesh A/B with a fixed BRIA margin
+
+Started each variant from the archived mixed RGB/depth trim before component cleanup. Kept the underlying TSDF, camera poses, training masks and depth maps fixed. The new cut required two nonadjacent 30° sectors voting BRIA background at all seven triangle samples, as before. Tested extra margins of 0, 4 and 8 pixels on the 640 × 360 depth grid. These use square erosion kernels of 3, 11 and 19 pixels, respectively. No PCL veto was added to this experimental rule. Reapplied the 0.0004 component area cutoff and rendered every variant in its excluded views. The baseline and zero-margin variants reproduced their archived meshes byte for byte in all four runs. Across 36 consecutive variant comparisons on those views, the stricter cuts had nested coverage and no depth-order inversions.
+
+| Held-out sector | Additional pixels opened, +0 / +4 / +8 | Previously blocked pixels | Edge hits at baseline depth ±0.02, +0 / +4 / +8 | Baseline edge hits |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° | 129 / 50 / 7 | 130 | — | — |
+| 100–150°, first | 332 / 104 / 42 | 415 | 773 / 1,378 / 1,408 | 1,409 |
+| 100–150°, repeat | 348 / 113 / 60 | 454 | 748 / 1,371 / 1,399 | 1,404 |
+| 300–350° | 76 / 17 / 1 | 100 | — | — |
+
+The four-pixel setting opened more rays than eight in every run, including both transfer sectors. It still lost or shifted 31 and 33 previously covered edge pixels in the two 100–150° runs, against 1 and 5 at eight pixels. Both added margins left a localized loss of 10 and 8 annotated spoke-interior pixels in frame 28, including three shared pixel coordinates. Neither margin reduced spoke-interior coverage in the other sectors. The same 11, 11, 11 and 25 paired depth probes were retained with unchanged P90 across variants. This does not test the true depth of the metal edge. Both 100–150° runs share photos and edge annotations, and the transfer sectors have only opening and spoke-interior annotations. Do not promote either margin as a default yet. Diagnose the residual frame-28 loss and verify narrow edges on another sector. [Per-frame scores and face counts](../experiments/mesh-holdout/mask-margin-trim-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_margin_trim.py" \
+  "$project_dir" "$run_dir/rgb" "$mask_trim_output" "$sector_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$new_output_dir"
+# For the 100–150° runs, add --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json".
+```
+
+### Locate the missing frame-28 spoke layer upstream of BRIA
+
+Traced every hit counted as lost spoke-interior coverage after the +4/+8 BRIA cuts. The two margins produce the same 10 and 8 affected pixels in frame 28. In the unchanged clean baseline, their first hits were at camera depth 4.266–4.303 and axial wheel coordinate −0.672 to −0.616. Every hit was 1.069–1.207 scene units behind the median retained depth within four image pixels and inside the same labeled spoke polygon. The separation persists with 8- and 12-pixel neighborhoods. The original clean mesh had no near spoke-like intersection on any of these rays. Do not label the rear surface as a table, barrel, or reflection from depth alone.
+
+| Where the near surface changed | First run | Repeat |
+| --- | ---: | ---: |
+| PCL triangles had a near first hit | 8/10 | 8/8 |
+| TSDF before any trim had a near first hit | 10/10 | 8/8 |
+| Mixed RGB/depth trim removed the near layer | 8/10 | 6/8 |
+| Baseline component cleanup removed the remaining near hits | 2/10 | 2/8 |
+
+Used the same held-out camera to render PCL, observed TSDF, mixed trim and the clean baseline. The observed TSDF first hits fall at camera depth 3.066–3.193. All 14 observed first faces that lost the near layer at mixed trim had separated **depth-only** support for rejection with zero RGB background votes. The other four had neither vote. At the shared affected pixel `(334, 224)` the first run used nominal sectors 0, 8 and 9; the repeat used sectors 3 and 7. A single sector blacklist would not explain the repeated failure. The new BRIA trim removes the *remaining* rear intersection on 8 and 6 rays. Its component pass removes the last small near intersections on the other two rays per run, which also failed the baseline area cutoff. This identifies which stage first loses the near intersection, not why stereo produced the depth disagreement. [Per-ray stage depths, vote bits and component areas](../experiments/mesh-holdout/mask-residual-trace-results.json)
+
+Extended the score to count missing or shifted first hits in the existing wheel front band `z=0.02–0.23`. No +4 or +8 candidate removed or shifted a baseline front-band hit by more than 0.02 in the labeled spoke interiors across the four runs. This band is a diagnostic, not ground-truth metal: the near geometry on some traced rays lies just above its upper limit. At the narrow edges, +4 still removed or shifted 30 and 33 baseline front-band hits; +8 changed 1 and 5. Do not use interior coverage to choose a cut. The next useful test is to trace the training depths behind the false mixed-trim votes and check a narrowly targeted guard against opening regressions. Keep the current application trim unchanged.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_residual_trace.py" \
+  "$project_dir" "$run_dir/rgb/split.json" "$mask_margin_output" \
+  "$suite/ssr-5-holdout-100-annotations.json" --trace-frame frame_0028.png \
+  --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json" --pipeline-run "$run_dir" \
+  --edge-helper build/pcl_depth_edges/pcl_depth_edges
+```
+
+### Depth-gap sensitivity and full mixed-trim replay
+
+Replayed the exact seven-sample votes on the 14 frame-28 first-hit triangles previously removed from the near layer. Reproduced their archived RGB and depth sector bits. For each training view, logged signed measured depth relative to the triangle, the admitted coherent 3 × 3 free-space limit, and the BRIA class of the projected samples. The 8 first-run faces received 31 training-view votes and the 6 replay faces received 22. In all 53 votes the seven samples mapped to BRIA foreground. The median of the seven-sample minimum **central measured** depth gaps was 3.03% and 3.41% behind the surface. For mixed-trim opening controls with held-out first-hit depth 3.0–3.3, those medians were 5.46% and 5.31%. This shows a small-gap failure mode in the depth samples, not whether its underlying cause is reflection, calibration, or stereo correspondence.
+
+| Group | First run retained removal support at 2 / 3 / 4 / 6 / 10% | Repeat retained removal support |
+| --- | ---: | ---: |
+| Incorrectly cut near-layer spoke rays | 8 / 2 / 1 / 0 / 0 | 6 / 4 / 0 / 0 / 0 |
+| All opening rays cleared in the original mixed trim | 146 / 133 / 121 / 78 / 18 | 162 / 154 / 142 / 63 / 8 |
+| Cleared opening rays with comparable held-out depth | 50 / 43 / 39 / 12 / 1 | 54 / 50 / 43 / 12 / 0 |
+
+The thresholds use the **nearest patch depth**, not the central measurements used for the gap statistics. A coherent depth vote requires every sample to clear the tested ratio, with the original confidence rank and PCL edge acceptance unchanged. Opening counts include RGB-assisted decisions. No cleared opening ray in frame 28 matched both the held-out depth interval and zero RGB votes, so there is no fully matched local depth-only control. The table measures support for removing the original first triangle, not clearance of the whole ray. [Trace counts and per-view details for the spoke cases](../experiments/mesh-holdout/depth-vote-trace-results.json)
+
+Ran full re-trims with 2%, 3%, and 4% depth gaps. Left RGB votes, poses, input depths, confidence admission, PCL edge guard and 0.0004 area cleanup fixed. All four 2% outputs reproduced the archived meshes byte for byte. For the larger gaps, rescaled each nonzero depth limit by `1.02 / (1 + gap)`. This replaces the existing 2% separation without admitting any previously rejected depth pixel.
+
+| Held-out sector | Blocked opening pixels at 2 / 3 / 4% | Covered spoke interiors at 2 / 3 / 4% | Frame-28 near hits restored at 2 / 3 / 4% |
+| --- | ---: | ---: | ---: |
+| 30–80° | 130 / 150 / 197 | 3,607 / 3,630 / 3,631 | — |
+| 100–150°, first | 415 / 440 / 461 | 3,426 / 3,471 / 3,480 | 0 / 6 / 7 of 8 |
+| 100–150°, repeat | 454 / 457 / 477 | 3,395 / 3,451 / 3,474 | 0 / 2 / 6 of 6 |
+| 300–350° | 100 / 109 / 128 | 4,428 / 4,474 / 4,492 | — |
+
+Counted near-hit recovery within 0.02 scene units of the observed TSDF, not measured ground truth. The 4% variant recovered 13 of 14 focused near hits and reblocked 23–67 fully clear opening pixels per run. All depth probes survived. In 30–80°, both thresholds increased paired P90 from 0.0355 to 0.0471; in the two 100–150° runs P90 stayed unchanged. Neither global threshold meets the opening-preservation test. A next controlled comparison is to run conservative BRIA opening votes after the relaxed depth trim and measure whether the restored near hits survive. Do not change the application default. [Full-mesh results](../experiments/mesh-holdout/depth-gap-trim-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/depth_vote_trace.py" \
+  "$project_dir" "$run_dir" "$sector_annotations" "$residual_trace_json" \
+  build/pcl_depth_edges/pcl_depth_edges
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/depth_gap_trim.py" \
+  "$project_dir" "$run_dir/rgb" "$run_dir/calibrated" "$run_dir/observed.ply" \
+  "$run_dir/tsdf.ply" build/pcl_depth_edges/pcl_depth_edges "$sector_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$new_output_dir"
+# For the 100–150° runs, add --edge-labels and --residual to score the labeled edges and traced patch.
+```
+
+### Combined cut in the application TSDF comparison
+
+Applied a separate BRIA pair with an extra 4- or 8-pixel grid margin on top of the 3% and 4% depth-gap trims, before the same component filter. For the optional application profile, selected 4% with 4 extra mask pixels. It improves held-out opening and spoke-interior coverage in all four runs while preserving the improvement on the focused near layer. The stricter BRIA margin leaves more openings blocked in three runs. These cuts still trade off edge measurements and paired depth error, so they do not replace the primary reconstruction.
+
+| Held-out sector | Blocked opening pixels, baseline → candidate | Covered spoke interiors, baseline → candidate | Paired spoke depth P90, baseline → candidate |
+| --- | ---: | ---: | ---: |
+| 30–80° | 130 → 123 | 3,607 → 3,631 | 0.0355 → 0.0471 |
+| 100–150°, first | 415 → 368 | 3,426 → 3,480 | 0.0321 → 0.0321 |
+| 100–150°, repeat | 454 → 377 | 3,395 → 3,474 | 0.0321 → 0.0321 |
+| 300–350° | 100 → 97 | 4,428 → 4,492 | 0.0510 → 0.0526 |
+
+The candidate recovered 7 of 8 and 6 of 6 traced near-layer rays. The number of sampled front-height edge hits decreased from 1,400 to 1,384 and 1,385 in the two 100–150° runs. The four runs come from one recording, and only the 100–150° group has narrow edge labels. [Full comparison and auxiliary profiles](../experiments/mesh-holdout/combined-trim-results.json)
+
+**Application integration.** **TSDF → Build TSDF comparison** uses saved turntable inputs to estimate new CPU depth in an isolated workspace. The original maps in the `ssr-5` project have recalibrated confidence and cannot stand in for the raw workspace. The runner makes one observed TSDF for both profiles and publishes two meshes together using a generation manifest. It leaves the existing TSDF preview, the application's Dense files, Mesh and Texture alone. The generator made both previews from all 72 `ssr-5` frames on a workspace copy at 640 × 360. The production trim also matched the 100–150° first-run baseline and selected candidate PLY bytes using the same frozen inputs. The full-project pair is for visual comparison, not a new holdout score. [Application runner](../../../python/turntable_tsdf_preview.py)
+
+### Transfer check with refined poses and rim masks on the same capture
+
+No separate ready turntable recording of another wheel was available. Instead, tested the fixed application comparison profile without changing its parameters on two variants of `ssr-5`. Both preserve all 72 Dense images byte for byte. **Refined poses** uses different rotations and translations with the original masks and intrinsics. **Rim geometry** keeps the original cameras and changes the masks in 28 of the 72 frames. Each of the four runs excluded exactly the same frame names as its original 30–80° or 100–150° evaluation. Rebuilt Dense independently per held-out run and used the application runner for both meshes so that their input maps and observed TSDF were shared. Verified the reference and neighbor IDs in all 744 raw, RGB-filtered, and calibrated DMap headers against the restricted model. The saved poses and fitted masks were already estimated on the full capture, so this holdout is conditional on those project inputs and is not a new capture test.
+
+Transferred the existing RGB opening, spoke and edge polygons only after confirming that the evaluation images had identical bytes. Retriangulated the original two-frame pixel tracks using each receiving project's saved cameras. Both images of each scored track were held out from Dense. The fixed maximum two-view reprojection error of two pixels retained all 11 tracks per run. Compare depth within each row, not across poses with different reference depths. [Exact held-out per-frame and per-probe results](../experiments/mesh-holdout/comparison-transfer-results.json)
+
+| Project and sector | Blocked opening pixels, Baseline → Spoke protection | Covered spoke interiors | Paired depth P90 |
+| --- | ---: | ---: | ---: |
+| Refined poses, 30–80° | 23 → 27 | 3,577 → 3,621 | 0.0363 → 0.0383 |
+| Refined poses, 100–150° | 365 → 401 | 3,396 → 3,485 | 0.0373 → 0.0373 |
+| Rim geometry, 30–80° | 174 → 100 | 3,568 → 3,602 | 0.0285 → 0.0509 |
+| Rim geometry, 100–150° | 426 → 366 | 3,323 → 3,413 | 0.0352 → 0.0352 |
+
+The variant covers more spoke-interior pixels in all four transfers. Opening coverage improves with the rim masks in both folds and regresses with the refined poses in both. In 100–150°, 1,313 of 1,400 baseline edge hits stayed within 0.02 scene units of their original depth with refined poses and 1,373 of 1,441 with rim masks. The edge metric detects a change of visible surface and does not label it as correct or incorrect. The small 30–80° probe set supplies a concrete failure to trace. At `(185, 208)` in frame 12 the candidate puts the surface too close in both projects. On Rim geometry the baseline is 0.0096 units closer than the tracked reference; the candidate is 0.0853 units closer. This single change shifts the paired P90 order statistic. Keep the profile optional in TSDF and inspect the new nearer face and its supporting training data before tuning the rule.
+
+```sh
+# Use sectors 30 and 100 in separate fresh workspaces. The scorer uses 50° sectors.
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/comparison_transfer.py" \
+  "$transfer_project" "$original_ssr_project" "$new_output_dir" \
+  "$sector_annotations" "$suite/ssr-5-spoke-tracks.json" \
+  --tools "$tools_dir" --pcl-helpers build/pcl_depth_edges --start 100 \
+  --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json"
+# For 30–80°, use --start 30 and omit --edge-labels.
+```
+
+### Frame-12 near layers and the return of discarded components
+
+Traced the newly visible triangles of `(185, 208)` and the second affected `Refined poses` probe `(357, 210)` in the 30–80° sector. Matched the exact three vertex coordinates in the observed TSDF despite PLY vertex renumbering. Replayed seven-sample RGB, coherent-depth and BRIA votes and compared each exact triangle's membership before component cleanup. The same first-hit change had two different causes.
+
+| Project and frame-12 pixel | Baseline before components | Spoke protection before components | Transfer error to the tracked frame-17 endpoint |
+| --- | --- | --- | ---: |
+| Refined poses `(185, 208)` | Survived 2% trim, island of 4 faces, area 0.0000509 | Component of 472 faces, area 0.003664 | 1.44 → 2.81 px |
+| Refined poses `(357, 210)` | Survived 2% trim, island of 19 faces, area 0.0001129 | Joined the largest component | 2.90 → 5.60 px |
+| Rim geometry `(185, 208)` | Rejected by separated depth votes at 2% | Survived at 4%, component of 1,700 faces | 1.97 → 6.84 px |
+
+The target endpoint belongs to the RGB pair already used for the triangulated reference, so transfer error is not a second independent measurement. No extra track from frame 12 to frames 10, 14 or 16 met the existing photometric and forward/backward LK checks for these two pixels. The Rim regression agrees with PCL depth within 0.02 scene units in separated sectors, yet only 2 of 13 previously restored frame-28 faces do. At 0.04, 9 of the 13 recovered faces have separated PCL support, as does the Rim regression. All 13 restored controls are the exact original observed first-hit triangles. PCL is derived from the same depth maps used to build TSDF; the count does not distinguish these near layers. [Exact faces, component areas, training vote bits and RGB residuals](../experiments/mesh-holdout/near-layer-trace-results.json)
+
+**Delete-only island ablation.** Before applying the normal component cutoff to Spoke protection, removed any exact triangle that existed in the baseline pre-component mesh but was discarded by its component cutoff. This leaves eligible all faces originally removed by the depth/RGB trim. In Refined poses 30–80°, both wrong first hits returned to their baseline depths and paired P90 went from 0.03828 back to 0.03630. The rule did not improve Rim geometry 30–80° (P90 stayed 0.05089), as expected for a triangle that was already absent before baseline component cleanup. Across six re-renders, compared with Spoke protection, the ablation left openings unchanged or reopened up to 11 pixels, preserved the 13 frame-28 near hits, and lost 0–9 labeled spoke-interior pixels. It removed 13,969–21,997 final faces. The experiment identifies a failure mode of component reattachment, not a small enough global change to promote for two known rays. Leave the application profiles unchanged. [Per-fold comparison and signed track errors](../experiments/mesh-holdout/island-trim-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/near_layer_trace.py" \
+  "$transfer_project" "$transfer_run" "$baseline_mesh" "$protected_mesh" \
+  "$transfer_run/score.json" "$suite/ssr-5-spoke-tracks.json" \
+  build/pcl_depth_edges/pcl_depth_edges --baseline-trimmed "$baseline_before_components" \
+  --protected-trimmed "$protected_before_components"
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/island_trim.py" \
+  "$transfer_project" "$transfer_run/rgb/split.json" "$baseline_mesh" "$baseline_before_components" \
+  "$protected_mesh" "$protected_before_components" "$sector_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$new_output_dir"
+# For the two frame-28 controls, use the original ssr-5 workspaces and add
+# --restored for near_layer_trace (use residual-report.json in place of score.json)
+# or --restoration-control "$residual_trace_json" for island_trim.
 ```

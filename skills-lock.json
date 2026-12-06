@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "opencv": {
+      "source": "tondevrel/scientific-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/opencv/SKILL.md",
+      "computedHash": "0a1a93e686cd907fa6ab7acfb5763733a396d6b45829c2c309ef2657ad6ee52e"
+    }
+  }
+}

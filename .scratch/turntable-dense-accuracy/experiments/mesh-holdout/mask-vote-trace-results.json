@@ -1,0 +1,536 @@
+{
+  "first": {
+    "shift_radii_grid_px": [
+      0,
+      1,
+      2,
+      4,
+      8
+    ],
+    "baseline_raster_exact": true,
+    "zero_shift_votes_exact": true,
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "distinct_faces": 1652,
+    "groups": {
+      "opening_cleared": {
+        "rays": 332,
+        "distinct_faces": 326,
+        "bria_pair_by_shift_radius": [
+          331,
+          282,
+          224,
+          102,
+          42
+        ],
+        "bria_pair_in_internal_holes": 331
+      },
+      "opening_still_blocked": {
+        "rays": 83,
+        "distinct_faces": 83,
+        "bria_pair_by_shift_radius": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "bria_pair_in_internal_holes": 0
+      },
+      "edge_lost": {
+        "rays": 463,
+        "distinct_faces": 406,
+        "bria_pair_by_shift_radius": [
+          454,
+          358,
+          198,
+          30,
+          0
+        ],
+        "bria_pair_in_internal_holes": 454
+      },
+      "edge_shifted": {
+        "rays": 173,
+        "distinct_faces": 158,
+        "bria_pair_by_shift_radius": [
+          173,
+          137,
+          86,
+          3,
+          1
+        ],
+        "bria_pair_in_internal_holes": 173
+      },
+      "edge_preserved": {
+        "rays": 773,
+        "distinct_faces": 702,
+        "bria_pair_by_shift_radius": [
+          58,
+          21,
+          10,
+          0,
+          0
+        ],
+        "bria_pair_in_internal_holes": 58
+      }
+    },
+    "frames": {
+      "frame_0023.png": {
+        "opening_cleared": {
+          "rays": 39,
+          "distinct_faces": 39,
+          "bria_pair_by_shift_radius": [
+            39,
+            39,
+            36,
+            1,
+            0
+          ],
+          "bria_pair_in_internal_holes": 39
+        },
+        "opening_still_blocked": {
+          "rays": 16,
+          "distinct_faces": 16,
+          "bria_pair_by_shift_radius": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 0
+        },
+        "edge_lost": {
+          "rays": 169,
+          "distinct_faces": 166,
+          "bria_pair_by_shift_radius": [
+            169,
+            125,
+            53,
+            6,
+            0
+          ],
+          "bria_pair_in_internal_holes": 169
+        },
+        "edge_shifted": {
+          "rays": 98,
+          "distinct_faces": 98,
+          "bria_pair_by_shift_radius": [
+            98,
+            87,
+            57,
+            3,
+            1
+          ],
+          "bria_pair_in_internal_holes": 98
+        },
+        "edge_preserved": {
+          "rays": 189,
+          "distinct_faces": 189,
+          "bria_pair_by_shift_radius": [
+            23,
+            10,
+            5,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 23
+        }
+      },
+      "frame_0025.png": {
+        "opening_cleared": {
+          "rays": 41,
+          "distinct_faces": 40,
+          "bria_pair_by_shift_radius": [
+            41,
+            41,
+            41,
+            35,
+            35
+          ],
+          "bria_pair_in_internal_holes": 41
+        },
+        "opening_still_blocked": {
+          "rays": 0,
+          "distinct_faces": 0,
+          "bria_pair_by_shift_radius": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 0
+        },
+        "edge_lost": {
+          "rays": 182,
+          "distinct_faces": 179,
+          "bria_pair_by_shift_radius": [
+            175,
+            138,
+            73,
+            13,
+            0
+          ],
+          "bria_pair_in_internal_holes": 175
+        },
+        "edge_shifted": {
+          "rays": 55,
+          "distinct_faces": 54,
+          "bria_pair_by_shift_radius": [
+            55,
+            43,
+            29,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 55
+        },
+        "edge_preserved": {
+          "rays": 237,
+          "distinct_faces": 234,
+          "bria_pair_by_shift_radius": [
+            23,
+            6,
+            5,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 23
+        }
+      },
+      "frame_0028.png": {
+        "opening_cleared": {
+          "rays": 252,
+          "distinct_faces": 247,
+          "bria_pair_by_shift_radius": [
+            251,
+            202,
+            147,
+            66,
+            7
+          ],
+          "bria_pair_in_internal_holes": 251
+        },
+        "opening_still_blocked": {
+          "rays": 67,
+          "distinct_faces": 67,
+          "bria_pair_by_shift_radius": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 0
+        },
+        "edge_lost": {
+          "rays": 112,
+          "distinct_faces": 110,
+          "bria_pair_by_shift_radius": [
+            110,
+            95,
+            72,
+            11,
+            0
+          ],
+          "bria_pair_in_internal_holes": 110
+        },
+        "edge_shifted": {
+          "rays": 20,
+          "distinct_faces": 20,
+          "bria_pair_by_shift_radius": [
+            20,
+            7,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 20
+        },
+        "edge_preserved": {
+          "rays": 347,
+          "distinct_faces": 337,
+          "bria_pair_by_shift_radius": [
+            12,
+            5,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 12
+        }
+      }
+    }
+  },
+  "repeat": {
+    "shift_radii_grid_px": [
+      0,
+      1,
+      2,
+      4,
+      8
+    ],
+    "baseline_raster_exact": true,
+    "zero_shift_votes_exact": true,
+    "annotated_frames": [
+      "frame_0023.png",
+      "frame_0025.png",
+      "frame_0028.png"
+    ],
+    "distinct_faces": 1684,
+    "groups": {
+      "opening_cleared": {
+        "rays": 348,
+        "distinct_faces": 342,
+        "bria_pair_by_shift_radius": [
+          348,
+          307,
+          245,
+          125,
+          60
+        ],
+        "bria_pair_in_internal_holes": 348
+      },
+      "opening_still_blocked": {
+        "rays": 106,
+        "distinct_faces": 105,
+        "bria_pair_by_shift_radius": [
+          4,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bria_pair_in_internal_holes": 4
+      },
+      "edge_lost": {
+        "rays": 484,
+        "distinct_faces": 406,
+        "bria_pair_by_shift_radius": [
+          477,
+          384,
+          220,
+          23,
+          0
+        ],
+        "bria_pair_in_internal_holes": 477
+      },
+      "edge_shifted": {
+        "rays": 172,
+        "distinct_faces": 159,
+        "bria_pair_by_shift_radius": [
+          163,
+          109,
+          62,
+          14,
+          5
+        ],
+        "bria_pair_in_internal_holes": 163
+      },
+      "edge_preserved": {
+        "rays": 748,
+        "distinct_faces": 682,
+        "bria_pair_by_shift_radius": [
+          52,
+          14,
+          4,
+          0,
+          0
+        ],
+        "bria_pair_in_internal_holes": 52
+      }
+    },
+    "frames": {
+      "frame_0023.png": {
+        "opening_cleared": {
+          "rays": 8,
+          "distinct_faces": 8,
+          "bria_pair_by_shift_radius": [
+            8,
+            8,
+            7,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 8
+        },
+        "opening_still_blocked": {
+          "rays": 22,
+          "distinct_faces": 21,
+          "bria_pair_by_shift_radius": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 0
+        },
+        "edge_lost": {
+          "rays": 197,
+          "distinct_faces": 193,
+          "bria_pair_by_shift_radius": [
+            195,
+            150,
+            81,
+            10,
+            0
+          ],
+          "bria_pair_in_internal_holes": 195
+        },
+        "edge_shifted": {
+          "rays": 73,
+          "distinct_faces": 72,
+          "bria_pair_by_shift_radius": [
+            70,
+            52,
+            32,
+            13,
+            5
+          ],
+          "bria_pair_in_internal_holes": 70
+        },
+        "edge_preserved": {
+          "rays": 177,
+          "distinct_faces": 175,
+          "bria_pair_by_shift_radius": [
+            12,
+            4,
+            2,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 12
+        }
+      },
+      "frame_0025.png": {
+        "opening_cleared": {
+          "rays": 38,
+          "distinct_faces": 38,
+          "bria_pair_by_shift_radius": [
+            38,
+            38,
+            38,
+            24,
+            23
+          ],
+          "bria_pair_in_internal_holes": 38
+        },
+        "opening_still_blocked": {
+          "rays": 0,
+          "distinct_faces": 0,
+          "bria_pair_by_shift_radius": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 0
+        },
+        "edge_lost": {
+          "rays": 200,
+          "distinct_faces": 190,
+          "bria_pair_by_shift_radius": [
+            196,
+            161,
+            91,
+            8,
+            0
+          ],
+          "bria_pair_in_internal_holes": 196
+        },
+        "edge_shifted": {
+          "rays": 56,
+          "distinct_faces": 55,
+          "bria_pair_by_shift_radius": [
+            50,
+            32,
+            23,
+            1,
+            0
+          ],
+          "bria_pair_in_internal_holes": 50
+        },
+        "edge_preserved": {
+          "rays": 212,
+          "distinct_faces": 208,
+          "bria_pair_by_shift_radius": [
+            16,
+            4,
+            1,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 16
+        }
+      },
+      "frame_0028.png": {
+        "opening_cleared": {
+          "rays": 302,
+          "distinct_faces": 296,
+          "bria_pair_by_shift_radius": [
+            302,
+            261,
+            200,
+            101,
+            37
+          ],
+          "bria_pair_in_internal_holes": 302
+        },
+        "opening_still_blocked": {
+          "rays": 84,
+          "distinct_faces": 84,
+          "bria_pair_by_shift_radius": [
+            4,
+            1,
+            0,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 4
+        },
+        "edge_lost": {
+          "rays": 87,
+          "distinct_faces": 86,
+          "bria_pair_by_shift_radius": [
+            86,
+            73,
+            48,
+            5,
+            0
+          ],
+          "bria_pair_in_internal_holes": 86
+        },
+        "edge_shifted": {
+          "rays": 43,
+          "distinct_faces": 43,
+          "bria_pair_by_shift_radius": [
+            43,
+            25,
+            7,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 43
+        },
+        "edge_preserved": {
+          "rays": 359,
+          "distinct_faces": 356,
+          "bria_pair_by_shift_radius": [
+            24,
+            6,
+            1,
+            0,
+            0
+          ],
+          "bria_pair_in_internal_holes": 24
+        }
+      }
+    }
+  }
+}
