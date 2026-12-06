@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Не использовать центрированный по каждой гипотезе NCC для trim. Повторить RGB-сравнение на замороженных лучах с одним и тем же исходным RGB-окном в обучающем кадре для двух переносов, с обратным направлением как контролем. Отдельно посчитать области, где гипотезы не разделимы или исходное окно не принадлежит обеим. Перед изменением Mesh нужна отдельная запись другого диска.
+**Next:** Не использовать RGB NCC для trim по результатам SSR. Оставить Baseline и Spoke protection для сравнения и проверить фиксированные профили на отдельной записи другого диска. Пока её нет, перейти к 03 и сравнить источники глубины на тех же позах с одним fusion, не подбирая новый порог на этих восьми лучах.
 
 **Type:** research
 
@@ -1099,4 +1099,25 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_rgb_support.
   --ids frame_0063.png:9 frame_0065.png:2 frame_0065.png:6 frame_0065.png:10 \
         frame_0065.png:16 frame_0065.png:17 frame_0067.png:7 frame_0067.png:11
 # Without --ids, run only the two frame-65 controls. Add --with-pairs to dump individual view-pair scores.
+```
+
+### One training reference patch for both layer warps
+
+Replayed all eight frozen rays with exactly one sampled RGB reference patch per training source view. The source pixel is the midpoint of the two original projected centers, and each center must be at most 4 px away, the half-width of the fixed 9 × 9 patch. Intersected each source ray with both parallel planes at the frozen hits. The shifted center must remain visible on both respective meshes and lie in BRIA foreground. Separated failures of this necessary center check from stricter coverage at the center and four axial offsets of ±2 px. Even the five-probe check is not proof that the whole window belongs to both surfaces. For each original center-visible training pair at 30–60°, used the same patch pixels for both target transfers, applying the unchanged full, one-sided and count-matched controls. The target shift between hypotheses must exceed 1 px and the shifted centers must again pass the visibility check. Repeated with the other camera as source, reported the two contrasts separately, and separated agreeing and conflicting directions. The two midpoints can select different physical neighborhoods, so the reverse comparison serves as a consistency check. Logged how many of the five forward probes land inside the reverse window under both warps. No DMap values or held-out RGB pixels were loaded. [Shared source, view coverage and reciprocal scores](../experiments/mesh-holdout/shared-source-rgb-results.json)
+
+| Shared plane orientation | Candidate source-view instances | Midpoint centers farther than 8 px apart | Usable shared centers | Full scores in one direction | Pairs scoring in both directions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frontoparallel | 321 | 241 | 20 | 32 | 2 |
+| Far tangent | 321 | 241 | 19 | 31 | 2 |
+| Near tangent | 321 | 241 | 53 | 150 | 25 |
+
+For the primary orientation, 58 more views do not show both surfaces at the shared center, and two have a plane intersection behind the camera. Among 157 source-view instances on the four tracks with a directional held-out label, 149 fail the overlap-radius check, seven fail shared-center visibility, and one yields a source window but fails target visibility. **None of the four directional tracks yields a full single-direction comparison in any of the three orientations.** Every reciprocal result in the table comes from the same ambiguous track `0067:11`. Its two frontoparallel comparisons split 1 agreeing / 1 conflicting by sign. The near-tangent replay splits 15 / 10 and its one reciprocal one-sided comparison conflicts. Across the three orientations no reciprocal pair passes the stronger source check at all five points in both cameras. This is missing comparable support, not a result about which layer is correct.
+
+The previous independently centered patches could score hundreds of cross-view pairs because they did not need a common source location. The shared-patch replay isolates that gap directly. Do not enlarge windows or relax this support check to manufacture coverage on these eight rays. Leave the application profiles and default mesh unchanged. Validate the fixed profiles on a separate wheel recording when available. A parallel next step is the already specified comparison of posed depth estimators with the same fusion. [Pose-conditioned depth benchmark](03-pose-conditioned-depth-benchmark.md)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/shared_source_rgb.py" \
+  "$original_ssr_project" "$sector_300_rgb" "$experiment/blind-spoke-track-results.json" \
+  "$sector_300_baseline" "$sector_300_combined_trim/gap_0.04_bria_4.ply"
+# Add --with-pairs for every attempted direction and its rejection reason.
 ```

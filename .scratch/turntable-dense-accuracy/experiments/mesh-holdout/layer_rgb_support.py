@@ -126,6 +126,10 @@ def read_training_rgb(project, image_dir, training):
 
 def sample_chart(chart, camera, images):
     uv, z = project(chart, camera)
+    return sample_projected(uv, z, images)
+
+
+def sample_projected(uv, z, images):
     width, height = GRID
     safe = np.isfinite(uv).all(axis=-1) & (z > 0) & ((uv >= 0) & (uv < [width - 1, height - 1])).all(axis=-1)
     clean = np.where(safe[..., None], uv, 0.)
@@ -134,7 +138,7 @@ def sample_chart(chart, camera, images):
     x, y = np.floor(clean).astype(int).transpose(2, 0, 1)
     fg = foreground[y, x] & foreground[y + 1, x] & foreground[y, x + 1] & foreground[y + 1, x + 1]
     valid = safe & (fg != 0)
-    shape = (2, *PATCH_SHAPE)
+    shape = (uv.shape[0], *PATCH_SHAPE)
     values = sample(gray, clean, cv2.INTER_LINEAR).reshape(shape)
     edges = (sample(edge, clean, cv2.INTER_NEAREST) != 0).reshape(shape)
     return values, valid.reshape(shape), edges, clean.reshape(*shape, 2)
