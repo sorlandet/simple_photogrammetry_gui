@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Не добавлять normal-based trim. Сопоставить на замороженных лучах RGB-поддержку двух слоёв в обучающих кадрах, отдельно проверить перепады глубины и согласие фотометрии по одностороннему патчу. Начать с `0065:17` и `0065:10` с противоположным выбором слоя на двух отложенных якорях. Не подбирать пороги по этим лучам. Перед изменением Mesh нужна отдельная запись другого диска.
+**Next:** Не использовать центрированный по каждой гипотезе NCC для trim. Повторить RGB-сравнение на замороженных лучах с одним и тем же исходным RGB-окном в обучающем кадре для двух переносов, с обратным направлением как контролем. Отдельно посчитать области, где гипотезы не разделимы или исходное окно не принадлежит обеим. Перед изменением Mesh нужна отдельная запись другого диска.
 
 **Type:** research
 
@@ -1072,4 +1072,31 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_normal_holdo
   "$original_ssr_project" "$sector_300_raw" "$sector_300_rgb" \
   "$experiment/blind-spoke-track-results.json" "$sector_300_baseline" \
   "$sector_300_combined_trim/gap_0.04_bria_4.ply" "$PWD/build/pcl_depth_edges/pcl_depth_normals"
+```
+
+### Training RGB agreement for the frozen near and far layers
+
+Started with opposite cases `0065:10` and `0065:17` and reran the unchanged protocol on all eight frozen tracks. Put the same 9 × 9 stencil on two parallel planes through the exact mesh hits. The primary orientation is frontoparallel to the source track camera. Two sensitivity replays use the far or near triangle normal as a shared orientation for both candidates. Projected the stencils into training RGB only, without loading any held-out image pixels. The source annotation and the frame-62 / frame-70 endpoints provide the separate evaluation labels. Both candidate centers must be visible in their own mesh and BRIA foreground. RGB uses bilinear interpolation with all four neighbors inside foreground. The two hypotheses share one set of valid stencil indices across both views in every pair. [Per-ray scores, view diagnostics and sector summaries](../experiments/mesh-holdout/layer-rgb-support-results.json)
+
+Used training pairs separated by 30–60°. Compared full common-patch ZNCC, the four-connected region of the center after combining the four projected Canny barriers, and a center-weighted control that keeps the same number of pixels as the one-sided patch. Require at least 24 offsets and a grayscale standard deviation of at least 3 for both hypotheses. Identical pair sets are used when comparing the three modes. Took the median score contrast within each 30° sector pair, then gave each sector pair equal weight. Positive `NCC_near − NCC_far` favors the nearer layer. Tested whether the same source pixel would move by more than 1 px between the two hypothesis warps in both directions. Kept those statistics separate from the original angular range result. These are view-pair observations of the same physical points, not independent sample counts.
+
+| Track | Both withheld RGB endpoints prefer | Full frontoparallel pairs | Full ZNCC contrast | With >1 px parallax in both directions | Comparable one-sided pairs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `0063:9` | near | 36 | −0.698 | −0.641 | 0 |
+| `0065:10` | near | 97 | −0.214 | −0.209 | 0 |
+| `0065:16` | near | 22 | −0.479 | −0.479 | 2 |
+| `0065:17` | far | 100 | +0.080 | +0.080 | 0 |
+
+The raw full-window preference points the opposite way on all four directional cases with the primary orientation. Requiring observable differential parallax does not reverse any of those directions. Both alternative tangent orientations still favor far on the three near controls. On `0065:17` both tangent orientations change the sign to weakly favor far, so the RGB preference depends on the assumed local shape. Across all eight tracks, **10 / 448** full frontoparallel pairs also provide a scored one-sided and count-matched comparison. In the directional subset the count is **2 / 255**, and both belong to `0065:16`. The one-sided contrast there is −1.096, also opposite the held-out result. These numbers do not justify using the score or relaxing the contour gate to increase its apparent coverage. The paired center visibility does not certify visibility across the whole patch.
+
+After computing photometric scores, separately checked the calibrated raw 3 × 3 depth neighborhoods. The near candidate's center depth residual has a median of +0.140 on `0065:10` and +0.105 on `0065:17`, even though the anchors prefer opposite layers. A maximum adjacent-neighbor jump greater than 0.02 occurs in 24 of 60 and 24 of 51 near-center neighborhoods, respectively. Raw patch depths neither select nor veto any RGB sample. The two current warps can still compare different pieces of texture because their training-source centers differ. For the next replay, use exactly the same training-source RGB patch for both warps and count where there is no shared visible support. Leave the current application profiles unchanged.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_rgb_support.py" \
+  "$original_ssr_project" "$sector_300_raw" "$sector_300_rgb" \
+  "$experiment/blind-spoke-track-results.json" "$sector_300_baseline" \
+  "$sector_300_combined_trim/gap_0.04_bria_4.ply" \
+  --ids frame_0063.png:9 frame_0065.png:2 frame_0065.png:6 frame_0065.png:10 \
+        frame_0065.png:16 frame_0065.png:17 frame_0067.png:7 frame_0067.png:11
+# Without --ids, run only the two frame-65 controls. Add --with-pairs to dump individual view-pair scores.
 ```
