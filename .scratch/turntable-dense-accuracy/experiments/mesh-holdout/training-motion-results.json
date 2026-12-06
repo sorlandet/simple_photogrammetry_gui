@@ -1,0 +1,422 @@
+{
+  "new-sector-2": {
+    "training_views": 63,
+    "steps": 2,
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "matched_pcl_depth_tolerance": 0.02,
+    "groups": {
+      "bridge": {
+        "held_out_surface_rays": 300,
+        "pcl_seeds": 2327,
+        "paths": {
+          "static": 11,
+          "rotating": 924,
+          "other": 340,
+          "unresolved": 3194
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 10,
+          "rotating": 706,
+          "other": 190,
+          "unresolved": 1975
+        },
+        "other_motion_geometry": {
+          "on_ray": 53,
+          "off_ray": 287,
+          "on_ray_other_depth": 53
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 98
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 96
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0047.png",
+            "pcl_seeds": 89
+          },
+          {
+            "frame": "frame_0053.png",
+            "pcl_seeds": 72
+          }
+        ]
+      },
+      "spokes": {
+        "held_out_surface_rays": 575,
+        "pcl_seeds": 5503,
+        "paths": {
+          "static": 365,
+          "rotating": 2440,
+          "other": 774,
+          "unresolved": 6731
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 248,
+          "rotating": 1649,
+          "other": 458,
+          "unresolved": 3779
+        },
+        "other_motion_geometry": {
+          "on_ray": 54,
+          "off_ray": 720,
+          "on_ray_other_depth": 54
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 188
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 188
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 149
+          },
+          {
+            "frame": "frame_0063.png",
+            "pcl_seeds": 146
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 140
+          },
+          {
+            "frame": "frame_0038.png",
+            "pcl_seeds": 133
+          }
+        ]
+      }
+    }
+  },
+  "new-sector-3": {
+    "training_views": 63,
+    "steps": 3,
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "matched_pcl_depth_tolerance": 0.02,
+    "groups": {
+      "bridge": {
+        "held_out_surface_rays": 300,
+        "pcl_seeds": 2327,
+        "paths": {
+          "static": 3,
+          "rotating": 402,
+          "other": 670,
+          "unresolved": 3326
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 2,
+          "rotating": 255,
+          "other": 298,
+          "unresolved": 1770
+        },
+        "other_motion_geometry": {
+          "on_ray": 55,
+          "off_ray": 615,
+          "on_ray_other_depth": 55
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 98
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 96
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0047.png",
+            "pcl_seeds": 89
+          },
+          {
+            "frame": "frame_0053.png",
+            "pcl_seeds": 72
+          }
+        ]
+      },
+      "spokes": {
+        "held_out_surface_rays": 575,
+        "pcl_seeds": 5503,
+        "paths": {
+          "static": 23,
+          "rotating": 1356,
+          "other": 683,
+          "unresolved": 7987
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 11,
+          "rotating": 848,
+          "other": 323,
+          "unresolved": 3699
+        },
+        "other_motion_geometry": {
+          "on_ray": 68,
+          "off_ray": 615,
+          "on_ray_other_depth": 68
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 188
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 188
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 149
+          },
+          {
+            "frame": "frame_0063.png",
+            "pcl_seeds": 146
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 140
+          },
+          {
+            "frame": "frame_0038.png",
+            "pcl_seeds": 133
+          }
+        ]
+      }
+    }
+  },
+  "replay-100-2": {
+    "training_views": 63,
+    "steps": 2,
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "matched_pcl_depth_tolerance": 0.02,
+    "groups": {
+      "bridge": {
+        "held_out_surface_rays": 319,
+        "pcl_seeds": 2402,
+        "paths": {
+          "static": 30,
+          "rotating": 1181,
+          "other": 313,
+          "unresolved": 3119
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 17,
+          "rotating": 851,
+          "other": 148,
+          "unresolved": 1808
+        },
+        "other_motion_geometry": {
+          "on_ray": 66,
+          "off_ray": 247,
+          "on_ray_other_depth": 66
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0047.png",
+            "pcl_seeds": 113
+          },
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 108
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 106
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 105
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0041.png",
+            "pcl_seeds": 81
+          }
+        ]
+      },
+      "spokes": {
+        "held_out_surface_rays": 504,
+        "pcl_seeds": 4371,
+        "paths": {
+          "static": 311,
+          "rotating": 1950,
+          "other": 695,
+          "unresolved": 5300
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 163,
+          "rotating": 1319,
+          "other": 447,
+          "unresolved": 2907
+        },
+        "other_motion_geometry": {
+          "on_ray": 50,
+          "off_ray": 645,
+          "on_ray_other_depth": 50
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 169
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 156
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 148
+          },
+          {
+            "frame": "frame_0038.png",
+            "pcl_seeds": 136
+          },
+          {
+            "frame": "frame_0057.png",
+            "pcl_seeds": 129
+          },
+          {
+            "frame": "frame_0054.png",
+            "pcl_seeds": 124
+          }
+        ]
+      }
+    }
+  },
+  "replay-100-3": {
+    "training_views": 63,
+    "steps": 3,
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "matched_pcl_depth_tolerance": 0.02,
+    "groups": {
+      "bridge": {
+        "held_out_surface_rays": 319,
+        "pcl_seeds": 2402,
+        "paths": {
+          "static": 11,
+          "rotating": 604,
+          "other": 626,
+          "unresolved": 3333
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 2,
+          "rotating": 363,
+          "other": 233,
+          "unresolved": 1689
+        },
+        "other_motion_geometry": {
+          "on_ray": 78,
+          "off_ray": 548,
+          "on_ray_other_depth": 78
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0047.png",
+            "pcl_seeds": 113
+          },
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 108
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 106
+          },
+          {
+            "frame": "frame_0045.png",
+            "pcl_seeds": 105
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 94
+          },
+          {
+            "frame": "frame_0041.png",
+            "pcl_seeds": 81
+          }
+        ]
+      },
+      "spokes": {
+        "held_out_surface_rays": 504,
+        "pcl_seeds": 4371,
+        "paths": {
+          "static": 25,
+          "rotating": 1038,
+          "other": 645,
+          "unresolved": 6379
+        },
+        "paths_with_pcl_at_both_ends": {
+          "static": 9,
+          "rotating": 655,
+          "other": 301,
+          "unresolved": 2885
+        },
+        "other_motion_geometry": {
+          "on_ray": 47,
+          "off_ray": 598,
+          "on_ray_other_depth": 47
+        },
+        "largest_source_views": [
+          {
+            "frame": "frame_0043.png",
+            "pcl_seeds": 169
+          },
+          {
+            "frame": "frame_0042.png",
+            "pcl_seeds": 156
+          },
+          {
+            "frame": "frame_0044.png",
+            "pcl_seeds": 148
+          },
+          {
+            "frame": "frame_0038.png",
+            "pcl_seeds": 136
+          },
+          {
+            "frame": "frame_0057.png",
+            "pcl_seeds": 129
+          },
+          {
+            "frame": "frame_0054.png",
+            "pcl_seeds": 124
+          }
+        ]
+      }
+    }
+  }
+}

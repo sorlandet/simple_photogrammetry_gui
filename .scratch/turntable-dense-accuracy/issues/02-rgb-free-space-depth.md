@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Проверить, спасает ли положительное подтверждение глубины спиц от удаления при обрезке TSDF, не возвращая перемычки в просветах.
+**Next:** На тренировочных парах сравнить обычное окно проверки глубины с окном, которое берёт RGB только с одной стороны кромки. Проверить, различает ли оно ложные глубины перемычки и настоящую спицу до PCL.
 
 **Type:** research
 
@@ -518,4 +518,152 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/score_mesh.py" \
   "$suite/ssr-5-spoke-tracks.json" "$run_dir/stock/model_surface_decimated.ply" \
   "$run_dir/tsdf.ply" --rgb-poisson "$run_dir/rgb-poisson/model_surface_decimated.ply" --include-tsdf-stages
 PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+### Positive depth evidence as a veto on trimming
+
+Kept the observed-corner meshes, RGB and confidence maps, camera poses, and component cutoff frozen. Regenerated the mixed trim on three angular folds and the independent repeat of the 100–150° fold. All four regenerated baseline PLYs matched their archived outputs byte-for-byte. No evaluation frame contributed depth or RGB votes.
+
+For each face that would be cut by depth or mixed evidence, projected its corners, edge midpoints, and centroid. Positive evidence required every sample to agree in camera-Z with a pixel that survived PCL corroboration, in at least two nonadjacent 30° sectors. The guard does not override separated RGB-only contradictions. Compared tolerances 0.02 and 0.04 scene units and a 0.04 variant requiring strictly more positive than negative sectors. The TSDF lattice spacing is 0.005 and the truncation band is 0.06. All variants keep the same 0.0004 minimum component area.
+
+| Fold | 0.02 metal / opening gained | 0.04 metal / opening gained | 0.04 with sector majority metal / opening gained |
+| --- | ---: | ---: | ---: |
+| 30–80° | 14 / 48 | 23 / 140 | 20 / 15 |
+| 100–150°, first | 20 / 25 | 35 / 46 | 22 / 22 |
+| 100–150°, repeat | 33 / 10 | 62 / 22 | 42 / 9 |
+| 300–350° | 24 / 18 | 32 / 30 | 12 / 2 |
+
+Values are newly covered labeled pixels relative to the original cleanup. More metal coverage is useful. More opening coverage is a regression. No variant worsened coverage by losing pixels already occupied by the baseline. The majority rule kept paired spoke P90 unchanged in every fold, but reblocked some openings in all four runs. The loose 0.04 guard increased P90 in both archived sectors. Keep the existing cleanup. Positive PCL evidence is derived from the same depth maps that supplied TSDF, so it is not an independent check of object identity. The opening metric counts any ray intersection. It does not yet distinguish a real deeper surface from a bridge at spoke depth. [Results](../experiments/mesh-holdout/protected-trim-results.json)
+
+Reproduce the candidate surfaces after the previous holdout recipe. To score them, use `score_mesh.score` with the holdout split, its annotation polygons and the shared spoke tracks. Compare occupied pixels before and after for each class.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/protect_trim.py" \
+  "$project_dir" "$run_dir/rgb" "$run_dir/calibrated" "$run_dir/pcl.ply" \
+  "$run_dir/pcl.json" "$run_dir/observed.ply" build/pcl_depth_edges/pcl_depth_edges \
+  "$new_output_dir"
+```
+
+### Can COLMAP tracks provide a separate depth cue?
+
+The stock `ssr-5/temp/dense/sparse/points3D.bin` contains a zero point count. Dense imports that camera-only workspace, while `temp/colmap_features/sparse` already holds 4,897 triangulated points and 19,635 observations at fixed turntable poses. SQLite retains 2D keypoints and pairwise matches. Triangulated XYZ and per-image observation indices belong to the sparse model. For the pinhole OpenMVS build used here, `SelectViews` populates the sparse depth initialization list through `SelectNeighborViews` only when the reference image has no neighbor list. The current turntable pipeline supplies explicit neighbors. Importing points is therefore not equivalent to using them as depth seeds in this configuration. Keep the stereo neighbor lists fixed for the first experiment. [COLMAP database](https://colmap.github.io/database.html) · [Sparse model format](https://colmap.github.io/format.html#sparse-reconstruction) · [Installed OpenMVS revision](https://github.com/cdcseacave/openMVS/blob/8dad1e7/libs/MVS/SceneDensify.cpp#L298-L305)
+
+In the full 72-view sparse model, 2,569 points have at least three observations and reported mean reprojection error at most 1.5 px on the input grid. A direct observation audit across the nine labeled frames counted 182 sparse observations in the spoke polygons (99 after that filter) and none in the labeled openings. In frames 23, 25 and 28 none of the observed features landed inside the labeled spoke patches. The audit used the observed keypoint pixels scaled to the 640 × 360 label grid and is not a holdout score or a claim about projected 3D coverage. An unobserved keypoint is not evidence of empty space.
+
+Start with a read-only coverage audit of the metal pixels lost at trim and remaining blocked opening rays. Per fold, re-triangulate using only training-to-training matches and the same fixed cameras. Dropping held-out track observations from a full-model export is not sufficient because the XYZ values already used those observations. Test whether reliable tracks (broad triangulation angle, small reprojection error and stable depth) agree with the first visible mesh layer near the actual observations. Only if support reaches the target areas, try preserving already existing pre-trim faces where that depth corroborates them, with the strong RGB veto intact. Keep the depth maps and all other settings frozen, and measure paired depth, recovered spokes, and newly blocked openings. Do not insert lone sparse points into TSDF or spread their depth across unobserved faces.
+
+### Train-only sparse support on lost spoke rays
+
+Rebuilt tracks and triangulated XYZ independently for each angular split from the masked COLMAP database's verified training-to-training correspondences, with fixed saved poses and no held-out observations. The two 100–150° runs share the same sparse tracks but have different frozen Dense reconstructions. Verified the pinhole intrinsics, pixel centers, and pose against the Dense workspace. A qualified track has at least three observations, at least 5° of triangulation angle between its rays, and mean reprojection error at most 1.5 px at 1280 × 720.
+
+The main audit required a projected track within 1.5 px and 0.02 scene units of the frontmost mesh depth at 640 × 360. Lost spokes count only labeled pixels covered before cleanup but absent in the baseline output. Reblocked openings are newly covered pixels from the PCL-majority guard above. The qualifying tracks are evidence from a different estimator using the same video. This audit does not establish whether an opening hit is an incorrect bridge or a real deeper surface.
+
+| Sector | Qualified tracks | Lost spoke pixels supported | Retained spoke pixels supported | Reblocked opening pixels supported |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° | 1,679 | 0 / 26 | 714 / 3,607 | 3 / 15 |
+| 100–150°, first | 2,033 | 0 / 65 | 8 / 3,426 | 5 / 22 |
+| 100–150°, repeat | 2,033 | 2 / 86 | 4 / 3,395 | 1 / 9 |
+| 300–350° | 1,832 | 0 / 94 | 723 / 4,428 | 0 / 2 |
+
+The wider 3 px and 0.04-unit gate supported 11 lost spoke pixels in the 100–150° repeat and none in the other three runs. Including all triangulated tracks at that gate did not recover additional lost-spoke support. The wide qualified gate also agreed with 19 newly blocked opening pixels. Do not implement the planned protection rule on this evidence. The sparse tracks find plenty of already reconstructed texture in two sectors but almost no depth-confirmed anchors at the places we need to recover. [Audit metrics](../experiments/mesh-holdout/sparse-support-results.json)
+
+Use the previously documented reconstruction and guard experiment to produce the frozen mesh inputs, then run the audit for each split.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/sparse_support.py" \
+  "$project_dir" "$run_dir/raw/split.json" "$suite/ssr-5-holdout-100-annotations.json" \
+  "$run_dir/observed.ply" "$guard_run/baseline.ply" "$guard_run/pcl-004-majority.ply"
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+### Frame 28 first-hit opening layers
+
+Reprojected the observed-corner, trimmed, and cleaned TSDF stages of the two 100–150° runs into held-out frame 28. Measured the first intersection on each annotated ray and unprojected camera-Z into the saved wheel coordinates. The existing axial band `z=0.02–0.23` is a comparison range for the face, not a surface label. The manually annotated RGB openings are the evaluation reference.
+
+| Run | Opening patch | Visible mesh hits | Hits in the spoke-height band | Hits behind the band | Hits from the largest component alone |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 1 | 300 | 300 | 0 | 293 |
+| Original | 2 | 12 | 2 | 10 | 0 |
+| Original | 3 | 7 | 7 | 0 | 7 |
+| Repeat | 1 | 319 | 319 | 0 | 319 |
+| Repeat | 2 | 30 | 0 | 30 | 0 |
+| Repeat | 3 | 37 | 37 | 0 | 0 |
+
+Patch 1 is the dominant obstruction in both rounds. Its axial median is 0.143 / 0.150 and radial P10–P90 is 0.353–0.430 / 0.349–0.427, far inside the fitted outer flange band at 0.835–0.900. The held-out RGB shows background there. The combination supports a false near-face bridge rather than an apparent occlusion from the outer flange. Keeping only the largest edge-connected mesh would leave the dominant bridge. Patch 2 has separate, deeper fragments. The axial position alone does not establish their identity as rear metal or background.
+
+The same patch already had 335 and 329 first hits at spoke height in the pre-trim TSDF. Reprojecting the final hits into training views gives the following counts. PCL agreement requires depth within 0.02 scene units. Every column independently requires evidence in two nonadjacent 30° sectors. The free-space audit projects only the first hit, whereas the mesh trim needs evidence for all seven samples on a face, so the counts are not predicted cuts.
+
+| Run | Patch 1 hits | PCL depth agrees | RGB free space | Depth free space | Mixed free space | Both PCL and mixed free space |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 300 | 208 | 5 | 20 | 92 | 38 |
+| Repeat | 319 | 236 | 7 | 20 | 101 | 56 |
+
+Most of the front bridge already has PCL depth support, while RGB alone contradicts very little of it. Mixed free space also flags 285 of 1,527 and 359 of 1,501 occupied labeled spoke pixels under the same per-ray rule, so there is no basis to replace the face test with an unconditional ray cut. Trace the actual training pixels and read their RGB motion before changing cleanup. The identity of the deeper fragments and the photometric cause of the front bridge remain unverified. [Audit report](../experiments/mesh-holdout/opening-rays-results.json)
+
+Reproduce after the documented 100–150° reconstruction. The optional NPZ contains the first-hit pixels, wheel XYZ, and the PCL and mixed vote outcomes for plotting. To check the largest component, filter the existing TSDF with `turntable_mesh_components.py --largest` and rasterize the result on the same frame and polygons.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/opening_rays.py" \
+  "$project_dir" "$run_dir" "$suite/ssr-5-holdout-100-annotations.json" \
+  build/pcl_depth_edges/pcl_depth_edges --rays "$run_dir/frame-28-rays.npz"
+```
+
+### Training RGB motion behind the frame 28 bridge
+
+Traced the 300 and 319 first-hit rays from opening patch 1 back to concrete PCL-confirmed depth pixels. A source camera contributes when camera-Z agrees to 0.02 scene units. Deduplicated the source pixels within each frame and unprojected their measured depth before predicting their motion. The controls are points from the labeled metal of frame 28 in the same radial and axial band (`r=0.33–0.45`, `z=0.02–0.23`). Used only training images to measure motion. No path jumps across the withheld sector.
+
+Followed the selected source pixels with OpenCV pyramidal Lucas–Kanade over two or three adjacent steps in each direction. Each step required forward/backward cycle error at most 0.75 px and forward photometric patch error at most 12. Classified a reliable endpoint only when the fixed-camera and turntable predictions were separated by at least 4 px. To match one hypothesis, the endpoint had to be within 1.5 px of it and at least 3 px from the other. A reliable endpoint at least 3 px from both is classified as other motion. Low texture, untrackable and ambiguous points stay unresolved.
+
+| Run, three steps | Region | Unique source pixels per frame, summed | Static-like | Rotation-like | Other motion | Unresolved |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Original | Bridge | 2,327 | 3 | 402 | 670 | 3,326 |
+| Original | Spoke control | 5,503 | 23 | 1,356 | 683 | 7,987 |
+| Repeat | Bridge | 2,402 | 11 | 604 | 626 | 3,333 |
+| Repeat | Spoke control | 4,371 | 25 | 1,038 | 645 | 6,379 |
+
+These are dependent path counts from the same footage. Three-step bridge paths are rarely static-like. The two-step check also favored rotating or other motion, with 11 and 30 static-like paths. Of the 670 and 626 other-motion bridge paths at three steps, 615 and 548 end more than 1 px from the epipolar line of the source pixel. For the 55 and 78 paths that stay within 1 px, the alternative triangulated depth differs from the input by more than 0.02 scene units. This measures consistency under the saved cameras. It does not identify reflections unambiguously.
+
+A source-pixel overlay for frames 42, 43 and 47 shows many bridge seeds riding the edge between the glossy spoke and the opening. The combination supports testing mixed edge support rather than a fixed-background-only failure. The photometric path can also follow nearby metal even when the sampled depth pixel lies just off it. Before changing TSDF cleanup, test a boundary guard at the input that separates the two sides of an internal opening, and measure how much actual spoke edge it removes. The reconstruction and production thresholds were unchanged. [Metrics and sensitivity check](../experiments/mesh-holdout/training-motion-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/training_motion.py" \
+  "$project_dir" "$run_dir" "$run_dir/frame-28-rays.npz" --steps 3
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+### RGB edge guard versus matched thinning
+
+Kept the two frozen 100–150° runs, calibrated depth maps, training cameras, voxel grid, cleanup and component cutoff unchanged. Started from the same PCL-confirmed training depths and suppressed selected votes before TSDF. A replay with no suppressed votes produced identical observed, trimmed and final PLY bytes. The fixed geometric face band was `r=0.33–0.65`, `z=0.02–0.23`. No held-out annotations were used in any filter.
+
+- **Directional guard.** Allow the test in a one-pixel band around OpenCV Canny edges. Compare the seed with 24 local samples in Lab and depth. Require three similar-color neighbors with farther depth or confirmed background, at most one similar-color neighbor agreeing with the seed depth, and at least two different-color neighbors agreeing with it. This is a color-side proxy, not a measured physical contour.
+- **Full edge-strip removal.** Suppress all depth votes in that one-pixel band in the face area.
+- **Matched random controls.** For each variant and training image, suppress the same number of votes from the same geometric face band without conditioning on image edges.
+
+The directional guard suppressed 1,454 and 1,357 votes, about 0.3% of PCL seeds in the band. The edge strip suppressed 259,610 and 258,163, about 51%. Evaluated the same held-out opening and spoke polygons and ten additional narrow metal-side polygons (1,905 pixels at 640 × 360) drawn from the held-out RGB before inspecting the candidates. For edge preservation, compare both coverage and first-hit depth with the baseline. A pixel marked as metal supplies a coverage label, not a measured ground-truth depth. [Edge labels](../ssr-5-holdout-100-edge-labels.json)
+
+| Run | Variant | Opening pixels blocked | Metal-edge pixels hit | Spoke probes | Paired baseline → candidate depth P90 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Original | Baseline | 415 | 1,409 | 11 | 0.0321 → 0.0321 |
+| Original | Directional | 412 | 1,410 | 11 | 0.0321 → 0.0321 |
+| Original | Directional-matched random | 415 | 1,409 | 11 | 0.0321 → 0.0321 |
+| Original | Edge strip | 381 | 1,304 | 9 | 0.0292 → 0.1637 |
+| Original | Strip-matched random | 371 | 1,249 | 11 | 0.0321 → 0.0332 |
+| Repeat | Baseline | 454 | 1,404 | 11 | 0.0321 → 0.0321 |
+| Repeat | Directional | 454 | 1,404 | 11 | 0.0321 → 0.0321 |
+| Repeat | Directional-matched random | 454 | 1,404 | 11 | 0.0321 → 0.0321 |
+| Repeat | Edge strip | 419 | 1,342 | 11 | 0.0321 → 0.1109 |
+| Repeat | Strip-matched random | 387 | 1,298 | 11 | 0.0321 → 0.0336 |
+
+The directional guard hardly changed the result. The strip removed some opening hits, but less than its random control in both runs. It also systematically hurt metal-edge coverage and visible spoke depth. Of the 1,409 and 1,404 baseline edge hits, only 1,088 and 1,081 remained within 0.02 scene units of their original depth after strip removal. The random strip control is an ablation, not a proposed filter. Do not adopt these guards. Test one-sided comparison during depth validation rather than removing points by proximity to edges. [Scores and first-hit changes](../experiments/mesh-holdout/edge-support-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/edge_support.py" \
+  "$project_dir" "$run_dir" "$candidate_dir" build/pcl_depth_edges/pcl_depth_edges \
+  directional directional-random strip strip-random
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/score_edges.py" \
+  "$project_dir" "$run_dir/raw/split.json" "$suite/ssr-5-holdout-100-annotations.json" \
+  "$suite/ssr-5-spoke-tracks.json" "$suite/ssr-5-holdout-100-edge-labels.json" "$raster_dir" \
+  "baseline=$run_dir/tsdf.ply" "directional=$candidate_dir/directional/tsdf.ply" \
+  "directional-random=$candidate_dir/directional-random/tsdf.ply" \
+  "strip=$candidate_dir/strip/tsdf.ply" "strip-random=$candidate_dir/strip-random/tsdf.ply"
 ```

@@ -1,0 +1,364 @@
+{
+  "30": {
+    "training": 61,
+    "held_out": [
+      "frame_0007.png",
+      "frame_0008.png",
+      "frame_0009.png",
+      "frame_0010.png",
+      "frame_0011.png",
+      "frame_0012.png",
+      "frame_0013.png",
+      "frame_0014.png",
+      "frame_0015.png",
+      "frame_0016.png",
+      "frame_0017.png"
+    ],
+    "triangulated": {
+      "pairs": 232,
+      "training_links": 21222,
+      "tracks_before_triangulation_filter": 2261,
+      "tracks": 2183,
+      "observations": 10383
+    },
+    "qualified_tracks": 1679,
+    "totals": {
+      "qualified": {
+        "lost_spoke": {
+          "pixels": 26,
+          "near_projection": 0,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3607,
+          "near_projection": 946,
+          "depth_matched": 714
+        },
+        "remaining_opening": {
+          "pixels": 130,
+          "near_projection": 15,
+          "depth_matched": 7
+        },
+        "reblocked_opening": {
+          "pixels": 15,
+          "near_projection": 5,
+          "depth_matched": 3
+        }
+      },
+      "qualified_wide": {
+        "lost_spoke": {
+          "pixels": 26,
+          "near_projection": 0,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3607,
+          "near_projection": 1329,
+          "depth_matched": 1197
+        },
+        "remaining_opening": {
+          "pixels": 130,
+          "near_projection": 58,
+          "depth_matched": 39
+        },
+        "reblocked_opening": {
+          "pixels": 15,
+          "near_projection": 14,
+          "depth_matched": 10
+        }
+      },
+      "all_wide": {
+        "lost_spoke": {
+          "pixels": 26,
+          "near_projection": 0,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3607,
+          "near_projection": 1598,
+          "depth_matched": 1226
+        },
+        "remaining_opening": {
+          "pixels": 130,
+          "near_projection": 58,
+          "depth_matched": 39
+        },
+        "reblocked_opening": {
+          "pixels": 15,
+          "near_projection": 14,
+          "depth_matched": 10
+        }
+      }
+    }
+  },
+  "100-first": {
+    "training": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "triangulated": {
+      "pairs": 240,
+      "training_links": 24079,
+      "tracks_before_triangulation_filter": 2789,
+      "tracks": 2696,
+      "observations": 12831
+    },
+    "qualified_tracks": 2033,
+    "totals": {
+      "qualified": {
+        "lost_spoke": {
+          "pixels": 65,
+          "near_projection": 7,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3426,
+          "near_projection": 72,
+          "depth_matched": 8
+        },
+        "remaining_opening": {
+          "pixels": 415,
+          "near_projection": 16,
+          "depth_matched": 1
+        },
+        "reblocked_opening": {
+          "pixels": 22,
+          "near_projection": 5,
+          "depth_matched": 5
+        }
+      },
+      "qualified_wide": {
+        "lost_spoke": {
+          "pixels": 65,
+          "near_projection": 24,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3426,
+          "near_projection": 303,
+          "depth_matched": 76
+        },
+        "remaining_opening": {
+          "pixels": 415,
+          "near_projection": 59,
+          "depth_matched": 8
+        },
+        "reblocked_opening": {
+          "pixels": 22,
+          "near_projection": 8,
+          "depth_matched": 8
+        }
+      },
+      "all_wide": {
+        "lost_spoke": {
+          "pixels": 65,
+          "near_projection": 34,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 3426,
+          "near_projection": 516,
+          "depth_matched": 135
+        },
+        "remaining_opening": {
+          "pixels": 415,
+          "near_projection": 59,
+          "depth_matched": 8
+        },
+        "reblocked_opening": {
+          "pixels": 22,
+          "near_projection": 8,
+          "depth_matched": 8
+        }
+      }
+    }
+  },
+  "100-repeat": {
+    "training": 63,
+    "held_out": [
+      "frame_0022.png",
+      "frame_0023.png",
+      "frame_0024.png",
+      "frame_0025.png",
+      "frame_0026.png",
+      "frame_0027.png",
+      "frame_0028.png",
+      "frame_0029.png",
+      "frame_0030.png"
+    ],
+    "triangulated": {
+      "pairs": 240,
+      "training_links": 24079,
+      "tracks_before_triangulation_filter": 2789,
+      "tracks": 2696,
+      "observations": 12831
+    },
+    "qualified_tracks": 2033,
+    "totals": {
+      "qualified": {
+        "lost_spoke": {
+          "pixels": 86,
+          "near_projection": 9,
+          "depth_matched": 2
+        },
+        "retained_spoke": {
+          "pixels": 3395,
+          "near_projection": 70,
+          "depth_matched": 4
+        },
+        "remaining_opening": {
+          "pixels": 454,
+          "near_projection": 26,
+          "depth_matched": 6
+        },
+        "reblocked_opening": {
+          "pixels": 9,
+          "near_projection": 1,
+          "depth_matched": 1
+        }
+      },
+      "qualified_wide": {
+        "lost_spoke": {
+          "pixels": 86,
+          "near_projection": 35,
+          "depth_matched": 11
+        },
+        "retained_spoke": {
+          "pixels": 3395,
+          "near_projection": 291,
+          "depth_matched": 62
+        },
+        "remaining_opening": {
+          "pixels": 454,
+          "near_projection": 76,
+          "depth_matched": 26
+        },
+        "reblocked_opening": {
+          "pixels": 9,
+          "near_projection": 1,
+          "depth_matched": 1
+        }
+      },
+      "all_wide": {
+        "lost_spoke": {
+          "pixels": 86,
+          "near_projection": 40,
+          "depth_matched": 11
+        },
+        "retained_spoke": {
+          "pixels": 3395,
+          "near_projection": 510,
+          "depth_matched": 117
+        },
+        "remaining_opening": {
+          "pixels": 454,
+          "near_projection": 76,
+          "depth_matched": 26
+        },
+        "reblocked_opening": {
+          "pixels": 9,
+          "near_projection": 1,
+          "depth_matched": 1
+        }
+      }
+    }
+  },
+  "300": {
+    "training": 63,
+    "held_out": [
+      "frame_0062.png",
+      "frame_0063.png",
+      "frame_0064.png",
+      "frame_0065.png",
+      "frame_0066.png",
+      "frame_0067.png",
+      "frame_0068.png",
+      "frame_0069.png",
+      "frame_0070.png"
+    ],
+    "triangulated": {
+      "pairs": 240,
+      "training_links": 23208,
+      "tracks_before_triangulation_filter": 2558,
+      "tracks": 2446,
+      "observations": 11337
+    },
+    "qualified_tracks": 1832,
+    "totals": {
+      "qualified": {
+        "lost_spoke": {
+          "pixels": 94,
+          "near_projection": 0,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 4428,
+          "near_projection": 1228,
+          "depth_matched": 723
+        },
+        "remaining_opening": {
+          "pixels": 100,
+          "near_projection": 0,
+          "depth_matched": 0
+        },
+        "reblocked_opening": {
+          "pixels": 2,
+          "near_projection": 0,
+          "depth_matched": 0
+        }
+      },
+      "qualified_wide": {
+        "lost_spoke": {
+          "pixels": 94,
+          "near_projection": 2,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 4428,
+          "near_projection": 2127,
+          "depth_matched": 1666
+        },
+        "remaining_opening": {
+          "pixels": 100,
+          "near_projection": 1,
+          "depth_matched": 0
+        },
+        "reblocked_opening": {
+          "pixels": 2,
+          "near_projection": 0,
+          "depth_matched": 0
+        }
+      },
+      "all_wide": {
+        "lost_spoke": {
+          "pixels": 94,
+          "near_projection": 2,
+          "depth_matched": 0
+        },
+        "retained_spoke": {
+          "pixels": 4428,
+          "near_projection": 2368,
+          "depth_matched": 1808
+        },
+        "remaining_opening": {
+          "pixels": 100,
+          "near_projection": 6,
+          "depth_matched": 5
+        },
+        "reblocked_opening": {
+          "pixels": 2,
+          "near_projection": 0,
+          "depth_matched": 0
+        }
+      }
+    }
+  }
+}

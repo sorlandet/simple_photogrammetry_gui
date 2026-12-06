@@ -112,6 +112,8 @@ def score(project, split, marks, tracks, meshes, depth_maps=None):
         for frame in sorted(annotations.keys() | probes.keys()):
             rotation, translation, k = cameras[frame]
             depth = raster_depth(vertices @ rotation.T + translation, faces, k, size)
+            if depth_maps is not None:
+                np.save(depth_maps / f"{name}-{Path(frame).stem}.npy", depth)
             if frame in annotations:
                 occupied = np.isfinite(depth)
                 counts[frame] = {}
@@ -121,8 +123,6 @@ def score(project, split, marks, tracks, meshes, depth_maps=None):
                     counts[frame][label] = {
                         "pixels": int(mask.sum()), "occupied": int(occupied[mask != 0].sum()),
                     }
-                if depth_maps is not None:
-                    np.save(depth_maps / f"{name}-{Path(frame).stem}.npy", depth)
             if frame in probes:
                 x, y = np.rint([probe["start"] for probe in probes[frame]]).astype(int).T
                 reference = [probe["reference_depth"] for probe in probes[frame]]

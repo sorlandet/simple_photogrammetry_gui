@@ -166,12 +166,23 @@ def _confirmed_views(source, mesh, report):
     return xyz, views
 
 
-def reconstruct(source, mesh, report, output, voxel, truncation, *, recover_boundary=None):
+def _validate_output(output, voxel, truncation):
     if output.exists():
         raise FileExistsError(output)
     if not math.isfinite(voxel) or not math.isfinite(truncation) or not 0 < voxel <= truncation:
         raise ValueError('Expected a positive voxel size and truncation at least one voxel wide')
+
+
+def reconstruct(source, mesh, report, output, voxel, truncation, *, recover_boundary=None):
+    _validate_output(output, voxel, truncation)
     seeds, views = _confirmed_views(source, mesh, report)
+    return reconstruct_from_views(seeds, views, output, voxel, truncation,
+                                  recover_boundary=recover_boundary)
+
+
+def reconstruct_from_views(seeds, views, output, voxel, truncation, *, recover_boundary=None):
+    """Fuse explicit training views while keeping the seed-defined integration grid."""
+    _validate_output(output, voxel, truncation)
     if not len(seeds) or not views:
         raise ValueError('Need a nonempty mesh and its confirmed source depths')
     radius = math.ceil(truncation / voxel) + 1

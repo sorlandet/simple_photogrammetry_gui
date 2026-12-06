@@ -12,7 +12,7 @@
 ## Следующие шаги
 
 - [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) — Заблокировано: [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md).
-- [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — Проверить, спасает ли положительное подтверждение глубины спиц от удаления при обрезке TSDF, не возвращая перемычки в просветах.
+- [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — На тренировочных парах сравнить обычное окно проверки глубины с окном, которое берёт RGB только с одной стороны кромки. Проверить, различает ли оно ложные глубины перемычки и настоящую спицу до PCL.
 - [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — Проверить следующее изменение fusion на неизменных depth maps и позах, с отложенными секторами.
 - [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Сравнить DA3 и OpenMVS на отложенных секторах с одним fusion, сохранив OpenMVS как контроль.
 
