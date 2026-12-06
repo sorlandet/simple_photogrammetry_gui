@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Зафиксировать сравнение направленного расхождения raw depth при тех же 0.02 с ошибкой RGB-переноса на всех 25 заранее размеченных треках 67 → 62 в отложенном секторе 300–350°. Отдельно сообщить лучи с одинаковыми слоями, пропуски и число сопоставимых пар. Не подбирать порог на кадрах 12 и 28. Перед изменением основной ветки Mesh нужна отдельная запись другого диска.
+**Next:** Не добавлять normal-based trim. Сопоставить на замороженных лучах RGB-поддержку двух слоёв в обучающих кадрах, отдельно проверить перепады глубины и согласие фотометрии по одностороннему патчу. Начать с `0065:17` и `0065:10` с противоположным выбором слоя на двух отложенных якорях. Не подбирать пороги по этим лучам. Перед изменением Mesh нужна отдельная запись другого диска.
 
 **Type:** research
 
@@ -995,4 +995,81 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/restored_layer_sup
   "$original_first_run" "$first_combined_trim/gap_0.04_bria_4.ply" \
   "$original_repeat_run" "$repeat_combined_trim/gap_0.04_bria_4.ply" \
   --pose-audit "$first_pose_audit" --pose-audit "$second_pose_audit"
+```
+
+### PCL Topics shortlist for the next Dense experiments
+
+- **First candidate: normals on the original DMap grid.** The current `OrganizedEdgeBase` helper consumes camera Z and exports only `EDGELABEL_OCCLUDED`. `IntegralImageNormalEstimation` instead works on organized XYZ, with a depth-discontinuity setting and a configurable viewpoint. Reuse the XYZ back-projection used by the PCL triangulation helper. Compute normals per camera, rotate them into the common wheel frame, and leave missing or cross-boundary samples unknown. Compare directions without requiring a consistent normal sign across cameras. Parallel surfaces displaced along depth can have the same normal, so normals cannot replace the signed residual and are not independent of DMaps. After recording the raw-only result, compare it with raw plus saved OpenMVS normals and raw plus PCL normals on the same held-out RGB tracks. Track normal coverage at metal edges separately and do not reuse the audit's 0.02 scene-unit tolerance as PCL's depth-change factor. [Current edge helper](../../../CPP/PclDepthEdges/main.cpp) · [Existing OpenMVS normal decoder](../experiments/mesh-holdout/one_sided_patch.py) · [PCL normal estimator and depth-change implementation](https://pointclouds.org/documentation/integral__image__normal_8hpp_source.html)
+- **Second candidate: per-view connected patches, before fusion.** `OrganizedConnectedComponentSegmentation` accepts a neighbor comparator. If the normal diagnostic is informative, try joining only adjacent pixels with compatible XYZ depth and normals, while respecting BRIA background and leaving unknown pixels out. Keep source-frame provenance and do not interpret per-view patches as independent votes. If applied to fusion, track reopened windows, first-hit metal-edge retention, and paired depth error. This is distinct from filtering components of the finished mesh. [PCL organized segmentation](https://pointclouds.org/documentation/classpcl_1_1_organized_connected_component_segmentation.html)
+- **Separate rim check.** PCL supports `SACMODEL_CIRCLE3D` and a cylinder fit with an axis direction and angular/radius bounds. A circle fit on the same identifiable rim lip across separated sectors can check center, axis and radius before `geomdl` profile fitting. A cylinder is only a test for a locally cylindrical band. Neither model should be fit to the whole wheel or used to generate spoke geometry. Keep measurements in scene units unless metric scale and the measured contour are established. [PCL sample consensus models](https://pointclouds.org/documentation/group__sample__consensus.html) · [Cylinder constraints](https://pointclouds.org/documentation/classpcl_1_1_sample_consensus_model_cylinder.html)
+
+This is a documentation review, not an A/B result. The existing pipeline already uses `OrganizedFastMesh`. Global MLS resampling is lower priority because its ability to interpolate missing surfaces can also bridge true spoke openings. Keep the 25-track raw-only holdout first and leave the app unchanged. [PCL Topics](https://pointclouds.org/documentation/topics.html) · [PCL resampling tutorial](https://pointclouds.org/documentation/tutorials/resampling.html)
+
+### Raw-only layer prediction on the frozen 67 to 62 RGB tracks
+
+Used every one of the 25 existing RGB tracks in the original SSR 300–350° fold. Both RGB frames were withheld from Dense. Verified all 63 raw DMap headers against the restricted COLMAP model, including every recorded reference and neighbor. Cast exact first-hit rays at the saved source pixels on the frozen Baseline and Spoke protection meshes. The first hits agreed with the archived depth rasters within `2e-15` scene units at the 25 integer start pixels. Transferred each hit to the saved, subpixel RGB target in frame 62 using the saved camera calibration. The two poses and RGB images still come from the same video as the reconstruction.
+
+Kept the 0.02 scene-unit depth tolerance and reported equivalent and missing hits separately. The primary predictor was the fraction of measured 30° sectors with median raw depth more than 0.02 behind the near layer, using only exposed non-background samples in that layer's mesh. The paired cross-check used the sector-balanced difference in near versus far absolute residual on common visible views at distinct depth pixels. A paired comparison was directional only above 0.02 scene units and 1 px of RGB error difference. No threshold was chosen using this fold. [Per-track results and geometry inventory](../experiments/mesh-holdout/layer-rgb-holdout-results.json)
+
+Both meshes hit all 25 tracks. **24** have equivalent first-hit depths, and **one** differs by 0.07543 scene units at `(368, 219)`. The Baseline first-hit transfer error is **0.60 px** versus **6.21 px** for Spoke protection. Raw depth lies behind the nearer protected layer in **27/32** measured views and in **7/8** measured sectors by the median rule. On the 32 matched raw views, the sector-balanced absolute-error difference is **+0.0382** scene units, also favoring Baseline. No raw or RGB pairs were missing on the one distinct ray. The rank association is undefined with one eligible pair. This is one corroborating near-layer error, not validation of a filter. The 32 views are observations of one location, not separate test cases.
+
+As a separate, geometry-only inventory, counted changed first hits inside the held-out spoke annotations. Frames 63, 65 and 67 have **169**, **319**, and **264** pixels with two hits that differ by more than 0.02, respectively. They form 22, 35 and 30 eight-connected image regions, not independent physical samples. These regions make it feasible to grow the evaluation by freezing geometry-only candidates and finding RGB matches without looking at raw scores or projected mesh endpoints. Report trackability and duplicates before comparing the depth and normal predictors. No application behavior changed.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_rgb_holdout.py" \
+  "$original_ssr_project" "$sector_300_raw" "$sector_300_rgb" \
+  "$suite/ssr-5-spoke-tracks.json" "$sector_300_baseline" \
+  "$sector_300_combined_trim/gap_0.04_bria_4.ply" \
+  --annotations "$suite/ssr-5-sector-300-annotations.json" \
+  --raster "$sector_300_combined_trim/raster"
+```
+
+### Blind RGB track selection in changed spoke regions
+
+Exported unsigned boolean masks of `|Zbaseline − Zprotected| > 0.02` inside the frozen spoke labels for frames 63, 65 and 67. The selection/tracking command takes only these masks, the saved RGB images, and the holdout split. It does not read signed mesh differences, candidate endpoints or Dense evidence. There are **87** connected regions, of which 54 contain at most four pixels. Offered at most one source pixel per region, using the maximum 5 × 5 Shi–Tomasi response inside that region. Every region remains in the report, including those without a selected corner or a track. [Frozen masks' hashes, per-region tracks and checks](../experiments/mesh-holdout/blind-spoke-track-results.json)
+
+Used fixed anchors 62 and 70. On every LK step used the existing 15 × 15 window, maximum photometric error of 12, and forward/backward limit of 0.75 px. Required a second path skipping alternate frames to agree within 1 px at each final anchor and at least 4 px of total anchor motion. When both paths have one step they are identical by construction. The initial 1% relative corner threshold offered five candidates and none reached both anchors. Offering every positive regional maximum produced 87 candidates and still zero complete tracks on the nine exported images. These two runs hold the LK gates fixed.
+
+For a separate short-step replay, retained the same 87 candidate starts and fixed anchors, and inserted the original video images between the exported frames without changing the LK gates. Verified the exported frame indices against local RGB matches rather than trusting the reanalyzed import hints. Frames 62–65 matched one video frame earlier than their hints. The search around each hint required a match within 3 mean grayscale levels and a 1-level margin over the next candidate. Matched zero-based indices 234–259 bound the entire 26-image tracking window. Reused the unchanged exported RGB at its verified positions. All nine registered frames in the window belong to the holdout.
+
+**11 / 87** regions reached both anchors. A separate check triangulated the two anchor observations under the saved cameras and projected the point back to the source, which was not used for triangulation. **8 / 11** meet the existing 2 px gate in all three views. Three fail despite coherent RGB paths. Grouping endpoints within 2 px at both anchors by complete-link found no such duplicates in the eight. Seven of the accepted tracks sample the same upper neighborhood of the wheel, so the eight are not independent physical cases. A fit to the saved poses is also not a guarantee that a shiny surface feature is the same material point. Freeze the eight for the next raw-depth and normal comparison before displaying any mesh-predicted endpoints. No app changes.
+
+```sh
+PYTHONPATH=python python3 "$experiment/blind_spoke_tracks.py" mask \
+  "$suite/ssr-5-sector-300-annotations.json" "$sector_300_combined_trim/raster" "$unsigned_masks"
+PYTHONPATH=python python3 "$experiment/blind_spoke_tracks.py" track \
+  "$original_ssr_project/temp/dense/images" "$sector_300_raw/split.json" "$unsigned_masks" \
+  --all-positive-corners --video "$original_video" \
+  --video-import "$original_ssr_project/video_import.json" > "$frozen_video_tracks"
+PYTHONPATH=python python3 "$experiment/blind_spoke_tracks.py" verify \
+  "$frozen_video_tracks" "$original_ssr_project/temp/dense/sparse" "$sector_300_raw/split.json"
+# Omit --video and --video-import for the exported-frame comparison.
+# Also omit --all-positive-corners to reproduce the original 1% gate.
+```
+
+### OpenMVS and PCL normals on the frozen eight RGB tracks
+
+Kept the eight previously accepted RGB tracks and the exact Baseline and Spoke protection meshes. All eight have distinct first hits, with Spoke protection nearer. Classified RGB preference only when both anchors gave the same layer an advantage greater than 1 px each. Logged projected endpoint separation so a geometrically unresolved anchor would be reported separately. Four tracks have no directional RGB label at that margin. Among the other four, three favor the near hit and one favors the far hit. Anchor errors and the two hypotheses for every ray are reported separately. The fits use saved poses and one capture and are not metric ground truth. [Frozen per-track and per-view comparison](../experiments/mesh-holdout/layer-normal-holdout-results.json)
+
+For each exact first-hit triangle, rotated its normal into the training camera and compared it to the DMap normal using the unsigned angle. Counted paired views only where both own meshes expose the layer, the pixels are distinct, BRIA does not label background, and both raw depths are valid. Compared saved OpenMVS normals and PCL `AVERAGE_3D_GRADIENT` on camera-space XYZ with missing or BRIA background depth as NaN, a 5 px smoothing setting and a 0.0025 depth-change factor. Missing normals were not votes. Aggregated within 30° sectors and weighted observed sectors equally. The fixed joint contrast adds `0.02 × angle_difference / 30°` to the absolute depth residual difference before aggregation. The coefficient is diagnostic, not calibrated. Depth and joint ties use 0.02 scene units, normal-only ties use 10°. [Optional PCL helper](../../../CPP/PclDepthEdges/normals.cpp)
+
+| Evidence on the four directional tracks | Matches both RGB anchors | Opposes both | Tie | No data |
+| --- | ---: | ---: | ---: | ---: |
+| Raw, all valid view pairs | 1 | 3 | 0 | 0 |
+| Raw + OpenMVS normals, all valid pairs | 1 | 3 | 0 | 0 |
+| Raw, exact common subset for both normal methods | 1 | 1 | 1 | 1 |
+| Raw + OpenMVS normals, common subset | 1 | 1 | 1 | 1 |
+| Raw + PCL normals, common subset | 1 | 1 | 1 | 1 |
+
+Across all eight rays, there are 309 paired raw view observations. Saved OpenMVS normals are available at both pixels for all 309. PCL normals are available at both pixels for just **20** pairs and have no paired sample on four rays. The apparent improvement in raw-plus-PCL counts is therefore the changed denominator, not a corrected choice. On the exact same common pairs neither joint score changes the raw-only decision on any directional track. Normal-only choices can differ, but OpenMVS angular error alone agrees with only 1 of 4 directional tracks on its full sample, and PCL angular error alone agrees with only 1 of 4. Their evidence derives from the same stereo depth, and the exact triangle normal is sensitive to local faceting.
+
+On the three RGB-supported near hits, raw depth still lies behind the candidate in **24/37**, **42/58** and **33/45** visible observations, with signed sector medians behind in **7/10**, **8/11** and **8/10** sectors. This is a direct counterexample to treating multisector depth-behind votes as certain free space. Across all 309 paired samples, 160 are outside 0.02 for both candidates. A good normal there may describe the wrong layer. Do not tune the weights or promote a new filter. Inspect candidate support in training RGB separately from the same DMaps, keeping the anchors excluded and accounting for the fact that seven tracks come from one small neighborhood. Nothing in the application pipeline changed.
+
+```sh
+cmake -S CPP/PclDepthEdges -B build/pcl_depth_edges
+cmake --build build/pcl_depth_edges --target pcl_depth_normals
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_normal_holdout.py" \
+  "$original_ssr_project" "$sector_300_raw" "$sector_300_rgb" \
+  "$experiment/blind-spoke-track-results.json" "$sector_300_baseline" \
+  "$sector_300_combined_trim/gap_0.04_bria_4.ply" "$PWD/build/pcl_depth_edges/pcl_depth_normals"
 ```

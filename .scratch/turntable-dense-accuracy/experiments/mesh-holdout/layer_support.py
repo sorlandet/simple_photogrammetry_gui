@@ -32,6 +32,19 @@ class RayMesh:
         self.centers = cKDTree(centers)
 
     def first_depth(self, center, direction, limit):
+        hit = self.first_intersection(center, direction, limit)
+        return hit[0] if hit is not None else None
+
+    def first_normal(self, center, direction, limit):
+        hit = self.first_intersection(center, direction, limit)
+        if hit is None:
+            return None
+        depth, face = hit
+        a, b, c = self.triangles[face]
+        normal = np.cross(b - a, c - a)
+        return depth, normal / np.linalg.norm(normal)
+
+    def first_intersection(self, center, direction, limit):
         extent = np.linalg.norm(direction) * limit
         if not np.isfinite(extent) or extent <= 0:
             return None
@@ -55,7 +68,10 @@ class RayMesh:
         depths = np.einsum('ij,ij->i', edge2[usable], side) / det
         slack = 1e-9
         hits = (u >= -slack) & (v >= -slack) & (u + v <= 1 + slack) & (depths > 0) & (depths <= limit)
-        return float(depths[hits].min()) if hits.any() else None
+        if not hits.any():
+            return None
+        picked = int(np.argmin(np.where(hits, depths, np.inf)))
+        return float(depths[picked]), ids[usable][picked]
 
 
 def depth_evidence(measured, predicted, tolerance=TOLERANCE):
@@ -100,10 +116,13 @@ def view_sample(points, projection, raw, confidence, filtered, mask, pcl, meshes
         rows[name] = {'xy': [int(x), int(y)], 'uv': uv.tolist(), 'predicted_camera_z': z,
                       'mesh_first_depth': fronts, 'mesh_visibility': {label: visibility(first, z)
                                                                      for label, first in fronts.items()},
-                      'raw': depth_evidence(raw[y, x], z), 'rgb_filtered': depth_evidence(filtered[y, x], z),
-                      'raw_confidence': float(confidence[y, x]) if np.isfinite(confidence[y, x]) else None,
+                      'raw': depth_evidence(raw[y, x], z),
                       'pcl': depth_evidence(pcl[y, x] if pcl is not None else None, z),
                       'bria_foreground': bool(not mask[y, x])}
+        if filtered is not None:
+            rows[name]['rgb_filtered'] = depth_evidence(filtered[y, x], z)
+        if confidence is not None:
+            rows[name]['raw_confidence'] = float(confidence[y, x]) if np.isfinite(confidence[y, x]) else None
     return rows
 
 

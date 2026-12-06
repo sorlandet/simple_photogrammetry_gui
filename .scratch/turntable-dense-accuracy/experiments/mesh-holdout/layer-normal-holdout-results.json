@@ -1,0 +1,2400 @@
+{
+  "training_views": 63,
+  "tracks": 8,
+  "anchors": ["frame_0062.png", "frame_0070.png"],
+  "raw_depth_margin": 0.02,
+  "normal_only_margin_deg": 10.0,
+  "normal_contrast_scale_deg": 30.0,
+  "rgb_margin_px": 1.0,
+  "depth_status": {
+    "distinct_layers": 8
+  },
+  "rgb_labels": {
+    "near": 3,
+    "ambiguous": 4,
+    "far": 1
+  },
+  "method_comparison": {
+    "all_raw": {
+      "raw_advantage": {
+        "wrong": 3,
+        "correct": 1
+      }
+    },
+    "openmvs_subset": {
+      "raw_advantage": {
+        "wrong": 3,
+        "correct": 1
+      },
+      "openmvs_angle_advantage_deg": {
+        "tie": 2,
+        "wrong": 1,
+        "correct": 1
+      },
+      "openmvs_joint_advantage": {
+        "wrong": 3,
+        "correct": 1
+      }
+    },
+    "pcl_subset": {
+      "raw_advantage": {
+        "wrong": 1,
+        "tie": 1,
+        "missing": 1,
+        "correct": 1
+      },
+      "pcl_angle_advantage_deg": {
+        "wrong": 2,
+        "missing": 1,
+        "correct": 1
+      },
+      "pcl_joint_advantage": {
+        "wrong": 1,
+        "tie": 1,
+        "missing": 1,
+        "correct": 1
+      }
+    },
+    "common": {
+      "raw_advantage": {
+        "wrong": 1,
+        "tie": 1,
+        "missing": 1,
+        "correct": 1
+      },
+      "openmvs_angle_advantage_deg": {
+        "wrong": 1,
+        "correct": 2,
+        "missing": 1
+      },
+      "openmvs_joint_advantage": {
+        "wrong": 1,
+        "tie": 1,
+        "missing": 1,
+        "correct": 1
+      },
+      "pcl_angle_advantage_deg": {
+        "wrong": 2,
+        "missing": 1,
+        "correct": 1
+      },
+      "pcl_joint_advantage": {
+        "wrong": 1,
+        "tie": 1,
+        "missing": 1,
+        "correct": 1
+      }
+    }
+  },
+  "rays": [
+    {
+      "id": "frame_0063.png:9",
+      "frame": "frame_0063.png",
+      "start": [258, 99],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.872964539418631,
+        "protected": 3.7705733073613152
+      },
+      "near_variant": "protected",
+      "rgb_preference": "near",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [253.6983184814453, 100.61431121826172],
+          "far_error_px": 2.355993501810554,
+          "near_error_px": 1.1616165035668524,
+          "advantage_px": -1.1943769982437014,
+          "hypothesis_separation_px": 1.1956144164804714
+        },
+        "frame_0070.png": {
+          "end": [303.0196838378906, 95.73731231689453],
+          "far_error_px": 7.866574461534259,
+          "near_error_px": 0.7339456984445644,
+          "advantage_px": -7.132628763089694,
+          "hypothesis_separation_px": 8.577914922551233
+        }
+      },
+      "near_raw": {
+        "eligible_views": 47,
+        "measured_views": 45,
+        "unknown_views": 2,
+        "behind_views": 33,
+        "behind_fraction": 0.7333333333333333,
+        "measured_sectors": 10,
+        "behind_sectors": 8,
+        "sector_balanced_median_signed_error": 0.10469692945480347,
+        "sector_balanced_median_absolute_error": 0.10469692945480347,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 5,
+            "median_signed_error": 0.04922914505004883,
+            "median_absolute_error": 0.04922914505004883
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 4,
+            "median_signed_error": 0.026243090629577637,
+            "median_absolute_error": 0.026243090629577637
+          },
+          "2": {
+            "eligible_views": 3,
+            "measured_views": 3,
+            "behind_views": 3,
+            "median_signed_error": 0.22580194473266602,
+            "median_absolute_error": 0.22580194473266602
+          },
+          "3": {
+            "eligible_views": 3,
+            "measured_views": 3,
+            "behind_views": 3,
+            "median_signed_error": 0.11209797859191895,
+            "median_absolute_error": 0.11209797859191895
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.10206055641174316,
+            "median_absolute_error": 0.10206055641174316
+          },
+          "5": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.2435622215270996,
+            "median_absolute_error": 0.2435622215270996
+          },
+          "6": {
+            "eligible_views": 4,
+            "measured_views": 4,
+            "behind_views": 4,
+            "median_signed_error": 0.18776655197143555,
+            "median_absolute_error": 0.18776655197143555
+          },
+          "8": {
+            "eligible_views": 5,
+            "measured_views": 3,
+            "behind_views": 0,
+            "median_signed_error": -0.04713630676269531,
+            "median_absolute_error": 0.04713630676269531
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 0,
+            "median_signed_error": -0.05495584011077881,
+            "median_absolute_error": 0.05495584011077881
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.10733330249786377,
+            "median_absolute_error": 0.10733330249786377
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 35,
+          "sectors": 10,
+          "raw_advantage": 0.10077250003814697,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.053632259368896484
+            },
+            "1": {
+              "raw_advantage": -0.0077741146087646484
+            },
+            "2": {
+              "raw_advantage": 0.20313334465026855
+            },
+            "3": {
+              "raw_advantage": 0.11081624031066895
+            },
+            "4": {
+              "raw_advantage": 0.10019326210021973
+            },
+            "5": {
+              "raw_advantage": 0.22585368156433105
+            },
+            "6": {
+              "raw_advantage": 0.16739511489868164
+            },
+            "8": {
+              "raw_advantage": 0.036115169525146484
+            },
+            "9": {
+              "raw_advantage": 0.006906390190124512
+            },
+            "11": {
+              "raw_advantage": 0.10135173797607422
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 35,
+          "sectors": 10,
+          "raw_advantage": 0.10077250003814697,
+          "openmvs_angle_advantage_deg": 7.23092658797354,
+          "openmvs_joint_advantage": 0.11346288178142991,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.053632259368896484,
+              "openmvs_angle_advantage_deg": -3.0700827006347,
+              "openmvs_joint_advantage": 0.05706462940261824
+            },
+            "1": {
+              "raw_advantage": -0.0077741146087646484,
+              "openmvs_angle_advantage_deg": -5.998744786708826,
+              "openmvs_joint_advantage": -0.011773277799903866
+            },
+            "2": {
+              "raw_advantage": 0.20313334465026855,
+              "openmvs_angle_advantage_deg": -6.7888172400403874,
+              "openmvs_joint_advantage": 0.19860746649024164
+            },
+            "3": {
+              "raw_advantage": 0.11081624031066895,
+              "openmvs_angle_advantage_deg": -1.024778301022522,
+              "openmvs_joint_advantage": 0.13119215766500902
+            },
+            "4": {
+              "raw_advantage": 0.10019326210021973,
+              "openmvs_angle_advantage_deg": 4.35213076167674,
+              "openmvs_joint_advantage": 0.11883421064393872
+            },
+            "5": {
+              "raw_advantage": 0.22585368156433105,
+              "openmvs_angle_advantage_deg": 19.96449274900956,
+              "openmvs_joint_advantage": 0.23916334339700407
+            },
+            "6": {
+              "raw_advantage": 0.16739511489868164,
+              "openmvs_angle_advantage_deg": 40.306079274204436,
+              "openmvs_joint_advantage": 0.1995108047364732
+            },
+            "8": {
+              "raw_advantage": 0.036115169525146484,
+              "openmvs_angle_advantage_deg": 52.455926531013624,
+              "openmvs_joint_advantage": 0.0710857872124889
+            },
+            "9": {
+              "raw_advantage": 0.006906390190124512,
+              "openmvs_angle_advantage_deg": 33.246099738575694,
+              "openmvs_joint_advantage": 0.01285933410384819
+            },
+            "11": {
+              "raw_advantage": 0.10135173797607422,
+              "openmvs_angle_advantage_deg": 10.10972241427034,
+              "openmvs_joint_advantage": 0.10809155291892111
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 3,
+          "sectors": 2,
+          "raw_advantage": 0.13806426525115967,
+          "pcl_angle_advantage_deg": 28.85396460574435,
+          "pcl_joint_advantage": 0.15730024165498924,
+          "by_sector": {
+            "4": {
+              "raw_advantage": 0.10246682167053223,
+              "pcl_angle_advantage_deg": 33.37242639111322,
+              "pcl_joint_advantage": 0.12471510593127438
+            },
+            "6": {
+              "raw_advantage": 0.1736617088317871,
+              "pcl_angle_advantage_deg": 24.335502820375474,
+              "pcl_joint_advantage": 0.1898853773787041
+            }
+          }
+        },
+        "common": {
+          "views": 3,
+          "sectors": 2,
+          "raw_advantage": 0.13806426525115967,
+          "openmvs_angle_advantage_deg": 35.342527063265294,
+          "openmvs_joint_advantage": 0.16162594996000318,
+          "pcl_angle_advantage_deg": 28.85396460574435,
+          "pcl_joint_advantage": 0.15730024165498924,
+          "by_sector": {
+            "4": {
+              "raw_advantage": 0.10246682167053223,
+              "openmvs_angle_advantage_deg": 21.411719519057804,
+              "openmvs_joint_advantage": 0.1167413013499041,
+              "pcl_angle_advantage_deg": 33.37242639111322,
+              "pcl_joint_advantage": 0.12471510593127438
+            },
+            "6": {
+              "raw_advantage": 0.1736617088317871,
+              "openmvs_angle_advantage_deg": 49.27333460747279,
+              "openmvs_joint_advantage": 0.2065105985701023,
+              "pcl_angle_advantage_deg": 24.335502820375474,
+              "pcl_joint_advantage": 0.1898853773787041
+            }
+          }
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": 0.053632259368896484, "signed_raw_errors": {"far": -0.004170656204223633, "near": 0.05780291557312012}, "normal_errors_deg": {"far": {"openmvs": 26.486131163202103, "pcl": null}, "near": {"openmvs": 39.000596460311726, "pcl": null}}, "angles": {"openmvs": 12.514465297109624, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": 0.06797361373901367, "signed_raw_errors": {"far": 0.009790897369384766, "near": 0.07776451110839844}, "normal_errors_deg": {"far": {"openmvs": 79.12868029392006, "pcl": null}, "near": {"openmvs": 62.76520378932691, "pcl": null}}, "angles": {"openmvs": -16.363476504593145, "pcl": null}},
+        {"frame": "frame_0003.png", "sector": 0, "depth_advantage": 0.0678856372833252, "signed_raw_errors": {"far": 0.005941867828369141, "near": 0.07382750511169434}, "normal_errors_deg": {"far": {"openmvs": 36.99993112819575, "pcl": null}, "near": {"openmvs": 88.30806182763504, "pcl": null}}, "angles": {"openmvs": 51.308130699439296, "pcl": null}},
+        {"frame": "frame_0004.png", "sector": 0, "depth_advantage": 0.033437490463256836, "signed_raw_errors": {"far": -0.007217884063720703, "near": 0.04065537452697754}, "normal_errors_deg": {"far": {"openmvs": 88.02263981900181, "pcl": null}, "near": {"openmvs": 75.3702594811241, "pcl": null}}, "angles": {"openmvs": -12.652380337877716, "pcl": null}},
+        {"frame": "frame_0006.png", "sector": 0, "depth_advantage": -0.10203027725219727, "signed_raw_errors": {"far": -0.1044304370880127, "near": -0.0024001598358154297}, "normal_errors_deg": {"far": {"openmvs": 89.02155566173012, "pcl": null}, "near": {"openmvs": 85.95147296109542, "pcl": null}}, "angles": {"openmvs": -3.0700827006347, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": -0.0077741146087646484, "signed_raw_errors": {"far": -0.03162503242492676, "near": 0.02385091781616211}, "normal_errors_deg": {"far": {"openmvs": 89.89305890596623, "pcl": 55.58942241962078}, "near": {"openmvs": 83.8943141192574, "pcl": null}}, "angles": {"openmvs": -5.998744786708826, "pcl": null}},
+        {"frame": "frame_0013.png", "sector": 2, "depth_advantage": 0.20313334465026855, "signed_raw_errors": {"far": -0.02266860008239746, "near": 0.22580194473266602}, "normal_errors_deg": {"far": {"openmvs": 83.84712841321064, "pcl": 51.27872564081442}, "near": {"openmvs": 77.05831117317025, "pcl": null}}, "angles": {"openmvs": -6.7888172400403874, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.1700916290283203, "signed_raw_errors": {"far": -0.00902700424194336, "near": 0.17911863327026367}, "normal_errors_deg": {"far": {"openmvs": 52.698347216800116, "pcl": 43.468223526941486}, "near": {"openmvs": 51.673568915777594, "pcl": null}}, "angles": {"openmvs": -1.024778301022522, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.11081624031066895, "signed_raw_errors": {"far": -0.00128173828125, "near": 0.11209797859191895}, "normal_errors_deg": {"far": {"openmvs": 51.44272593138504, "pcl": 41.54035445683132}, "near": {"openmvs": 82.00660196289515, "pcl": null}}, "angles": {"openmvs": 30.563876031510105, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.10207295417785645, "signed_raw_errors": {"far": 0.0017690658569335938, "near": 0.10384202003479004}, "normal_errors_deg": {"far": {"openmvs": 81.10325238472531, "pcl": 59.231401328017306}, "near": {"openmvs": 69.73578920881671, "pcl": null}}, "angles": {"openmvs": -11.367463175908597, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.10246682167053223, "signed_raw_errors": {"far": 0.0018606185913085938, "near": 0.10432744026184082}, "normal_errors_deg": {"far": {"openmvs": 51.46828216401604, "pcl": 44.064051475835214}, "near": {"openmvs": 72.88000168307384, "pcl": 77.43647786694844}}, "angles": {"openmvs": 21.411719519057804, "pcl": 33.37242639111322}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.0946054458618164, "signed_raw_errors": {"far": -0.0045354366302490234, "near": 0.09914088249206543}, "normal_errors_deg": {"far": {"openmvs": 73.60460936737772, "pcl": 44.85312872984593}, "near": {"openmvs": 70.16006314739381, "pcl": null}}, "angles": {"openmvs": -3.4445462199839056, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.08315730094909668, "signed_raw_errors": {"far": -0.0012831687927246094, "near": 0.08444046974182129}, "normal_errors_deg": {"far": {"openmvs": 27.12308862315561, "pcl": 36.9823997987059}, "near": {"openmvs": 83.77781710647061, "pcl": null}}, "angles": {"openmvs": 56.654728483315, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.14167284965515137, "signed_raw_errors": {"far": -0.0013396739959716797, "near": 0.14301252365112305}, "normal_errors_deg": {"far": {"openmvs": 58.12672908092955, "pcl": 49.965683305416746}, "near": {"openmvs": 70.27553682426694, "pcl": null}}, "angles": {"openmvs": 12.148807743337386, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.09791970252990723, "signed_raw_errors": {"far": 0.0018739700317382812, "near": 0.09979367256164551}, "normal_errors_deg": {"far": {"openmvs": 63.01349796763582, "pcl": 32.69403765053435}, "near": {"openmvs": 52.08378205585953, "pcl": null}}, "angles": {"openmvs": -10.929715911776292, "pcl": null}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.14806842803955078, "signed_raw_errors": {"far": -0.004618167877197266, "near": 0.15268659591674805}, "normal_errors_deg": {"far": {"openmvs": 77.15059516333892, "pcl": null}, "near": {"openmvs": 65.88481918737853, "pcl": null}}, "angles": {"openmvs": -11.265775975960395, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.21551203727722168, "signed_raw_errors": {"far": 0.020267724990844727, "near": 0.2357797622680664}, "normal_errors_deg": {"far": {"openmvs": 75.5262351291067, "pcl": null}, "near": {"openmvs": 78.10026116700695, "pcl": null}}, "angles": {"openmvs": 2.5740260379002535, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.2248830795288086, "signed_raw_errors": {"far": 0.019212007522583008, "near": 0.2440950870513916}, "normal_errors_deg": {"far": {"openmvs": 44.60547435578995, "pcl": null}, "near": {"openmvs": 76.18532420253594, "pcl": null}}, "angles": {"openmvs": 31.579849846745986, "pcl": null}},
+        {"frame": "frame_0033.png", "sector": 5, "depth_advantage": 0.22682428359985352, "signed_raw_errors": {"far": 0.0162050724029541, "near": 0.24302935600280762}, "normal_errors_deg": {"far": {"openmvs": 51.846324193647284, "pcl": 32.148573901631124}, "near": {"openmvs": 60.195459844920414, "pcl": null}}, "angles": {"openmvs": 8.34913565127313, "pcl": null}},
+        {"frame": "frame_0034.png", "sector": 5, "depth_advantage": 0.33739662170410156, "signed_raw_errors": {"far": 0.018819808959960938, "near": 0.3562164306640625}, "normal_errors_deg": {"far": {"openmvs": 57.49233413384866, "pcl": 59.06401016351048}, "near": {"openmvs": 57.004252828694966, "pcl": null}}, "angles": {"openmvs": -0.48808130515369186, "pcl": null}},
+        {"frame": "frame_0035.png", "sector": 5, "depth_advantage": 0.2541325092315674, "signed_raw_errors": {"far": 0.01917433738708496, "near": 0.27330684661865234}, "normal_errors_deg": {"far": {"openmvs": 34.79302770290842, "pcl": null}, "near": {"openmvs": 88.13628044106206, "pcl": null}}, "angles": {"openmvs": 53.34325273815364, "pcl": null}},
+        {"frame": "frame_0036.png", "sector": 5, "depth_advantage": 0.18680477142333984, "signed_raw_errors": {"far": 0.019582509994506836, "near": 0.20638728141784668}, "normal_errors_deg": {"far": {"openmvs": 39.264627983862084, "pcl": null}, "near": {"openmvs": 79.48049939645523, "pcl": null}}, "angles": {"openmvs": 40.215871412593145, "pcl": null}},
+        {"frame": "frame_0037.png", "sector": 6, "depth_advantage": 0.17890667915344238, "signed_raw_errors": {"far": -0.01685023307800293, "near": 0.1957569122314453}, "normal_errors_deg": {"far": {"openmvs": 31.117058231719998, "pcl": 31.33950255279886}, "near": {"openmvs": 70.30035056133045, "pcl": 47.475850366540925}}, "angles": {"openmvs": 39.18329232961045, "pcl": 16.136347813742066}},
+        {"frame": "frame_0038.png", "sector": 6, "depth_advantage": 0.16637349128723145, "signed_raw_errors": {"far": -0.01995992660522461, "near": 0.18633341789245605}, "normal_errors_deg": {"far": {"openmvs": 34.56251258283714, "pcl": 24.08357780829338}, "near": {"openmvs": 75.99137880163556, "pcl": null}}, "angles": {"openmvs": 41.428866218798426, "pcl": null}},
+        {"frame": "frame_0039.png", "sector": 6, "depth_advantage": 0.16841673851013184, "signed_raw_errors": {"far": -0.020782947540283203, "near": 0.18919968605041504}, "normal_errors_deg": {"far": {"openmvs": 23.268037838657797, "pcl": 24.958391660593712}, "near": {"openmvs": 82.63141472399292, "pcl": 57.49304948760259}}, "angles": {"openmvs": 59.36337688533512, "pcl": 32.53465782700888}},
+        {"frame": "frame_0040.png", "sector": 6, "depth_advantage": 0.1617274284362793, "signed_raw_errors": {"far": -0.020876646041870117, "near": 0.18260407447814941}, "normal_errors_deg": {"far": {"openmvs": 39.52328011861653, "pcl": 19.862290215512484}, "near": {"openmvs": 76.91728700148079, "pcl": null}}, "angles": {"openmvs": 37.394006882864254, "pcl": null}},
+        {"frame": "frame_0053.png", "sector": 8, "depth_advantage": 0.03517341613769531, "signed_raw_errors": {"far": -0.009885311126708984, "near": -0.0450587272644043}, "normal_errors_deg": {"far": {"openmvs": 23.911450440425156, "pcl": 41.36237859957372}, "near": {"openmvs": 57.66555613693045, "pcl": null}}, "angles": {"openmvs": 33.75410569650529, "pcl": null}},
+        {"frame": "frame_0054.png", "sector": 8, "depth_advantage": 0.0374293327331543, "signed_raw_errors": {"far": -0.009706974029541016, "near": -0.04713630676269531}, "normal_errors_deg": {"far": {"openmvs": 19.719189604522168, "pcl": null}, "near": {"openmvs": 79.06134416547792, "pcl": null}}, "angles": {"openmvs": 59.34215456095575, "pcl": null}},
+        {"frame": "frame_0055.png", "sector": 8, "depth_advantage": 0.036115169525146484, "signed_raw_errors": {"far": -0.012055158615112305, "near": -0.04817032814025879}, "normal_errors_deg": {"far": {"openmvs": 26.201353163344216, "pcl": null}, "near": {"openmvs": 78.65727969435784, "pcl": null}}, "angles": {"openmvs": 52.455926531013624, "pcl": null}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": 0.0439152717590332, "signed_raw_errors": {"far": -0.01029515266418457, "near": -0.05421042442321777}, "normal_errors_deg": {"far": {"openmvs": 34.441063018475, "pcl": 52.33960147378836}, "near": {"openmvs": 80.27611334878719, "pcl": null}}, "angles": {"openmvs": 45.83505033031219, "pcl": null}},
+        {"frame": "frame_0057.png", "sector": 9, "depth_advantage": 0.0432124137878418, "signed_raw_errors": {"far": -0.012488842010498047, "near": -0.055701255798339844}, "normal_errors_deg": {"far": {"openmvs": 27.693811460763435, "pcl": null}, "near": {"openmvs": 48.35096060760262, "pcl": null}}, "angles": {"openmvs": 20.65714914683919, "pcl": null}},
+        {"frame": "frame_0058.png", "sector": 9, "depth_advantage": -0.029399633407592773, "signed_raw_errors": {"far": -0.06582117080688477, "near": -0.03642153739929199}, "normal_errors_deg": {"far": {"openmvs": 35.82349887555694, "pcl": null}, "near": {"openmvs": 22.648826068264995, "pcl": 66.95007834133384}}, "angles": {"openmvs": -13.174672807291948, "pcl": null}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": -0.07376503944396973, "signed_raw_errors": {"far": -0.13207268714904785, "near": -0.058307647705078125}, "normal_errors_deg": {"far": {"openmvs": 22.546902182535497, "pcl": null}, "near": {"openmvs": 86.29669383143278, "pcl": null}}, "angles": {"openmvs": 63.74979164889728, "pcl": null}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": 0.1294248104095459, "signed_raw_errors": {"far": -0.002809286117553711, "near": 0.1322340965270996}, "normal_errors_deg": {"far": {"openmvs": 64.583384536217, "pcl": null}, "near": {"openmvs": 57.559798854318345, "pcl": null}}, "angles": {"openmvs": -7.023585681898652, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": 0.07327866554260254, "signed_raw_errors": {"far": 0.00915384292602539, "near": 0.08243250846862793}, "normal_errors_deg": {"far": {"openmvs": 51.922565438132914, "pcl": null}, "near": {"openmvs": 79.16559594857225, "pcl": null}}, "angles": {"openmvs": 27.243030510439333, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0065.png:2",
+      "frame": "frame_0065.png",
+      "start": [264, 90],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.918521871846434,
+        "protected": 3.764618427060388
+      },
+      "near_variant": "protected",
+      "rgb_preference": "ambiguous",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [243.12722778320312, 94.56314086914062],
+          "far_error_px": 2.4297746598249734,
+          "near_error_px": 3.387698642466547,
+          "advantage_px": 0.9579239826415735,
+          "hypothesis_separation_px": 5.481493334185323
+        },
+        "frame_0070.png": {
+          "end": [299.2456970214844, 90.76107025146484],
+          "far_error_px": 7.928637213330388,
+          "near_error_px": 3.2518968421353804,
+          "advantage_px": -4.676740371195008,
+          "hypothesis_separation_px": 9.446326288585608
+        }
+      },
+      "near_raw": {
+        "eligible_views": 63,
+        "measured_views": 56,
+        "unknown_views": 7,
+        "behind_views": 47,
+        "behind_fraction": 0.8392857142857143,
+        "measured_sectors": 11,
+        "behind_sectors": 9,
+        "sector_balanced_median_signed_error": 0.13485383987426758,
+        "sector_balanced_median_absolute_error": 0.13485383987426758,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 0,
+            "median_signed_error": 0.00023937225341796875,
+            "median_absolute_error": 0.0039014816284179688
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 2,
+            "median_signed_error": -0.01307833194732666,
+            "median_absolute_error": 0.01719653606414795
+          },
+          "2": {
+            "eligible_views": 6,
+            "measured_views": 4,
+            "behind_views": 4,
+            "median_signed_error": 0.14648354053497314,
+            "median_absolute_error": 0.14648354053497314
+          },
+          "3": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.13485383987426758,
+            "median_absolute_error": 0.13485383987426758
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.25782275199890137,
+            "median_absolute_error": 0.25782275199890137
+          },
+          "5": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.2972292900085449,
+            "median_absolute_error": 0.2972292900085449
+          },
+          "6": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.251845121383667,
+            "median_absolute_error": 0.251845121383667
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 4,
+            "behind_views": 4,
+            "median_signed_error": 0.27003979682922363,
+            "median_absolute_error": 0.27003979682922363
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.11285209655761719,
+            "median_absolute_error": 0.11285209655761719
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.07913875579833984,
+            "median_absolute_error": 0.07913875579833984
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.08646678924560547,
+            "median_absolute_error": 0.08646678924560547
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 46,
+          "sectors": 11,
+          "raw_advantage": 0.1116180419921875,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.12653470039367676
+            },
+            "1": {
+              "raw_advantage": -0.1076972484588623
+            },
+            "2": {
+              "raw_advantage": 0.1356414556503296
+            },
+            "3": {
+              "raw_advantage": -0.007316470146179199
+            },
+            "4": {
+              "raw_advantage": 0.11674773693084717
+            },
+            "5": {
+              "raw_advantage": 0.25605034828186035
+            },
+            "6": {
+              "raw_advantage": 0.13720440864562988
+            },
+            "7": {
+              "raw_advantage": 0.18403077125549316
+            },
+            "8": {
+              "raw_advantage": 0.1116180419921875
+            },
+            "9": {
+              "raw_advantage": 0.04501068592071533
+            },
+            "11": {
+              "raw_advantage": -0.04333841800689697
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 46,
+          "sectors": 11,
+          "raw_advantage": 0.1116180419921875,
+          "openmvs_angle_advantage_deg": -0.6550194222939041,
+          "openmvs_joint_advantage": 0.1128751901015629,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.12653470039367676,
+              "openmvs_angle_advantage_deg": 44.25128467854436,
+              "openmvs_joint_advantage": -0.09703384394131385
+            },
+            "1": {
+              "raw_advantage": -0.1076972484588623,
+              "openmvs_angle_advantage_deg": 18.942825394667828,
+              "openmvs_joint_advantage": -0.09135780579410775
+            },
+            "2": {
+              "raw_advantage": 0.1356414556503296,
+              "openmvs_angle_advantage_deg": -10.607272953768089,
+              "openmvs_joint_advantage": 0.1332152450264477
+            },
+            "3": {
+              "raw_advantage": -0.007316470146179199,
+              "openmvs_angle_advantage_deg": -15.679393756721364,
+              "openmvs_joint_advantage": -0.020937713895351834
+            },
+            "4": {
+              "raw_advantage": 0.11674773693084717,
+              "openmvs_angle_advantage_deg": -1.4415392338954298,
+              "openmvs_joint_advantage": 0.1128751901015629
+            },
+            "5": {
+              "raw_advantage": 0.25605034828186035,
+              "openmvs_angle_advantage_deg": -0.6550194222939041,
+              "openmvs_joint_advantage": 0.25561366866699775
+            },
+            "6": {
+              "raw_advantage": 0.13720440864562988,
+              "openmvs_angle_advantage_deg": -19.10511584326201,
+              "openmvs_joint_advantage": 0.1219484522361757
+            },
+            "7": {
+              "raw_advantage": 0.18403077125549316,
+              "openmvs_angle_advantage_deg": 1.2510733702574584,
+              "openmvs_joint_advantage": 0.18486482016899813
+            },
+            "8": {
+              "raw_advantage": 0.1116180419921875,
+              "openmvs_angle_advantage_deg": 16.782449040921506,
+              "openmvs_joint_advantage": 0.12280634135280184
+            },
+            "9": {
+              "raw_advantage": 0.04501068592071533,
+              "openmvs_angle_advantage_deg": -4.159282055392765,
+              "openmvs_joint_advantage": 0.03656463232774524
+            },
+            "11": {
+              "raw_advantage": -0.04333841800689697,
+              "openmvs_angle_advantage_deg": 24.037936372957535,
+              "openmvs_joint_advantage": -0.02731312709159195
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 1,
+          "sectors": 1,
+          "raw_advantage": 0.029619455337524414,
+          "pcl_angle_advantage_deg": -18.75869959638291,
+          "pcl_joint_advantage": 0.017113655606602475,
+          "by_sector": {
+            "9": {
+              "raw_advantage": 0.029619455337524414,
+              "pcl_angle_advantage_deg": -18.75869959638291,
+              "pcl_joint_advantage": 0.017113655606602475
+            }
+          }
+        },
+        "common": {
+          "views": 1,
+          "sectors": 1,
+          "raw_advantage": 0.029619455337524414,
+          "openmvs_angle_advantage_deg": 18.14935023116228,
+          "openmvs_joint_advantage": 0.04171902215829927,
+          "pcl_angle_advantage_deg": -18.75869959638291,
+          "pcl_joint_advantage": 0.017113655606602475,
+          "by_sector": {
+            "9": {
+              "raw_advantage": 0.029619455337524414,
+              "openmvs_angle_advantage_deg": 18.14935023116228,
+              "openmvs_joint_advantage": 0.04171902215829927,
+              "pcl_angle_advantage_deg": -18.75869959638291,
+              "pcl_joint_advantage": 0.017113655606602475
+            }
+          }
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": -0.12873268127441406, "signed_raw_errors": {"far": 0.1287403106689453, "near": 7.62939453125e-06}, "normal_errors_deg": {"far": {"openmvs": 41.4797436687687, "pcl": null}, "near": {"openmvs": 85.42815140279434, "pcl": 46.68448869942912}}, "angles": {"openmvs": 43.94840773402564, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.12187743186950684, "signed_raw_errors": {"far": 0.12714171409606934, "near": 0.0052642822265625}, "normal_errors_deg": {"far": {"openmvs": 7.241117078437966, "pcl": null}, "near": {"openmvs": 57.89952304699652, "pcl": 46.49749688282319}}, "angles": {"openmvs": 50.658405968558554, "pcl": null}},
+        {"frame": "frame_0004.png", "sector": 0, "depth_advantage": -0.12653470039367676, "signed_raw_errors": {"far": 0.1327521800994873, "near": -0.006217479705810547}, "normal_errors_deg": {"far": {"openmvs": 22.13663394741547, "pcl": null}, "near": {"openmvs": 66.38791862595983, "pcl": null}}, "angles": {"openmvs": 44.25128467854436, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": -0.1793842315673828, "signed_raw_errors": {"far": -0.21184301376342773, "near": 0.03245878219604492}, "normal_errors_deg": {"far": {"openmvs": 11.18032207870593, "pcl": 26.950178278858395}, "near": {"openmvs": 45.7866856548878, "pcl": null}}, "angles": {"openmvs": 34.60636357618187, "pcl": null}},
+        {"frame": "frame_0008.png", "sector": 1, "depth_advantage": 0.17087244987487793, "signed_raw_errors": {"far": -0.13766741752624512, "near": 0.30853986740112305}, "normal_errors_deg": {"far": {"openmvs": 14.275557804044656, "pcl": null}, "near": {"openmvs": 39.21285967295502, "pcl": null}}, "angles": {"openmvs": 24.937301868910364, "pcl": null}},
+        {"frame": "frame_0009.png", "sector": 1, "depth_advantage": -0.11091446876525879, "signed_raw_errors": {"far": -0.13097405433654785, "near": -0.020059585571289062}, "normal_errors_deg": {"far": {"openmvs": 3.681312839144291, "pcl": null}, "near": {"openmvs": 41.63126110838393, "pcl": null}}, "angles": {"openmvs": 37.94994826923964, "pcl": null}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": -0.1055908203125, "signed_raw_errors": {"far": -0.11748099327087402, "near": -0.011890172958374023}, "normal_errors_deg": {"far": {"openmvs": 19.87012950223759, "pcl": null}, "near": {"openmvs": 32.60469746731287, "pcl": null}}, "angles": {"openmvs": 12.734567965075279, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": -0.10980367660522461, "signed_raw_errors": {"far": -0.1240701675415039, "near": -0.014266490936279297}, "normal_errors_deg": {"far": {"openmvs": 23.243888089153412, "pcl": null}, "near": {"openmvs": 34.69725930528169, "pcl": null}}, "angles": {"openmvs": 11.453371216128279, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": -0.014472484588623047, "signed_raw_errors": {"far": -0.028805971145629883, "near": -0.014333486557006836}, "normal_errors_deg": {"far": {"openmvs": 24.96201192506143, "pcl": null}, "near": {"openmvs": 37.91036084548672, "pcl": null}}, "angles": {"openmvs": 12.948348920425293, "pcl": null}},
+        {"frame": "frame_0015.png", "sector": 2, "depth_advantage": 0.19976329803466797, "signed_raw_errors": {"far": -0.00563812255859375, "near": 0.20540142059326172}, "normal_errors_deg": {"far": {"openmvs": 51.60042964508793, "pcl": 80.61924430005865}, "near": {"openmvs": 30.499825373187278, "pcl": null}}, "angles": {"openmvs": -21.10060427190065, "pcl": null}},
+        {"frame": "frame_0016.png", "sector": 2, "depth_advantage": 0.21011137962341309, "signed_raw_errors": {"far": -0.005785226821899414, "near": 0.2158966064453125}, "normal_errors_deg": {"far": {"openmvs": 44.52245302050828, "pcl": null}, "near": {"openmvs": 32.934434983559925, "pcl": null}}, "angles": {"openmvs": -11.588018036948355, "pcl": null}},
+        {"frame": "frame_0017.png", "sector": 2, "depth_advantage": 0.07151961326599121, "signed_raw_errors": {"far": -0.01325845718383789, "near": 0.0847780704498291}, "normal_errors_deg": {"far": {"openmvs": 13.845672360252925, "pcl": null}, "near": {"openmvs": 27.667644760507876, "pcl": null}}, "angles": {"openmvs": 13.821972400254952, "pcl": null}},
+        {"frame": "frame_0018.png", "sector": 2, "depth_advantage": -0.003700733184814453, "signed_raw_errors": {"far": 0.09126639366149902, "near": 0.08756566047668457}, "normal_errors_deg": {"far": {"openmvs": 52.82337680877137, "pcl": 24.5945580025817}, "near": {"openmvs": 43.19684893818355, "pcl": null}}, "angles": {"openmvs": -9.626527870587822, "pcl": null}},
+        {"frame": "frame_0019.png", "sector": 3, "depth_advantage": -0.0017440319061279297, "signed_raw_errors": {"far": 0.0911710262298584, "near": 0.08942699432373047}, "normal_errors_deg": {"far": {"openmvs": 51.76434991114307, "pcl": 21.73563830882606}, "near": {"openmvs": 34.745185927711745, "pcl": null}}, "angles": {"openmvs": -17.019163983431326, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": -0.012888908386230469, "signed_raw_errors": {"far": 0.09802031517028809, "near": 0.08513140678405762}, "normal_errors_deg": {"far": {"openmvs": 58.35384785615676, "pcl": 75.11771750216624}, "near": {"openmvs": 34.50928059207018, "pcl": null}}, "angles": {"openmvs": -23.844567264086578, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.017406940460205078, "signed_raw_errors": {"far": 0.09572172164916992, "near": 0.113128662109375}, "normal_errors_deg": {"far": {"openmvs": 54.23368555140937, "pcl": 83.76267861133778}, "near": {"openmvs": 34.16964125873833, "pcl": null}}, "angles": {"openmvs": -20.064044292671042, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.06954026222229004, "signed_raw_errors": {"far": 0.09633827209472656, "near": 0.1658785343170166}, "normal_errors_deg": {"far": {"openmvs": 37.05120462179705, "pcl": null}, "near": {"openmvs": 39.15719226165755, "pcl": null}}, "angles": {"openmvs": 2.1059876398605013, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": -0.06247735023498535, "signed_raw_errors": {"far": 0.21991753578186035, "near": 0.157440185546875}, "normal_errors_deg": {"far": {"openmvs": 68.8962650280449, "pcl": null}, "near": {"openmvs": 54.55664149803349, "pcl": null}}, "angles": {"openmvs": -14.339623530011401, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": -0.058023691177368164, "signed_raw_errors": {"far": 0.21460270881652832, "near": 0.15657901763916016}, "normal_errors_deg": {"far": {"openmvs": 42.27977339371834, "pcl": null}, "near": {"openmvs": 66.82625062858044, "pcl": null}}, "angles": {"openmvs": 24.546477234862103, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.06511926651000977, "signed_raw_errors": {"far": 0.10190129280090332, "near": 0.16702055931091309}, "normal_errors_deg": {"far": {"openmvs": 47.87603077902064, "pcl": null}, "near": {"openmvs": 50.724749410096265, "pcl": null}}, "angles": {"openmvs": 2.848718631075627, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.07265114784240723, "signed_raw_errors": {"far": 0.09861373901367188, "near": 0.1712648868560791}, "normal_errors_deg": {"far": {"openmvs": 77.09789107308329, "pcl": null}, "near": {"openmvs": 53.912633592399594, "pcl": null}}, "angles": {"openmvs": -23.185257480683696, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.1608443260192871, "signed_raw_errors": {"far": 0.09103775024414062, "near": 0.25188207626342773}, "normal_errors_deg": {"far": {"openmvs": 62.75152502454769, "pcl": 60.17694243799806}, "near": {"openmvs": 59.58298790421545, "pcl": null}}, "angles": {"openmvs": -3.168537120332239, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.18869972229003906, "signed_raw_errors": {"far": 0.07506370544433594, "near": 0.263763427734375}, "normal_errors_deg": {"far": {"openmvs": 78.88957987300026, "pcl": 47.96756766538731}, "near": {"openmvs": 51.541621156395195, "pcl": null}}, "angles": {"openmvs": -27.347958716605064, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.043710947036743164, "signed_raw_errors": {"far": 0.25655221939086914, "near": 0.3002631664276123}, "normal_errors_deg": {"far": {"openmvs": 81.24458374470532, "pcl": null}, "near": {"openmvs": 87.50645789512609, "pcl": null}}, "angles": {"openmvs": 6.261874150420766, "pcl": null}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.2632920742034912, "signed_raw_errors": {"far": -0.04650139808654785, "near": 0.30979347229003906}, "normal_errors_deg": {"far": {"openmvs": 58.028231429489004, "pcl": null}, "near": {"openmvs": 58.313690082030384, "pcl": 84.65284029639359}}, "angles": {"openmvs": 0.28545865254137937, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.28020668029785156, "signed_raw_errors": {"far": -0.024835586547851562, "near": 0.3050422668457031}, "normal_errors_deg": {"far": {"openmvs": 81.75099617695754, "pcl": null}, "near": {"openmvs": 73.71095149088367, "pcl": 86.40790304656535}}, "angles": {"openmvs": -8.04004468607387, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.26718664169311523, "signed_raw_errors": {"far": -0.022229671478271484, "near": 0.2894163131713867}, "normal_errors_deg": {"far": {"openmvs": 81.56411121111208, "pcl": null}, "near": {"openmvs": 78.26831706162318, "pcl": 43.20418207094546}}, "angles": {"openmvs": -3.2957941494888985, "pcl": null}},
+        {"frame": "frame_0034.png", "sector": 5, "depth_advantage": 0.1587514877319336, "signed_raw_errors": {"far": -0.11325597763061523, "near": 0.27200746536254883}, "normal_errors_deg": {"far": {"openmvs": 77.32804278444335, "pcl": null}, "near": {"openmvs": 77.4894301448971, "pcl": null}}, "angles": {"openmvs": 0.16138736045374458, "pcl": null}},
+        {"frame": "frame_0035.png", "sector": 5, "depth_advantage": 0.25605034828186035, "signed_raw_errors": {"far": -0.1198585033416748, "near": 0.37590885162353516}, "normal_errors_deg": {"far": {"openmvs": 82.5375298012369, "pcl": null}, "near": {"openmvs": 81.882510378943, "pcl": null}}, "angles": {"openmvs": -0.6550194222939041, "pcl": null}},
+        {"frame": "frame_0036.png", "sector": 5, "depth_advantage": 0.19716382026672363, "signed_raw_errors": {"far": -0.12863922119140625, "near": 0.3258030414581299}, "normal_errors_deg": {"far": {"openmvs": 84.35369830417983, "pcl": null}, "near": {"openmvs": 89.98143606145338, "pcl": null}}, "angles": {"openmvs": 5.62773775727355, "pcl": null}},
+        {"frame": "frame_0037.png", "sector": 6, "depth_advantage": 0.16940855979919434, "signed_raw_errors": {"far": -0.12178778648376465, "near": 0.291196346282959}, "normal_errors_deg": {"far": {"openmvs": 83.15337299981162, "pcl": null}, "near": {"openmvs": 88.34644225184064, "pcl": null}}, "angles": {"openmvs": 5.193069252029019, "pcl": null}},
+        {"frame": "frame_0038.png", "sector": 6, "depth_advantage": 0.12451434135437012, "signed_raw_errors": {"far": -0.1308445930480957, "near": 0.2553589344024658}, "normal_errors_deg": {"far": {"openmvs": 84.87844028848986, "pcl": null}, "near": {"openmvs": 84.24525216681653, "pcl": null}}, "angles": {"openmvs": -0.6331881216733279, "pcl": null}},
+        {"frame": "frame_0041.png", "sector": 6, "depth_advantage": 0.06163382530212402, "signed_raw_errors": {"far": -0.18669748306274414, "near": 0.24833130836486816}, "normal_errors_deg": {"far": {"openmvs": 83.50208656871371, "pcl": null}, "near": {"openmvs": 45.92504300386302, "pcl": null}}, "angles": {"openmvs": -37.57704356485069, "pcl": null}},
+        {"frame": "frame_0042.png", "sector": 6, "depth_advantage": 0.14989447593688965, "signed_raw_errors": {"far": -0.17389750480651855, "near": 0.3237919807434082}, "normal_errors_deg": {"far": {"openmvs": 82.74870161586632, "pcl": null}, "near": {"openmvs": 37.614020509177095, "pcl": null}}, "angles": {"openmvs": -45.13468110668923, "pcl": null}},
+        {"frame": "frame_0043.png", "sector": 7, "depth_advantage": 0.16998744010925293, "signed_raw_errors": {"far": -0.1301281452178955, "near": 0.30011558532714844}, "normal_errors_deg": {"far": {"openmvs": 87.52369084212603, "pcl": null}, "near": {"openmvs": 68.26578629495032, "pcl": null}}, "angles": {"openmvs": -19.257904547175713, "pcl": null}},
+        {"frame": "frame_0046.png", "sector": 7, "depth_advantage": 0.22404026985168457, "signed_raw_errors": {"far": 0.053705692291259766, "near": 0.27774596214294434}, "normal_errors_deg": {"far": {"openmvs": 77.03790870443706, "pcl": null}, "near": {"openmvs": 81.49640315568399, "pcl": null}}, "angles": {"openmvs": 4.458494451246935, "pcl": null}},
+        {"frame": "frame_0047.png", "sector": 7, "depth_advantage": 0.18403077125549316, "signed_raw_errors": {"far": 0.07830286026000977, "near": 0.26233363151550293}, "normal_errors_deg": {"far": {"openmvs": 88.65954999497856, "pcl": null}, "near": {"openmvs": 89.91062336523602, "pcl": null}}, "angles": {"openmvs": 1.2510733702574584, "pcl": null}},
+        {"frame": "frame_0054.png", "sector": 8, "depth_advantage": 0.1116180419921875, "signed_raw_errors": {"far": -0.0012340545654296875, "near": 0.11285209655761719}, "normal_errors_deg": {"far": {"openmvs": 72.66308121802489, "pcl": null}, "near": {"openmvs": 89.44553025894639, "pcl": null}}, "angles": {"openmvs": 16.782449040921506, "pcl": null}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": 0.06040191650390625, "signed_raw_errors": {"far": 0.022890329360961914, "near": 0.08329224586486816}, "normal_errors_deg": {"far": {"openmvs": 88.70293553716121, "pcl": null}, "near": {"openmvs": 45.21542452708864, "pcl": null}}, "angles": {"openmvs": -43.487511010072566, "pcl": null}},
+        {"frame": "frame_0057.png", "sector": 9, "depth_advantage": 0.07199811935424805, "signed_raw_errors": {"far": -0.018151283264160156, "near": 0.0901494026184082}, "normal_errors_deg": {"far": {"openmvs": 71.0969362480876, "pcl": null}, "near": {"openmvs": 65.16372135563404, "pcl": null}}, "angles": {"openmvs": -5.933214892453563, "pcl": null}},
+        {"frame": "frame_0058.png", "sector": 9, "depth_advantage": 0.08759164810180664, "signed_raw_errors": {"far": -0.01842808723449707, "near": 0.10601973533630371}, "normal_errors_deg": {"far": {"openmvs": 68.86117664538885, "pcl": null}, "near": {"openmvs": 73.28151379264298, "pcl": null}}, "angles": {"openmvs": 4.420337147254131, "pcl": null}},
+        {"frame": "frame_0059.png", "sector": 9, "depth_advantage": 0.013139724731445312, "signed_raw_errors": {"far": -0.03522133827209473, "near": 0.04836106300354004}, "normal_errors_deg": {"far": {"openmvs": 64.49614924102437, "pcl": null}, "near": {"openmvs": 62.1108000226924, "pcl": null}}, "angles": {"openmvs": -2.3853492183319673, "pcl": null}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": 0.028931379318237305, "signed_raw_errors": {"far": -0.040357351303100586, "near": 0.06928873062133789}, "normal_errors_deg": {"far": {"openmvs": 88.33276636770482, "pcl": 84.4681935292167}, "near": {"openmvs": 72.48367633652222, "pcl": null}}, "angles": {"openmvs": -15.849090031182598, "pcl": null}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": 0.029619455337524414, "signed_raw_errors": {"far": -0.04536581039428711, "near": 0.07498526573181152}, "normal_errors_deg": {"far": {"openmvs": 57.82851523536015, "pcl": 72.56391828299903}, "near": {"openmvs": 75.97786546652243, "pcl": 53.805218686616115}}, "angles": {"openmvs": 18.14935023116228, "pcl": -18.75869959638291}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": -0.04435253143310547, "signed_raw_errors": {"far": 0.12704706192016602, "near": 0.08269453048706055}, "normal_errors_deg": {"far": {"openmvs": 81.39817553265617, "pcl": null}, "near": {"openmvs": 71.71316224776106, "pcl": 84.21048215788151}}, "angles": {"openmvs": -9.685013284895106, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": -0.04232430458068848, "signed_raw_errors": {"far": 0.13256335258483887, "near": 0.09023904800415039}, "normal_errors_deg": {"far": {"openmvs": 5.672178384438887, "pcl": null}, "near": {"openmvs": 63.43306441524906, "pcl": 76.02858114764987}}, "angles": {"openmvs": 57.76088603081018, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0065.png:6",
+      "frame": "frame_0065.png",
+      "start": [267, 104],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.7840129477609414,
+        "protected": 3.7098485943949733
+      },
+      "near_variant": "protected",
+      "rgb_preference": "ambiguous",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [253.8893585205078, 108.36944580078125],
+          "far_error_px": 2.7365980518341453,
+          "near_error_px": 0.15063795865335192,
+          "advantage_px": -2.5859600931807933,
+          "hypothesis_separation_px": 2.769190647025662
+        },
+        "frame_0070.png": {
+          "end": [294.6545715332031, 103.55590057373047],
+          "far_error_px": 2.966930970649281,
+          "near_error_px": 2.8606616631283406,
+          "advantage_px": -0.10626930752094044,
+          "hypothesis_separation_px": 4.773304544420829
+        }
+      },
+      "near_raw": {
+        "eligible_views": 54,
+        "measured_views": 52,
+        "unknown_views": 2,
+        "behind_views": 37,
+        "behind_fraction": 0.7115384615384616,
+        "measured_sectors": 10,
+        "behind_sectors": 8,
+        "sector_balanced_median_signed_error": 0.1370450258255005,
+        "sector_balanced_median_absolute_error": 0.13876402378082275,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 4,
+            "median_signed_error": 0.022699475288391113,
+            "median_absolute_error": 0.022699475288391113
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.11240339279174805,
+            "median_absolute_error": 0.11240339279174805
+          },
+          "3": {
+            "eligible_views": 5,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.20834112167358398,
+            "median_absolute_error": 0.20834112167358398
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.24010252952575684,
+            "median_absolute_error": 0.24010252952575684
+          },
+          "5": {
+            "eligible_views": 4,
+            "measured_views": 3,
+            "behind_views": 3,
+            "median_signed_error": 0.280794620513916,
+            "median_absolute_error": 0.280794620513916
+          },
+          "6": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.24960243701934814,
+            "median_absolute_error": 0.24960243701934814
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.16168665885925293,
+            "median_absolute_error": 0.16168665885925293
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 7,
+            "behind_views": 0,
+            "median_signed_error": -0.11584138870239258,
+            "median_absolute_error": 0.11584138870239258
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 0,
+            "median_signed_error": -0.05053114891052246,
+            "median_absolute_error": 0.05053114891052246
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.10854673385620117,
+            "median_absolute_error": 0.10854673385620117
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 28,
+          "sectors": 9,
+          "raw_advantage": 0.010210871696472168,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.06976771354675293
+            },
+            "1": {
+              "raw_advantage": 0.010210871696472168
+            },
+            "3": {
+              "raw_advantage": 0.1101827621459961
+            },
+            "4": {
+              "raw_advantage": 0.17421698570251465
+            },
+            "6": {
+              "raw_advantage": 0.0249326229095459
+            },
+            "7": {
+              "raw_advantage": -0.008030891418457031
+            },
+            "8": {
+              "raw_advantage": -0.017894506454467773
+            },
+            "9": {
+              "raw_advantage": -0.015234708786010742
+            },
+            "11": {
+              "raw_advantage": 0.10509288311004639
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 28,
+          "sectors": 9,
+          "raw_advantage": 0.010210871696472168,
+          "openmvs_angle_advantage_deg": -22.497084820064153,
+          "openmvs_joint_advantage": -0.015395669800454155,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.06976771354675293,
+              "openmvs_angle_advantage_deg": -30.468015894638643,
+              "openmvs_joint_advantage": -0.09095483953777098
+            },
+            "1": {
+              "raw_advantage": 0.010210871696472168,
+              "openmvs_angle_advantage_deg": -31.648562389359626,
+              "openmvs_joint_advantage": -0.015395669800454155
+            },
+            "3": {
+              "raw_advantage": 0.1101827621459961,
+              "openmvs_angle_advantage_deg": -18.6751289253842,
+              "openmvs_joint_advantage": 0.09445576146776191
+            },
+            "4": {
+              "raw_advantage": 0.17421698570251465,
+              "openmvs_angle_advantage_deg": 3.428596770992023,
+              "openmvs_joint_advantage": 0.17650271688317598
+            },
+            "6": {
+              "raw_advantage": 0.0249326229095459,
+              "openmvs_angle_advantage_deg": 16.813874499270355,
+              "openmvs_joint_advantage": 0.03614187257572614
+            },
+            "7": {
+              "raw_advantage": -0.008030891418457031,
+              "openmvs_angle_advantage_deg": -38.30678618268741,
+              "openmvs_joint_advantage": -0.03356874887358197
+            },
+            "8": {
+              "raw_advantage": -0.017894506454467773,
+              "openmvs_angle_advantage_deg": -20.129544359526637,
+              "openmvs_joint_advantage": -0.0313142026941522
+            },
+            "9": {
+              "raw_advantage": -0.015234708786010742,
+              "openmvs_angle_advantage_deg": -29.96070993146128,
+              "openmvs_joint_advantage": -0.03520851540698493
+            },
+            "11": {
+              "raw_advantage": 0.10509288311004639,
+              "openmvs_angle_advantage_deg": -22.497084820064153,
+              "openmvs_joint_advantage": 0.09009482656333695
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        },
+        "common": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "openmvs_angle_advantage_deg": null,
+          "openmvs_joint_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": 0.008781909942626953, "signed_raw_errors": {"far": -0.010557174682617188, "near": 0.01933908462524414}, "normal_errors_deg": {"far": {"openmvs": 5.336682106943842, "pcl": null}, "near": {"openmvs": 36.4474058694205, "pcl": null}}, "angles": {"openmvs": 31.11072376247666, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.07429385185241699, "signed_raw_errors": {"far": -0.09390497207641602, "near": 0.019611120223999023}, "normal_errors_deg": {"far": {"openmvs": 62.05086157582383, "pcl": null}, "near": {"openmvs": 22.77173044975575, "pcl": null}}, "angles": {"openmvs": -39.27913112606808, "pcl": null}},
+        {"frame": "frame_0003.png", "sector": 0, "depth_advantage": -0.06872344017028809, "signed_raw_errors": {"far": -0.08986020088195801, "near": 0.021136760711669922}, "normal_errors_deg": {"far": {"openmvs": 86.50232293299443, "pcl": null}, "near": {"openmvs": 38.956494648291745, "pcl": 27.148439228735924}}, "angles": {"openmvs": -47.54582828470269, "pcl": null}},
+        {"frame": "frame_0004.png", "sector": 0, "depth_advantage": -0.06941056251525879, "signed_raw_errors": {"far": -0.0936727523803711, "near": 0.024262189865112305}, "normal_errors_deg": {"far": {"openmvs": 68.30661631121522, "pcl": null}, "near": {"openmvs": 41.47995488088577, "pcl": 33.087923541854565}}, "angles": {"openmvs": -26.82666143032945, "pcl": null}},
+        {"frame": "frame_0005.png", "sector": 0, "depth_advantage": -0.07012486457824707, "signed_raw_errors": {"far": -0.09647655487060547, "near": 0.0263516902923584}, "normal_errors_deg": {"far": {"openmvs": 74.96350796706808, "pcl": null}, "near": {"openmvs": 43.7695384573157, "pcl": 45.254971513097395}}, "angles": {"openmvs": -31.193969509752385, "pcl": null}},
+        {"frame": "frame_0006.png", "sector": 0, "depth_advantage": -0.07116079330444336, "signed_raw_errors": {"far": -0.09991765022277832, "near": 0.02875685691833496}, "normal_errors_deg": {"far": {"openmvs": 76.63703112276356, "pcl": null}, "near": {"openmvs": 46.89496884323866, "pcl": null}}, "angles": {"openmvs": -29.7420622795249, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": -0.0811910629272461, "signed_raw_errors": {"far": -0.10237884521484375, "near": 0.021187782287597656}, "normal_errors_deg": {"far": {"openmvs": 63.22543233421704, "pcl": null}, "near": {"openmvs": 60.982360711513024, "pcl": 67.64537427154914}}, "angles": {"openmvs": -2.243071622704015, "pcl": null}},
+        {"frame": "frame_0008.png", "sector": 1, "depth_advantage": -0.05716705322265625, "signed_raw_errors": {"far": -0.09747505187988281, "near": 0.04030799865722656}, "normal_errors_deg": {"far": {"openmvs": 88.62999234647522, "pcl": null}, "near": {"openmvs": 42.911557542539924, "pcl": null}}, "angles": {"openmvs": -45.718434803935295, "pcl": null}},
+        {"frame": "frame_0009.png", "sector": 1, "depth_advantage": 0.07758879661560059, "signed_raw_errors": {"far": -0.013747453689575195, "near": 0.09133625030517578}, "normal_errors_deg": {"far": {"openmvs": 83.38847201341534, "pcl": null}, "near": {"openmvs": 44.847933702225156, "pcl": null}}, "angles": {"openmvs": -38.54053831119018, "pcl": null}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": 0.12978601455688477, "signed_raw_errors": {"far": -0.021078824996948242, "near": 0.150864839553833}, "normal_errors_deg": {"far": {"openmvs": 83.64915867662572, "pcl": 89.37259576820031}, "near": {"openmvs": 54.655179339518966, "pcl": null}}, "angles": {"openmvs": -28.99397933710675, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": -2.0162229537963867, "signed_raw_errors": {"far": -2.1787290573120117, "near": 0.162506103515625}, "normal_errors_deg": {"far": {"openmvs": 60.20849551877843, "pcl": null}, "near": {"openmvs": 52.4443551480338, "pcl": null}}, "angles": {"openmvs": -7.764140370744627, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": 0.11966371536254883, "signed_raw_errors": {"far": -0.013806819915771484, "near": 0.1334705352783203}, "normal_errors_deg": {"far": {"openmvs": 82.00309083494862, "pcl": null}, "near": {"openmvs": 47.69994539333612, "pcl": null}}, "angles": {"openmvs": -34.3031454416125, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.007181406021118164, "signed_raw_errors": {"far": 0.16164875030517578, "near": 0.16883015632629395}, "normal_errors_deg": {"far": {"openmvs": 76.41990174708293, "pcl": null}, "near": {"openmvs": 64.89841352064016, "pcl": null}}, "angles": {"openmvs": -11.52148822644277, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.07519936561584473, "signed_raw_errors": {"far": 0.12922167778015137, "near": 0.2044210433959961}, "normal_errors_deg": {"far": {"openmvs": 85.59672120278934, "pcl": null}, "near": {"openmvs": 66.92159227740514, "pcl": null}}, "angles": {"openmvs": -18.6751289253842, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.1101827621459961, "signed_raw_errors": {"far": 0.09815835952758789, "near": 0.20834112167358398}, "normal_errors_deg": {"far": {"openmvs": 73.91610291013546, "pcl": null}, "near": {"openmvs": 50.325601892784185, "pcl": null}}, "angles": {"openmvs": -23.59050101735128, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.15857791900634766, "signed_raw_errors": {"far": 0.06609892845153809, "near": 0.22467684745788574}, "normal_errors_deg": {"far": {"openmvs": 72.57632119113266, "pcl": null}, "near": {"openmvs": 64.22066983252802, "pcl": 38.829568155290644}}, "angles": {"openmvs": -8.355651358604646, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.1667633056640625, "signed_raw_errors": {"far": 0.0637061595916748, "near": 0.2304694652557373}, "normal_errors_deg": {"far": {"openmvs": 70.70411226942348, "pcl": null}, "near": {"openmvs": 47.168983060365676, "pcl": 31.227805878565988}}, "angles": {"openmvs": -23.5351292090578, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.16888022422790527, "signed_raw_errors": {"far": 0.06245923042297363, "near": 0.2313394546508789}, "normal_errors_deg": {"far": {"openmvs": 58.47804803679499, "pcl": null}, "near": {"openmvs": 61.22500904967104, "pcl": null}}, "angles": {"openmvs": 2.7469610128760493, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.17955374717712402, "signed_raw_errors": {"far": 0.06150317192077637, "near": 0.2410569190979004}, "normal_errors_deg": {"far": {"openmvs": 55.591218962001975, "pcl": null}, "near": {"openmvs": 59.70145149110997, "pcl": 19.658553348408923}}, "angles": {"openmvs": 4.110232529107996, "pcl": null}},
+        {"frame": "frame_0042.png", "sector": 6, "depth_advantage": 0.0249326229095459, "signed_raw_errors": {"far": 0.15645956993103027, "near": 0.18139219284057617}, "normal_errors_deg": {"far": {"openmvs": 57.03772579943498, "pcl": null}, "near": {"openmvs": 73.85160029870534, "pcl": null}}, "angles": {"openmvs": 16.813874499270355, "pcl": null}},
+        {"frame": "frame_0043.png", "sector": 7, "depth_advantage": -0.008030891418457031, "signed_raw_errors": {"far": 0.17377686500549316, "near": 0.16574597358703613}, "normal_errors_deg": {"far": {"openmvs": 88.88298801505263, "pcl": null}, "near": {"openmvs": 50.57620183236522, "pcl": null}}, "angles": {"openmvs": -38.30678618268741, "pcl": null}},
+        {"frame": "frame_0052.png", "sector": 8, "depth_advantage": 0.005822420120239258, "signed_raw_errors": {"far": 0.11826038360595703, "near": -0.12408280372619629}, "normal_errors_deg": {"far": {"openmvs": 53.28322747065205, "pcl": null}, "near": {"openmvs": 35.77805677744004, "pcl": null}}, "angles": {"openmvs": -17.50517069321201, "pcl": null}},
+        {"frame": "frame_0053.png", "sector": 8, "depth_advantage": -0.041611433029174805, "signed_raw_errors": {"far": 0.12931084632873535, "near": -0.08769941329956055}, "normal_errors_deg": {"far": {"openmvs": 39.48911839926643, "pcl": null}, "near": {"openmvs": 16.735200373425165, "pcl": null}}, "angles": {"openmvs": -22.753918025841266, "pcl": null}},
+        {"frame": "frame_0059.png", "sector": 9, "depth_advantage": -0.016986608505249023, "signed_raw_errors": {"far": -0.06719589233398438, "near": -0.05020928382873535}, "normal_errors_deg": {"far": {"openmvs": 78.14861438739145, "pcl": null}, "near": {"openmvs": 35.63790001273059, "pcl": null}}, "angles": {"openmvs": -42.51071437466086, "pcl": null}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": -0.015234708786010742, "signed_raw_errors": {"far": -0.06957554817199707, "near": -0.05434083938598633}, "normal_errors_deg": {"far": {"openmvs": 69.1669638937756, "pcl": null}, "near": {"openmvs": 39.20625396231432, "pcl": null}}, "angles": {"openmvs": -29.96070993146128, "pcl": null}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": -0.014639854431152344, "signed_raw_errors": {"far": -0.06828165054321289, "near": -0.05364179611206055}, "normal_errors_deg": {"far": {"openmvs": 60.6068727353515, "pcl": null}, "near": {"openmvs": 48.14532911461945, "pcl": null}}, "angles": {"openmvs": -12.461543620732051, "pcl": null}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": 0.10566139221191406, "signed_raw_errors": {"far": -0.0031387805938720703, "near": 0.10880017280578613}, "normal_errors_deg": {"far": {"openmvs": 54.02214004425887, "pcl": null}, "near": {"openmvs": 34.1331255548177, "pcl": null}}, "angles": {"openmvs": -19.889014489441166, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": 0.10452437400817871, "signed_raw_errors": {"far": -0.0037689208984375, "near": 0.10829329490661621}, "normal_errors_deg": {"far": {"openmvs": 61.434457891323156, "pcl": null}, "near": {"openmvs": 36.32930274063602, "pcl": null}}, "angles": {"openmvs": -25.10515515068714, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0065.png:10",
+      "frame": "frame_0065.png",
+      "start": [266, 96],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.8894305141240673,
+        "protected": 3.7601949096120717
+      },
+      "near_variant": "protected",
+      "rgb_preference": "near",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [248.3549041748047, 100.54627990722656],
+          "far_error_px": 3.409088482209381,
+          "near_error_px": 1.333579578347905,
+          "advantage_px": -2.075508903861476,
+          "hypothesis_separation_px": 4.637874917834583
+        },
+        "frame_0070.png": {
+          "end": [299.66802978515625, 96.82647705078125],
+          "far_error_px": 5.828095582760901,
+          "near_error_px": 3.5420451581136243,
+          "advantage_px": -2.286050424647277,
+          "hypothesis_separation_px": 8.002399537060068
+        }
+      },
+      "near_raw": {
+        "eligible_views": 63,
+        "measured_views": 58,
+        "unknown_views": 5,
+        "behind_views": 42,
+        "behind_fraction": 0.7241379310344828,
+        "measured_sectors": 11,
+        "behind_sectors": 8,
+        "sector_balanced_median_signed_error": 0.13602995872497559,
+        "sector_balanced_median_absolute_error": 0.13602995872497559,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 1,
+            "median_signed_error": -0.015388011932373047,
+            "median_absolute_error": 0.016640186309814453
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 4,
+            "median_signed_error": 0.025883913040161133,
+            "median_absolute_error": 0.025883913040161133
+          },
+          "2": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.1546030044555664,
+            "median_absolute_error": 0.1546030044555664
+          },
+          "3": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.13602995872497559,
+            "median_absolute_error": 0.13602995872497559
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.238561749458313,
+            "median_absolute_error": 0.238561749458313
+          },
+          "5": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.2486584186553955,
+            "median_absolute_error": 0.2486584186553955
+          },
+          "6": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.239066481590271,
+            "median_absolute_error": 0.239066481590271
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.30428218841552734,
+            "median_absolute_error": 0.30428218841552734
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 3,
+            "behind_views": 0,
+            "median_signed_error": -0.03052210807800293,
+            "median_absolute_error": 0.03052210807800293
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 0,
+            "median_signed_error": -0.002022266387939453,
+            "median_absolute_error": 0.00817108154296875
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.07048726081848145,
+            "median_absolute_error": 0.07048726081848145
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 49,
+          "sectors": 10,
+          "raw_advantage": 0.08472061157226562,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.006835460662841797
+            },
+            "1": {
+              "raw_advantage": -0.04161572456359863
+            },
+            "2": {
+              "raw_advantage": 0.1270676851272583
+            },
+            "3": {
+              "raw_advantage": 0.13155746459960938
+            },
+            "4": {
+              "raw_advantage": 0.22997844219207764
+            },
+            "5": {
+              "raw_advantage": 0.23373591899871826
+            },
+            "6": {
+              "raw_advantage": 0.24416685104370117
+            },
+            "8": {
+              "raw_advantage": 0.002163410186767578
+            },
+            "9": {
+              "raw_advantage": -0.034427762031555176
+            },
+            "11": {
+              "raw_advantage": 0.04237353801727295
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 49,
+          "sectors": 10,
+          "raw_advantage": 0.08472061157226562,
+          "openmvs_angle_advantage_deg": 2.562730458521571,
+          "openmvs_joint_advantage": 0.09815931777875939,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.006835460662841797,
+              "openmvs_angle_advantage_deg": 1.1153963696644311,
+              "openmvs_joint_advantage": 0.01667256188613437
+            },
+            "1": {
+              "raw_advantage": -0.04161572456359863,
+              "openmvs_angle_advantage_deg": 32.109463450723666,
+              "openmvs_joint_advantage": -0.01899461002052283
+            },
+            "2": {
+              "raw_advantage": 0.1270676851272583,
+              "openmvs_angle_advantage_deg": 39.29011168581215,
+              "openmvs_joint_advantage": 0.16343460231539275
+            },
+            "3": {
+              "raw_advantage": 0.13155746459960938,
+              "openmvs_angle_advantage_deg": 0.0903204780332203,
+              "openmvs_joint_advantage": 0.14608805496822785
+            },
+            "4": {
+              "raw_advantage": 0.22997844219207764,
+              "openmvs_angle_advantage_deg": 4.543838397755387,
+              "openmvs_joint_advantage": 0.23286545982239953
+            },
+            "5": {
+              "raw_advantage": 0.23373591899871826,
+              "openmvs_angle_advantage_deg": 1.3822178795372437,
+              "openmvs_joint_advantage": 0.23782099814820018
+            },
+            "6": {
+              "raw_advantage": 0.24416685104370117,
+              "openmvs_angle_advantage_deg": -10.929513858539252,
+              "openmvs_joint_advantage": 0.23780579658077866
+            },
+            "8": {
+              "raw_advantage": 0.002163410186767578,
+              "openmvs_angle_advantage_deg": 3.7432430375058985,
+              "openmvs_joint_advantage": 0.0001220384033812109
+            },
+            "9": {
+              "raw_advantage": -0.034427762031555176,
+              "openmvs_angle_advantage_deg": -7.109317445908932,
+              "openmvs_joint_advantage": -0.03891523088068625
+            },
+            "11": {
+              "raw_advantage": 0.04237353801727295,
+              "openmvs_angle_advantage_deg": 11.78556385802694,
+              "openmvs_joint_advantage": 0.05023058058929091
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 6,
+          "sectors": 4,
+          "raw_advantage": 0.004519820213317871,
+          "pcl_angle_advantage_deg": 16.87239629873322,
+          "pcl_joint_advantage": 0.007485676066788582,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.046868324279785156,
+              "pcl_angle_advantage_deg": 2.450229791780167,
+              "pcl_joint_advantage": 0.0485018108076386
+            },
+            "1": {
+              "raw_advantage": -0.12750601768493652,
+              "pcl_angle_advantage_deg": 42.31043397040526,
+              "pcl_joint_advantage": -0.09929906170466635
+            },
+            "4": {
+              "raw_advantage": 0.27492308616638184,
+              "pcl_angle_advantage_deg": 27.297454828834482,
+              "pcl_joint_advantage": 0.29312138938560484
+            },
+            "9": {
+              "raw_advantage": -0.037828683853149414,
+              "pcl_angle_advantage_deg": 6.447337768631961,
+              "pcl_joint_advantage": -0.03353045867406144
+            }
+          }
+        },
+        "common": {
+          "views": 6,
+          "sectors": 4,
+          "raw_advantage": 0.004519820213317871,
+          "openmvs_angle_advantage_deg": -16.758442302516066,
+          "openmvs_joint_advantage": -0.005978368564736023,
+          "pcl_angle_advantage_deg": 16.87239629873322,
+          "pcl_joint_advantage": 0.007485676066788582,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.046868324279785156,
+              "openmvs_angle_advantage_deg": -13.850177759491618,
+              "openmvs_joint_advantage": 0.037634872440124076,
+              "pcl_angle_advantage_deg": 2.450229791780167,
+              "pcl_joint_advantage": 0.0485018108076386
+            },
+            "1": {
+              "raw_advantage": -0.12750601768493652,
+              "openmvs_angle_advantage_deg": 30.330793223378365,
+              "openmvs_joint_advantage": -0.10728548886935095,
+              "pcl_angle_advantage_deg": 42.31043397040526,
+              "pcl_joint_advantage": -0.09929906170466635
+            },
+            "4": {
+              "raw_advantage": 0.27492308616638184,
+              "openmvs_angle_advantage_deg": -21.75393026047646,
+              "openmvs_joint_advantage": 0.2604204659927309,
+              "pcl_angle_advantage_deg": 27.297454828834482,
+              "pcl_joint_advantage": 0.29312138938560484
+            },
+            "9": {
+              "raw_advantage": -0.037828683853149414,
+              "openmvs_angle_advantage_deg": -19.66670684554051,
+              "openmvs_joint_advantage": -0.04959160956959612,
+              "pcl_angle_advantage_deg": 6.447337768631961,
+              "pcl_joint_advantage": -0.03353045867406144
+            }
+          }
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": 0.046868324279785156, "signed_raw_errors": {"far": 0.022527217864990234, "near": 0.06939554214477539}, "normal_errors_deg": {"far": {"openmvs": 43.51387585655808, "pcl": 48.239896974803905}, "near": {"openmvs": 29.66369809706646, "pcl": 50.69012676658407}}, "angles": {"openmvs": -13.850177759491618, "pcl": 2.450229791780167}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.007750988006591797, "signed_raw_errors": {"far": 0.023491859436035156, "near": -0.01574087142944336}, "normal_errors_deg": {"far": {"openmvs": 10.86061194497436, "pcl": null}, "near": {"openmvs": 47.49593678406361, "pcl": 25.46011271252084}}, "angles": {"openmvs": 36.63532483908925, "pcl": null}},
+        {"frame": "frame_0003.png", "sector": 0, "depth_advantage": -0.005059719085693359, "signed_raw_errors": {"far": 0.024358749389648438, "near": -0.019299030303955078}, "normal_errors_deg": {"far": {"openmvs": 64.90934398032165, "pcl": null}, "near": {"openmvs": 56.80282291792795, "pcl": 51.119790252737}}, "angles": {"openmvs": -8.106521062393703, "pcl": null}},
+        {"frame": "frame_0004.png", "sector": 0, "depth_advantage": 0.006835460662841797, "signed_raw_errors": {"far": 0.008199691772460938, "near": -0.015035152435302734}, "normal_errors_deg": {"far": {"openmvs": 48.81919891930941, "pcl": null}, "near": {"openmvs": 49.93459528897384, "pcl": 34.40331849609206}}, "angles": {"openmvs": 1.1153963696644311, "pcl": null}},
+        {"frame": "frame_0005.png", "sector": 0, "depth_advantage": 0.010621309280395508, "signed_raw_errors": {"far": 0.006918191909790039, "near": -0.017539501190185547}, "normal_errors_deg": {"far": {"openmvs": 28.489426737497134, "pcl": null}, "near": {"openmvs": 64.90976453641463, "pcl": null}}, "angles": {"openmvs": 36.420337798917494, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": -0.12750601768493652, "signed_raw_errors": {"far": -0.14003396034240723, "near": 0.012527942657470703}, "normal_errors_deg": {"far": {"openmvs": 45.19309689831523, "pcl": 41.60062051670382}, "near": {"openmvs": 75.5238901216936, "pcl": 83.91105448710908}}, "angles": {"openmvs": 30.330793223378365, "pcl": 42.31043397040526}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": -0.04190397262573242, "signed_raw_errors": {"far": -0.06676745414733887, "near": 0.024863481521606445}, "normal_errors_deg": {"far": {"openmvs": 49.76509801346692, "pcl": null}, "near": {"openmvs": 86.10148246896861, "pcl": null}}, "angles": {"openmvs": 36.336384455501694, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": -0.041327476501464844, "signed_raw_errors": {"far": -0.06823182106018066, "near": 0.02690434455871582}, "normal_errors_deg": {"far": {"openmvs": 43.37027002884803, "pcl": null}, "near": {"openmvs": 74.89722920257375, "pcl": null}}, "angles": {"openmvs": 31.52695917372572, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": -0.0010993480682373047, "signed_raw_errors": {"far": -0.03427314758300781, "near": 0.03317379951477051}, "normal_errors_deg": {"far": {"openmvs": 36.58080926611646, "pcl": 32.65736004261565}, "near": {"openmvs": 69.27277699383808, "pcl": null}}, "angles": {"openmvs": 32.69196772772162, "pcl": null}},
+        {"frame": "frame_0013.png", "sector": 2, "depth_advantage": 0.14470720291137695, "signed_raw_errors": {"far": -0.026645183563232422, "near": 0.17135238647460938}, "normal_errors_deg": {"far": {"openmvs": 41.38728473542033, "pcl": 22.161711759460573}, "near": {"openmvs": 82.09449602455368, "pcl": null}}, "angles": {"openmvs": 40.70721128913335, "pcl": null}},
+        {"frame": "frame_0014.png", "sector": 2, "depth_advantage": 0.13952255249023438, "signed_raw_errors": {"far": -0.02911972999572754, "near": 0.16864228248596191}, "normal_errors_deg": {"far": {"openmvs": 53.30315612410741, "pcl": 24.322823342352198}, "near": {"openmvs": 84.24170323579801, "pcl": null}}, "angles": {"openmvs": 30.938547111690603, "pcl": null}},
+        {"frame": "frame_0015.png", "sector": 2, "depth_advantage": 0.13576102256774902, "signed_raw_errors": {"far": -0.030004024505615234, "near": 0.16576504707336426}, "normal_errors_deg": {"far": {"openmvs": 40.2491507680551, "pcl": 14.022655903663734}, "near": {"openmvs": 86.68904801556761, "pcl": null}}, "angles": {"openmvs": 46.439897247512505, "pcl": null}},
+        {"frame": "frame_0016.png", "sector": 2, "depth_advantage": 0.11837434768676758, "signed_raw_errors": {"far": -0.025066614151000977, "near": 0.14344096183776855}, "normal_errors_deg": {"far": {"openmvs": 11.677930423409325, "pcl": null}, "near": {"openmvs": 88.63321931756379, "pcl": null}}, "angles": {"openmvs": 76.95528889415446, "pcl": null}},
+        {"frame": "frame_0017.png", "sector": 2, "depth_advantage": 0.07334280014038086, "signed_raw_errors": {"far": -0.025362491607666016, "near": 0.09870529174804688}, "normal_errors_deg": {"far": {"openmvs": 52.64732911570559, "pcl": null}, "near": {"openmvs": 89.83415835561634, "pcl": null}}, "angles": {"openmvs": 37.18682923991075, "pcl": null}},
+        {"frame": "frame_0018.png", "sector": 2, "depth_advantage": 0.09756016731262207, "signed_raw_errors": {"far": 0.006384372711181641, "near": 0.10394454002380371}, "normal_errors_deg": {"far": {"openmvs": 50.888077350327166, "pcl": 16.963998118113704}, "near": {"openmvs": 88.76108943281812, "pcl": null}}, "angles": {"openmvs": 37.87301208249096, "pcl": null}},
+        {"frame": "frame_0019.png", "sector": 3, "depth_advantage": 0.11645317077636719, "signed_raw_errors": {"far": 0.010830879211425781, "near": 0.12728404998779297}, "normal_errors_deg": {"far": {"openmvs": 47.08768986489021, "pcl": null}, "near": {"openmvs": 78.09969690468235, "pcl": null}}, "angles": {"openmvs": 31.012007039792138, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.23901081085205078, "signed_raw_errors": {"far": 0.023216724395751953, "near": 0.26222753524780273}, "normal_errors_deg": {"far": {"openmvs": 63.50007581304561, "pcl": 72.17346990814379}, "near": {"openmvs": 27.71143279737838, "pcl": null}}, "angles": {"openmvs": -35.78864301566723, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.2330169677734375, "signed_raw_errors": {"far": 0.0011916160583496094, "near": 0.2342085838317871}, "normal_errors_deg": {"far": {"openmvs": 70.12093447170247, "pcl": null}, "near": {"openmvs": 33.07367744497738, "pcl": null}}, "angles": {"openmvs": -37.04725702672509, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.12380337715148926, "signed_raw_errors": {"far": 0.009520292282104492, "near": 0.13332366943359375}, "normal_errors_deg": {"far": {"openmvs": 45.4069356510611, "pcl": 75.95938597124807}, "near": {"openmvs": 32.343169063823375, "pcl": null}}, "angles": {"openmvs": -13.063766587237723, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.1293642520904541, "signed_raw_errors": {"far": 0.007648468017578125, "near": 0.13701272010803223}, "normal_errors_deg": {"far": {"openmvs": 66.99710293212509, "pcl": 48.2375673006079}, "near": {"openmvs": 80.24151047542925, "pcl": null}}, "angles": {"openmvs": 13.244407543304163, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.13375067710876465, "signed_raw_errors": {"far": -0.0012965202331542969, "near": 0.13504719734191895}, "normal_errors_deg": {"far": {"openmvs": 19.89928386007391, "pcl": 33.275670335918754}, "near": {"openmvs": 50.24664742262515, "pcl": null}}, "angles": {"openmvs": 30.34736356255124, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.20545363426208496, "signed_raw_errors": {"far": 0.0031061172485351562, "near": 0.20855975151062012}, "normal_errors_deg": {"far": {"openmvs": 63.63623715548877, "pcl": 83.67884369521617}, "near": {"openmvs": 81.33720758012868, "pcl": null}}, "angles": {"openmvs": 17.700970424639905, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.20556092262268066, "signed_raw_errors": {"far": 0.012176036834716797, "near": 0.21773695945739746}, "normal_errors_deg": {"far": {"openmvs": 69.12204433189598, "pcl": 62.16430016747102}, "near": {"openmvs": 89.13865548943788, "pcl": null}}, "angles": {"openmvs": 20.016611157541902, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.22177910804748535, "signed_raw_errors": {"far": 0.011317253112792969, "near": 0.23309636116027832}, "normal_errors_deg": {"far": {"openmvs": 84.9284111891986, "pcl": 79.61415605319456}, "near": {"openmvs": 85.04636930593766, "pcl": null}}, "angles": {"openmvs": 0.11795811673906087, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.23817777633666992, "signed_raw_errors": {"far": 0.005849361419677734, "near": 0.24402713775634766}, "normal_errors_deg": {"far": {"openmvs": 79.33812467666603, "pcl": 70.99614333644982}, "near": {"openmvs": 87.88121945089271, "pcl": null}}, "angles": {"openmvs": 8.543094774226688, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.27492308616638184, "signed_raw_errors": {"far": 0.012819766998291016, "near": 0.28774285316467285}, "normal_errors_deg": {"far": {"openmvs": 81.42512832249832, "pcl": 61.70878615727842}, "near": {"openmvs": 59.671198062021865, "pcl": 89.0062409861129}}, "angles": {"openmvs": -21.75393026047646, "pcl": 27.297454828834482}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.267197847366333, "signed_raw_errors": {"far": 0.010056734085083008, "near": 0.277254581451416}, "normal_errors_deg": {"far": {"openmvs": 86.060649886956, "pcl": null}, "near": {"openmvs": 86.60523190824009, "pcl": null}}, "angles": {"openmvs": 0.5445820212840857, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.2582278251647949, "signed_raw_errors": {"far": 0.011846065521240234, "near": 0.27007389068603516}, "normal_errors_deg": {"far": {"openmvs": 88.64623857569923, "pcl": 81.34933769589256}, "near": {"openmvs": 82.75180797471258, "pcl": null}}, "angles": {"openmvs": -5.894430600986652, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.23393774032592773, "signed_raw_errors": {"far": 0.0163726806640625, "near": 0.25031042098999023}, "normal_errors_deg": {"far": {"openmvs": 75.01033587507055, "pcl": null}, "near": {"openmvs": 73.7176056805979, "pcl": null}}, "angles": {"openmvs": -1.2927301944726537, "pcl": null}},
+        {"frame": "frame_0033.png", "sector": 5, "depth_advantage": 0.20426702499389648, "signed_raw_errors": {"far": 0.03066730499267578, "near": 0.23493432998657227}, "normal_errors_deg": {"far": {"openmvs": 39.97230071851462, "pcl": null}, "near": {"openmvs": 67.36424144544425, "pcl": 83.36559831509445}}, "angles": {"openmvs": 27.391940726929633, "pcl": null}},
+        {"frame": "frame_0034.png", "sector": 5, "depth_advantage": 0.22664308547973633, "signed_raw_errors": {"far": 0.010060548782348633, "near": 0.23670363426208496}, "normal_errors_deg": {"far": {"openmvs": 82.56380582593025, "pcl": null}, "near": {"openmvs": 86.62097177947739, "pcl": 82.26956978920015}}, "angles": {"openmvs": 4.057165953547141, "pcl": null}},
+        {"frame": "frame_0035.png", "sector": 5, "depth_advantage": 0.2335340976715088, "signed_raw_errors": {"far": -0.013472318649291992, "near": 0.24700641632080078}, "normal_errors_deg": {"far": {"openmvs": 76.36905755421593, "pcl": null}, "near": {"openmvs": 89.9170251971344, "pcl": null}}, "angles": {"openmvs": 13.547967642918465, "pcl": null}},
+        {"frame": "frame_0036.png", "sector": 5, "depth_advantage": 0.2538933753967285, "signed_raw_errors": {"far": -0.013589143753051758, "near": 0.2674825191497803}, "normal_errors_deg": {"far": {"openmvs": 77.7061053259966, "pcl": null}, "near": {"openmvs": 63.11819489853155, "pcl": null}}, "angles": {"openmvs": -14.587910427465054, "pcl": null}},
+        {"frame": "frame_0037.png", "sector": 6, "depth_advantage": 0.2593224048614502, "signed_raw_errors": {"far": -0.01509547233581543, "near": 0.2744178771972656}, "normal_errors_deg": {"far": {"openmvs": 66.42598346281038, "pcl": 24.869759950527797}, "near": {"openmvs": 65.59671858446377, "pcl": null}}, "angles": {"openmvs": -0.8292648783466063, "pcl": null}},
+        {"frame": "frame_0038.png", "sector": 6, "depth_advantage": 0.25133562088012695, "signed_raw_errors": {"far": -0.017052650451660156, "near": 0.2683882713317871}, "normal_errors_deg": {"far": {"openmvs": 69.34599071731324, "pcl": 26.34011003331774}, "near": {"openmvs": 54.71255151550015, "pcl": null}}, "angles": {"openmvs": -14.63343920181309, "pcl": null}},
+        {"frame": "frame_0039.png", "sector": 6, "depth_advantage": 0.24416685104370117, "signed_raw_errors": {"far": -0.012915611267089844, "near": 0.257082462310791}, "normal_errors_deg": {"far": {"openmvs": 72.86059320279344, "pcl": 28.20499576394513}, "near": {"openmvs": 63.31901150840968, "pcl": null}}, "angles": {"openmvs": -9.541581694383758, "pcl": null}},
+        {"frame": "frame_0040.png", "sector": 6, "depth_advantage": 0.1449272632598877, "signed_raw_errors": {"far": -0.009828805923461914, "near": 0.1547560691833496}, "normal_errors_deg": {"far": {"openmvs": 78.67679178213895, "pcl": 32.25551480550466}, "near": {"openmvs": 65.35601218238345, "pcl": null}}, "angles": {"openmvs": -13.320779599755497, "pcl": null}},
+        {"frame": "frame_0041.png", "sector": 6, "depth_advantage": -0.0030231475830078125, "signed_raw_errors": {"far": -0.15548443794250488, "near": 0.15246129035949707}, "normal_errors_deg": {"far": {"openmvs": 72.68061549692304, "pcl": null}, "near": {"openmvs": 61.75110163838379, "pcl": null}}, "angles": {"openmvs": -10.929513858539252, "pcl": null}},
+        {"frame": "frame_0053.png", "sector": 8, "depth_advantage": 0.002163410186767578, "signed_raw_errors": {"far": 0.03247499465942383, "near": -0.034638404846191406}, "normal_errors_deg": {"far": {"openmvs": 49.88498065248724, "pcl": 86.41403258178578}, "near": {"openmvs": 29.834251692986015, "pcl": null}}, "angles": {"openmvs": -20.050728959501228, "pcl": null}},
+        {"frame": "frame_0054.png", "sector": 8, "depth_advantage": 0.008815526962280273, "signed_raw_errors": {"far": 0.021706581115722656, "near": -0.03052210807800293}, "normal_errors_deg": {"far": {"openmvs": 49.8379615058141, "pcl": 48.38997713702764}, "near": {"openmvs": 61.08633971712756, "pcl": null}}, "angles": {"openmvs": 11.248378211313458, "pcl": null}},
+        {"frame": "frame_0055.png", "sector": 8, "depth_advantage": -0.0023734569549560547, "signed_raw_errors": {"far": 0.02786111831665039, "near": -0.025487661361694336}, "normal_errors_deg": {"far": {"openmvs": 51.21296863271761, "pcl": 43.315911899143956}, "near": {"openmvs": 54.95621167022351, "pcl": null}}, "angles": {"openmvs": 3.7432430375058985, "pcl": null}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": -0.010032415390014648, "signed_raw_errors": {"far": 0.03951072692871094, "near": -0.02947831153869629}, "normal_errors_deg": {"far": {"openmvs": 52.972582946099, "pcl": null}, "near": {"openmvs": 54.075870887790515, "pcl": null}}, "angles": {"openmvs": 1.1032879416915122, "pcl": null}},
+        {"frame": "frame_0057.png", "sector": 9, "depth_advantage": 0.008249998092651367, "signed_raw_errors": {"far": -0.016926050186157227, "near": -0.025176048278808594}, "normal_errors_deg": {"far": {"openmvs": 39.25118897153042, "pcl": null}, "near": {"openmvs": 23.929266138021042, "pcl": null}}, "angles": {"openmvs": -15.321922833509376, "pcl": null}},
+        {"frame": "frame_0058.png", "sector": 9, "depth_advantage": -0.031026840209960938, "signed_raw_errors": {"far": -0.03861856460571289, "near": 0.007591724395751953}, "normal_errors_deg": {"far": {"openmvs": 31.272870906395188, "pcl": 46.06859240181427}, "near": {"openmvs": 3.4257168669424134, "pcl": 59.64647700264583}}, "angles": {"openmvs": -27.847154039452775, "pcl": 13.57788460083156}},
+        {"frame": "frame_0059.png", "sector": 9, "depth_advantage": -0.03785967826843262, "signed_raw_errors": {"far": -0.039820194244384766, "near": -0.0019605159759521484}, "normal_errors_deg": {"far": {"openmvs": 71.4933565990295, "pcl": 54.521164029646336}, "near": {"openmvs": 51.82664975348899, "pcl": 57.941091336111235}}, "angles": {"openmvs": -19.66670684554051, "pcl": 3.419927306464899}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": -0.037828683853149414, "signed_raw_errors": {"far": -0.04657912254333496, "near": 0.008750438690185547}, "normal_errors_deg": {"far": {"openmvs": 54.423505977188746, "pcl": 50.17334227626909}, "near": {"openmvs": 57.05331395128391, "pcl": 56.62068004490105}}, "angles": {"openmvs": 2.629807974095165, "pcl": 6.447337768631961}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": -0.04405355453491211, "signed_raw_errors": {"far": -0.04613757133483887, "near": -0.002084016799926758}, "normal_errors_deg": {"far": {"openmvs": 56.78289621762175, "pcl": 44.96196180573462}, "near": {"openmvs": 60.230753183560125, "pcl": null}}, "angles": {"openmvs": 3.447856965938378, "pcl": null}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": 0.04007267951965332, "signed_raw_errors": {"far": 0.030694961547851562, "near": 0.07076764106750488}, "normal_errors_deg": {"far": {"openmvs": 10.518885075986963, "pcl": null}, "near": {"openmvs": 45.20723357148366, "pcl": 34.208731497502484}}, "angles": {"openmvs": 34.6883484954967, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": 0.04467439651489258, "signed_raw_errors": {"far": 0.02553248405456543, "near": 0.07020688056945801}, "normal_errors_deg": {"far": {"openmvs": 61.891682781023206, "pcl": null}, "near": {"openmvs": 50.77446200158039, "pcl": 39.67622555489179}}, "angles": {"openmvs": -11.117220779442818, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0065.png:16",
+      "frame": "frame_0065.png",
+      "start": [263, 103],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.859956577354955,
+        "protected": 3.7629358807298456
+      },
+      "near_variant": "protected",
+      "rgb_preference": "near",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [248.41636657714844, 109.34295654296875],
+          "far_error_px": 4.138216452001624,
+          "near_error_px": 1.1651961763877932,
+          "advantage_px": -2.9730202756138304,
+          "hypothesis_separation_px": 3.508398729805799
+        },
+        "frame_0070.png": {
+          "end": [291.3328552246094, 101.81481170654297],
+          "far_error_px": 7.409469898897056,
+          "near_error_px": 2.2721116507138697,
+          "advantage_px": -5.137358248183187,
+          "hypothesis_separation_px": 6.03155873496354
+        }
+      },
+      "near_raw": {
+        "eligible_views": 38,
+        "measured_views": 37,
+        "unknown_views": 1,
+        "behind_views": 24,
+        "behind_fraction": 0.6486486486486487,
+        "measured_sectors": 10,
+        "behind_sectors": 7,
+        "sector_balanced_median_signed_error": 0.11300516128540039,
+        "sector_balanced_median_absolute_error": 0.11300516128540039,
+        "by_sector": {
+          "0": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 0,
+            "median_signed_error": -0.03620803356170654,
+            "median_absolute_error": 0.03620803356170654
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 2,
+            "median_signed_error": 0.011075496673583984,
+            "median_absolute_error": 0.013964295387268066
+          },
+          "2": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.09211766719818115,
+            "median_absolute_error": 0.09211766719818115
+          },
+          "3": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.16483032703399658,
+            "median_absolute_error": 0.16483032703399658
+          },
+          "4": {
+            "eligible_views": 1,
+            "measured_views": 1,
+            "behind_views": 1,
+            "median_signed_error": 0.10177373886108398,
+            "median_absolute_error": 0.10177373886108398
+          },
+          "5": {
+            "eligible_views": 1,
+            "measured_views": 1,
+            "behind_views": 1,
+            "median_signed_error": 0.20123863220214844,
+            "median_absolute_error": 0.20123863220214844
+          },
+          "6": {
+            "eligible_views": 1,
+            "measured_views": 1,
+            "behind_views": 1,
+            "median_signed_error": 0.16589856147766113,
+            "median_absolute_error": 0.16589856147766113
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.2710394859313965,
+            "median_absolute_error": 0.2710394859313965
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 7,
+            "behind_views": 6,
+            "median_signed_error": 0.1242365837097168,
+            "median_absolute_error": 0.1242365837097168
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 0,
+            "median_signed_error": -0.004455089569091797,
+            "median_absolute_error": 0.004455089569091797
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 19,
+          "sectors": 9,
+          "raw_advantage": 0.034484148025512695,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.14240992069244385
+            },
+            "1": {
+              "raw_advantage": 0.05292713642120361
+            },
+            "2": {
+              "raw_advantage": 0.08091521263122559
+            },
+            "3": {
+              "raw_advantage": 0.1427929401397705
+            },
+            "4": {
+              "raw_advantage": 0.08367538452148438
+            },
+            "6": {
+              "raw_advantage": 0.011599063873291016
+            },
+            "7": {
+              "raw_advantage": 0.01102304458618164
+            },
+            "8": {
+              "raw_advantage": 0.034484148025512695
+            },
+            "9": {
+              "raw_advantage": -0.034676551818847656
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 19,
+          "sectors": 9,
+          "raw_advantage": 0.034484148025512695,
+          "openmvs_angle_advantage_deg": 14.60363895847081,
+          "openmvs_joint_advantage": 0.02289063774449637,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.14240992069244385,
+              "openmvs_angle_advantage_deg": -1.3968993216387506,
+              "openmvs_joint_advantage": -0.14334118690686967
+            },
+            "1": {
+              "raw_advantage": 0.05292713642120361,
+              "openmvs_angle_advantage_deg": 24.169715916985215,
+              "openmvs_joint_advantage": 0.06904028036586042
+            },
+            "2": {
+              "raw_advantage": 0.08091521263122559,
+              "openmvs_angle_advantage_deg": 27.21765022321374,
+              "openmvs_joint_advantage": 0.10080429159263049
+            },
+            "3": {
+              "raw_advantage": 0.1427929401397705,
+              "openmvs_angle_advantage_deg": 8.289966446749329,
+              "openmvs_joint_advantage": 0.1483195844376034
+            },
+            "4": {
+              "raw_advantage": 0.08367538452148438,
+              "openmvs_angle_advantage_deg": 27.37577292257172,
+              "openmvs_joint_advantage": 0.10192589980319886
+            },
+            "6": {
+              "raw_advantage": 0.011599063873291016,
+              "openmvs_angle_advantage_deg": 14.60363895847081,
+              "openmvs_joint_advantage": 0.02133482317893822
+            },
+            "7": {
+              "raw_advantage": 0.01102304458618164,
+              "openmvs_angle_advantage_deg": 3.984328257300504,
+              "openmvs_joint_advantage": 0.006086926567086716
+            },
+            "8": {
+              "raw_advantage": 0.034484148025512695,
+              "openmvs_angle_advantage_deg": -17.39026542152449,
+              "openmvs_joint_advantage": 0.02289063774449637
+            },
+            "9": {
+              "raw_advantage": -0.034676551818847656,
+              "openmvs_angle_advantage_deg": 45.508012923857365,
+              "openmvs_joint_advantage": -0.00433787653627608
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        },
+        "common": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "openmvs_angle_advantage_deg": null,
+          "openmvs_joint_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": -0.18297886848449707, "signed_raw_errors": {"far": -0.2207634449005127, "near": -0.037784576416015625}, "normal_errors_deg": {"far": {"openmvs": 49.24914164160936, "pcl": null}, "near": {"openmvs": 35.504959130291354, "pcl": null}}, "angles": {"openmvs": -13.744182511318009, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.10184097290039062, "signed_raw_errors": {"far": -0.13647246360778809, "near": -0.03463149070739746}, "normal_errors_deg": {"far": {"openmvs": 16.589026591744688, "pcl": null}, "near": {"openmvs": 27.539410459785195, "pcl": 69.38753673794055}}, "angles": {"openmvs": 10.950383868040507, "pcl": null}},
+        {"frame": "frame_0009.png", "sector": 1, "depth_advantage": -0.062116146087646484, "signed_raw_errors": {"far": -0.07341265678405762, "near": 0.011296510696411133}, "normal_errors_deg": {"far": {"openmvs": 39.83036036987892, "pcl": null}, "near": {"openmvs": 64.28652476481047, "pcl": null}}, "angles": {"openmvs": 24.456164394931548, "pcl": null}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": -0.009653568267822266, "signed_raw_errors": {"far": -0.0205080509185791, "near": 0.010854482650756836}, "normal_errors_deg": {"far": {"openmvs": 47.4259578946066, "pcl": null}, "near": {"openmvs": 71.68510209626518, "pcl": null}}, "angles": {"openmvs": 24.259144201658586, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": 0.11550784111022949, "signed_raw_errors": {"far": -0.0346982479095459, "near": 0.1502060890197754}, "normal_errors_deg": {"far": {"openmvs": 44.65009990115349, "pcl": null}, "near": {"openmvs": 68.73038753346533, "pcl": null}}, "angles": {"openmvs": 24.080287632311844, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": 0.1392664909362793, "signed_raw_errors": {"far": 0.008127689361572266, "near": 0.14739418029785156}, "normal_errors_deg": {"far": {"openmvs": 42.74592727119174, "pcl": null}, "near": {"openmvs": 65.70055117965629, "pcl": null}}, "angles": {"openmvs": 22.954623908464548, "pcl": null}},
+        {"frame": "frame_0014.png", "sector": 2, "depth_advantage": 0.09937238693237305, "signed_raw_errors": {"far": 0.0031549930572509766, "near": 0.10252737998962402}, "normal_errors_deg": {"far": {"openmvs": 58.91101905221841, "pcl": null}, "near": {"openmvs": 80.19290203511031, "pcl": null}}, "angles": {"openmvs": 21.2818829828919, "pcl": null}},
+        {"frame": "frame_0016.png", "sector": 2, "depth_advantage": 0.08089351654052734, "signed_raw_errors": {"far": 0.008311748504638672, "near": 0.08920526504516602}, "normal_errors_deg": {"far": {"openmvs": 59.28305003990026, "pcl": null}, "near": {"openmvs": 83.21075566683704, "pcl": null}}, "angles": {"openmvs": 23.927705626936785, "pcl": null}},
+        {"frame": "frame_0017.png", "sector": 2, "depth_advantage": 0.07687759399414062, "signed_raw_errors": {"far": 0.009855031967163086, "near": 0.08673262596130371}, "normal_errors_deg": {"far": {"openmvs": 45.273926231442296, "pcl": null}, "near": {"openmvs": 75.781521050933, "pcl": null}}, "angles": {"openmvs": 30.5075948194907, "pcl": null}},
+        {"frame": "frame_0018.png", "sector": 2, "depth_advantage": 0.08093690872192383, "signed_raw_errors": {"far": 0.00850224494934082, "near": 0.08943915367126465}, "normal_errors_deg": {"far": {"openmvs": 53.26421568363249, "pcl": null}, "near": {"openmvs": 88.44774156793656, "pcl": null}}, "angles": {"openmvs": 35.18352588430407, "pcl": null}},
+        {"frame": "frame_0019.png", "sector": 3, "depth_advantage": 0.08389091491699219, "signed_raw_errors": {"far": 0.022412776947021484, "near": 0.10630369186401367}, "normal_errors_deg": {"far": {"openmvs": 48.91959014263695, "pcl": 4.144746861584478}, "near": {"openmvs": 75.26785043917772, "pcl": null}}, "angles": {"openmvs": 26.348260296540772, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.20169496536254883, "signed_raw_errors": {"far": 0.021661996841430664, "near": 0.2233569622039795}, "normal_errors_deg": {"far": {"openmvs": 56.40358512434585, "pcl": 16.540886836511774}, "near": {"openmvs": 46.63525772130374, "pcl": null}}, "angles": {"openmvs": -9.768327403042115, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.08367538452148438, "signed_raw_errors": {"far": -0.01809835433959961, "near": 0.10177373886108398}, "normal_errors_deg": {"far": {"openmvs": 61.26083126519499, "pcl": null}, "near": {"openmvs": 88.63660418776671, "pcl": null}}, "angles": {"openmvs": 27.37577292257172, "pcl": null}},
+        {"frame": "frame_0040.png", "sector": 6, "depth_advantage": 0.011599063873291016, "signed_raw_errors": {"far": -0.15429949760437012, "near": 0.16589856147766113}, "normal_errors_deg": {"far": {"openmvs": 72.39873014124379, "pcl": null}, "near": {"openmvs": 87.0023690997146, "pcl": null}}, "angles": {"openmvs": 14.60363895847081, "pcl": null}},
+        {"frame": "frame_0043.png", "sector": 7, "depth_advantage": -0.20192408561706543, "signed_raw_errors": {"far": -0.3992118835449219, "near": 0.19728779792785645}, "normal_errors_deg": {"far": {"openmvs": 71.82466049296454, "pcl": null}, "near": {"openmvs": 75.80898875026504, "pcl": null}}, "angles": {"openmvs": 3.984328257300504, "pcl": null}},
+        {"frame": "frame_0045.png", "sector": 7, "depth_advantage": 0.01102304458618164, "signed_raw_errors": {"far": 0.26001644134521484, "near": 0.2710394859313965}, "normal_errors_deg": {"far": {"openmvs": 52.57366768257039, "pcl": null}, "near": {"openmvs": 45.169490653928, "pcl": null}}, "angles": {"openmvs": -7.404177028642387, "pcl": null}},
+        {"frame": "frame_0047.png", "sector": 7, "depth_advantage": 0.04234957695007324, "signed_raw_errors": {"far": 0.2473917007446289, "near": 0.28974127769470215}, "normal_errors_deg": {"far": {"openmvs": 57.126752010495125, "pcl": null}, "near": {"openmvs": 83.85140676650089, "pcl": null}}, "angles": {"openmvs": 26.724654756005762, "pcl": null}},
+        {"frame": "frame_0049.png", "sector": 8, "depth_advantage": 0.034484148025512695, "signed_raw_errors": {"far": -0.01978325843811035, "near": 0.05426740646362305}, "normal_errors_deg": {"far": {"openmvs": 77.17105192892292, "pcl": null}, "near": {"openmvs": 59.78078650739843, "pcl": null}}, "angles": {"openmvs": -17.39026542152449, "pcl": null}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": -0.034676551818847656, "signed_raw_errors": {"far": -0.0354313850402832, "near": -0.0007548332214355469}, "normal_errors_deg": {"far": {"openmvs": 39.14535646580596, "pcl": 67.35342244656462}, "near": {"openmvs": 84.65336938966333, "pcl": null}}, "angles": {"openmvs": 45.508012923857365, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0065.png:17",
+      "frame": "frame_0065.png",
+      "start": [383, 206],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.3047299200155913,
+        "protected": 3.215088044027731
+      },
+      "near_variant": "protected",
+      "rgb_preference": "far",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [397.6015625, 187.48297119140625],
+          "far_error_px": 1.11271503815313,
+          "near_error_px": 5.261026763828259,
+          "advantage_px": 4.1483117256751285,
+          "hypothesis_separation_px": 4.210080667668122
+        },
+        "frame_0070.png": {
+          "end": [341.38397216796875, 232.1558074951172],
+          "far_error_px": 4.056726517445173,
+          "near_error_px": 12.003489290219596,
+          "advantage_px": 7.946762772774423,
+          "hypothesis_separation_px": 7.9843202575146215
+        }
+      },
+      "near_raw": {
+        "eligible_views": 51,
+        "measured_views": 51,
+        "unknown_views": 0,
+        "behind_views": 43,
+        "behind_fraction": 0.8431372549019608,
+        "measured_sectors": 11,
+        "behind_sectors": 9,
+        "sector_balanced_median_signed_error": 0.10471963882446289,
+        "sector_balanced_median_absolute_error": 0.10471963882446289,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.09526968002319336,
+            "median_absolute_error": 0.09526968002319336
+          },
+          "1": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.10547208786010742,
+            "median_absolute_error": 0.10547208786010742
+          },
+          "2": {
+            "eligible_views": 1,
+            "measured_views": 1,
+            "behind_views": 1,
+            "median_signed_error": 0.38132309913635254,
+            "median_absolute_error": 0.38132309913635254
+          },
+          "3": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.1451948881149292,
+            "median_absolute_error": 0.1451948881149292
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.15322625637054443,
+            "median_absolute_error": 0.15322625637054443
+          },
+          "5": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 2,
+            "median_signed_error": 0.0124281644821167,
+            "median_absolute_error": 0.02628934383392334
+          },
+          "6": {
+            "eligible_views": 3,
+            "measured_views": 3,
+            "behind_views": 0,
+            "median_signed_error": -0.023432254791259766,
+            "median_absolute_error": 0.023432254791259766
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 5,
+            "median_signed_error": 0.093208909034729,
+            "median_absolute_error": 0.093208909034729
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 7,
+            "behind_views": 7,
+            "median_signed_error": 0.10471963882446289,
+            "median_absolute_error": 0.10471963882446289
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.11132025718688965,
+            "median_absolute_error": 0.11132025718688965
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.09937238693237305,
+            "median_absolute_error": 0.09937238693237305
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 51,
+          "sectors": 11,
+          "raw_advantage": 0.09978187084197998,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.052171945571899414
+            },
+            "1": {
+              "raw_advantage": 0.10473692417144775
+            },
+            "2": {
+              "raw_advantage": 0.3787379264831543
+            },
+            "3": {
+              "raw_advantage": 0.14027798175811768
+            },
+            "4": {
+              "raw_advantage": 0.1428666114807129
+            },
+            "5": {
+              "raw_advantage": -0.004184365272521973
+            },
+            "6": {
+              "raw_advantage": -0.03719496726989746
+            },
+            "7": {
+              "raw_advantage": 0.04141521453857422
+            },
+            "8": {
+              "raw_advantage": 0.1027066707611084
+            },
+            "9": {
+              "raw_advantage": 0.09978187084197998
+            },
+            "11": {
+              "raw_advantage": 0.05151522159576416
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 51,
+          "sectors": 11,
+          "raw_advantage": 0.09978187084197998,
+          "openmvs_angle_advantage_deg": 11.151355521369709,
+          "openmvs_joint_advantage": 0.09151654668130815,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.052171945571899414,
+              "openmvs_angle_advantage_deg": 30.953604861828158,
+              "openmvs_joint_advantage": 0.07568293698954584
+            },
+            "1": {
+              "raw_advantage": 0.10473692417144775,
+              "openmvs_angle_advantage_deg": 49.48020943165287,
+              "openmvs_joint_advantage": 0.13772373045921632
+            },
+            "2": {
+              "raw_advantage": 0.3787379264831543,
+              "openmvs_angle_advantage_deg": 36.30681096553987,
+              "openmvs_joint_advantage": 0.40294246712684756
+            },
+            "3": {
+              "raw_advantage": 0.14027798175811768,
+              "openmvs_angle_advantage_deg": 9.159468501826595,
+              "openmvs_joint_advantage": 0.14317545646356333
+            },
+            "4": {
+              "raw_advantage": 0.1428666114807129,
+              "openmvs_angle_advantage_deg": 11.151355521369709,
+              "openmvs_joint_advantage": 0.14957303537968003
+            },
+            "5": {
+              "raw_advantage": -0.004184365272521973,
+              "openmvs_angle_advantage_deg": -22.31524323177731,
+              "openmvs_joint_advantage": -0.019824865673880462
+            },
+            "6": {
+              "raw_advantage": -0.03719496726989746,
+              "openmvs_angle_advantage_deg": -4.969902252023644,
+              "openmvs_joint_advantage": -0.06318136547331361
+            },
+            "7": {
+              "raw_advantage": 0.04141521453857422,
+              "openmvs_angle_advantage_deg": -56.69163961669217,
+              "openmvs_joint_advantage": 0.0038211933894567868
+            },
+            "8": {
+              "raw_advantage": 0.1027066707611084,
+              "openmvs_angle_advantage_deg": -33.07448860983576,
+              "openmvs_joint_advantage": 0.09151654668130815
+            },
+            "9": {
+              "raw_advantage": 0.09978187084197998,
+              "openmvs_angle_advantage_deg": 26.707430150749964,
+              "openmvs_joint_advantage": 0.1184013250218152
+            },
+            "11": {
+              "raw_advantage": 0.05151522159576416,
+              "openmvs_angle_advantage_deg": 15.583119045714408,
+              "openmvs_joint_advantage": 0.06190396762624043
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 10,
+          "sectors": 4,
+          "raw_advantage": 0.10153120756149292,
+          "pcl_angle_advantage_deg": 28.906003636520975,
+          "pcl_joint_advantage": 0.12202113500693829,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.053751468658447266,
+              "pcl_angle_advantage_deg": 16.678115565321605,
+              "pcl_joint_advantage": 0.06487021236866167
+            },
+            "1": {
+              "raw_advantage": 0.10473692417144775,
+              "pcl_angle_advantage_deg": 48.758598852271554,
+              "pcl_joint_advantage": 0.1372426567396288
+            },
+            "8": {
+              "raw_advantage": 0.10328054428100586,
+              "pcl_angle_advantage_deg": 36.38556791892506,
+              "pcl_joint_advantage": 0.12753758956028924
+            },
+            "9": {
+              "raw_advantage": 0.09978187084197998,
+              "pcl_angle_advantage_deg": 21.426439354116887,
+              "pcl_joint_advantage": 0.11650468045358733
+            }
+          }
+        },
+        "common": {
+          "views": 10,
+          "sectors": 4,
+          "raw_advantage": 0.10153120756149292,
+          "openmvs_angle_advantage_deg": 29.919163563659595,
+          "openmvs_joint_advantage": 0.11542446606108167,
+          "pcl_angle_advantage_deg": 28.906003636520975,
+          "pcl_joint_advantage": 0.12202113500693829,
+          "by_sector": {
+            "0": {
+              "raw_advantage": 0.053751468658447266,
+              "openmvs_angle_advantage_deg": 33.130896976569225,
+              "openmvs_joint_advantage": 0.07583873330949342,
+              "pcl_angle_advantage_deg": 16.678115565321605,
+              "pcl_joint_advantage": 0.06487021236866167
+            },
+            "1": {
+              "raw_advantage": 0.10473692417144775,
+              "openmvs_angle_advantage_deg": 49.48020943165287,
+              "openmvs_joint_advantage": 0.13772373045921632,
+              "pcl_angle_advantage_deg": 48.758598852271554,
+              "pcl_joint_advantage": 0.1372426567396288
+            },
+            "8": {
+              "raw_advantage": 0.10328054428100586,
+              "openmvs_angle_advantage_deg": 13.750594229013402,
+              "openmvs_joint_advantage": 0.11244760710034812,
+              "pcl_angle_advantage_deg": 36.38556791892506,
+              "pcl_joint_advantage": 0.12753758956028924
+            },
+            "9": {
+              "raw_advantage": 0.09978187084197998,
+              "openmvs_angle_advantage_deg": 26.707430150749964,
+              "openmvs_joint_advantage": 0.1184013250218152,
+              "pcl_angle_advantage_deg": 21.426439354116887,
+              "pcl_joint_advantage": 0.11650468045358733
+            }
+          }
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": 0.03660011291503906, "signed_raw_errors": {"far": 0.059929847717285156, "near": 0.09652996063232422}, "normal_errors_deg": {"far": {"openmvs": 48.92088610202158, "pcl": null}, "near": {"openmvs": 77.69719884910867, "pcl": 77.10693843526184}}, "angles": {"openmvs": 28.77631274708709, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": 0.0354921817779541, "signed_raw_errors": {"far": 0.055170536041259766, "near": 0.09066271781921387}, "normal_errors_deg": {"far": {"openmvs": 42.63686422815153, "pcl": null}, "near": {"openmvs": 40.699320724998294, "pcl": 39.32028952326669}}, "angles": {"openmvs": -1.9375435031532362, "pcl": null}},
+        {"frame": "frame_0003.png", "sector": 0, "depth_advantage": 0.053751468658447266, "signed_raw_errors": {"far": 0.047614097595214844, "near": 0.10136556625366211}, "normal_errors_deg": {"far": {"openmvs": 8.07909935366952, "pcl": 12.880806761615096}, "near": {"openmvs": 41.209996330238745, "pcl": 29.558922326936703}}, "angles": {"openmvs": 33.130896976569225, "pcl": 16.678115565321605}},
+        {"frame": "frame_0004.png", "sector": 0, "depth_advantage": 0.059996843338012695, "signed_raw_errors": {"far": 0.04103231430053711, "near": 0.1010291576385498}, "normal_errors_deg": {"far": {"openmvs": 28.442140681486887, "pcl": 25.72492580249894}, "near": {"openmvs": 51.737586678865206, "pcl": null}}, "angles": {"openmvs": 23.29544599737832, "pcl": null}},
+        {"frame": "frame_0005.png", "sector": 0, "depth_advantage": 0.05059242248535156, "signed_raw_errors": {"far": 0.04341697692871094, "near": 0.0940093994140625}, "normal_errors_deg": {"far": {"openmvs": 12.391452358728914, "pcl": 25.591056421364808}, "near": {"openmvs": 80.5959385148723, "pcl": null}}, "angles": {"openmvs": 68.20448615614339, "pcl": null}},
+        {"frame": "frame_0006.png", "sector": 0, "depth_advantage": 0.09087276458740234, "signed_raw_errors": {"far": 0.001354217529296875, "near": 0.09222698211669922}, "normal_errors_deg": {"far": {"openmvs": 30.621122636983095, "pcl": 39.496386592707964}, "near": {"openmvs": 85.71328142497035, "pcl": null}}, "angles": {"openmvs": 55.09215878798725, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": 0.09286761283874512, "signed_raw_errors": {"far": -0.00010633468627929688, "near": 0.09297394752502441}, "normal_errors_deg": {"far": {"openmvs": 21.067914734071778, "pcl": 38.81341468923033}, "near": {"openmvs": 83.088928272305, "pcl": 67.97576726663121}}, "angles": {"openmvs": 62.02101353823322, "pcl": 29.16235257740088}},
+        {"frame": "frame_0008.png", "sector": 1, "depth_advantage": 0.11660623550415039, "signed_raw_errors": {"far": 0.001363992691040039, "near": 0.11797022819519043}, "normal_errors_deg": {"far": {"openmvs": 35.212150682643475, "pcl": 16.374207169468086}, "near": {"openmvs": 72.15155600771598, "pcl": 84.72905229661032}}, "angles": {"openmvs": 36.93940532507251, "pcl": 68.35484512714223}},
+        {"frame": "frame_0018.png", "sector": 2, "depth_advantage": 0.3787379264831543, "signed_raw_errors": {"far": -0.002585172653198242, "near": 0.38132309913635254}, "normal_errors_deg": {"far": {"openmvs": 31.07348424580979, "pcl": 45.85475954598649}, "near": {"openmvs": 67.38029521134966, "pcl": null}}, "angles": {"openmvs": 36.30681096553987, "pcl": null}},
+        {"frame": "frame_0019.png", "sector": 3, "depth_advantage": 0.3864753246307373, "signed_raw_errors": {"far": 0.0038521289825439453, "near": 0.39032745361328125}, "normal_errors_deg": {"far": {"openmvs": 47.64613993504472, "pcl": 44.4924948567652}, "near": {"openmvs": 59.29021200550272, "pcl": null}}, "angles": {"openmvs": 11.644072070457995, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.028615951538085938, "signed_raw_errors": {"far": -0.004032611846923828, "near": 0.032648563385009766}, "normal_errors_deg": {"far": {"openmvs": 30.43126787959771, "pcl": 37.62535013676856}, "near": {"openmvs": 66.87767575104756, "pcl": null}}, "angles": {"openmvs": 36.44640787144985, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.376495361328125, "signed_raw_errors": {"far": -0.0020020008087158203, "near": 0.3784973621368408}, "normal_errors_deg": {"far": {"openmvs": 63.5078598292728, "pcl": 36.47923317790325}, "near": {"openmvs": 70.182724762468, "pcl": null}}, "angles": {"openmvs": 6.674864933195195, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.12628936767578125, "signed_raw_errors": {"far": -0.0002989768981933594, "near": 0.1265883445739746}, "normal_errors_deg": {"far": {"openmvs": 87.9567044534823, "pcl": 43.779996701758996}, "near": {"openmvs": 64.98890609406264, "pcl": null}}, "angles": {"openmvs": -22.96779835941966, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.15250802040100098, "signed_raw_errors": {"far": 0.005121469497680664, "near": 0.15762948989868164}, "normal_errors_deg": {"far": {"openmvs": 66.72058136997158, "pcl": 52.95972314714405}, "near": {"openmvs": 80.6763884397654, "pcl": null}}, "angles": {"openmvs": 13.95580706979382, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.12804794311523438, "signed_raw_errors": {"far": 0.004712343215942383, "near": 0.13276028633117676}, "normal_errors_deg": {"far": {"openmvs": 82.75592816354543, "pcl": 65.12396466046788}, "near": {"openmvs": 77.49254521008858, "pcl": null}}, "angles": {"openmvs": -5.263382953456855, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.10755205154418945, "signed_raw_errors": {"far": 0.02002120018005371, "near": 0.12757325172424316}, "normal_errors_deg": {"far": {"openmvs": 70.6008764611101, "pcl": null}, "near": {"openmvs": 84.37030871226101, "pcl": null}}, "angles": {"openmvs": 13.769432251150903, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.1852872371673584, "signed_raw_errors": {"far": 0.009397268295288086, "near": 0.19468450546264648}, "normal_errors_deg": {"far": {"openmvs": 66.26607593115486, "pcl": 59.688253098368925}, "near": {"openmvs": 66.45916506983302, "pcl": null}}, "angles": {"openmvs": 0.19308913867816102, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.1402573585510254, "signed_raw_errors": {"far": 0.022360801696777344, "near": 0.16261816024780273}, "normal_errors_deg": {"far": {"openmvs": 75.53427132465006, "pcl": null}, "near": {"openmvs": 84.06755011623858, "pcl": null}}, "angles": {"openmvs": 8.533278791588515, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.13272380828857422, "signed_raw_errors": {"far": 0.002371549606323242, "near": 0.13509535789489746}, "normal_errors_deg": {"far": {"openmvs": 42.541971235544, "pcl": null}, "near": {"openmvs": 64.8278228731117, "pcl": null}}, "angles": {"openmvs": 22.285851637567703, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.1566941738128662, "signed_raw_errors": {"far": 0.0002257823944091797, "near": 0.1569199562072754}, "normal_errors_deg": {"far": {"openmvs": 78.45429235470021, "pcl": null}, "near": {"openmvs": 70.76057370401193, "pcl": null}}, "angles": {"openmvs": -7.693718650688282, "pcl": null}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.1454758644104004, "signed_raw_errors": {"far": -0.004056692123413086, "near": 0.14953255653381348}, "normal_errors_deg": {"far": {"openmvs": 40.503276590513515, "pcl": null}, "near": {"openmvs": 55.014411733418044, "pcl": null}}, "angles": {"openmvs": 14.511135142904529, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.13551616668701172, "signed_raw_errors": {"far": 0.0323641300201416, "near": 0.16788029670715332}, "normal_errors_deg": {"far": {"openmvs": 78.91472175997913, "pcl": null}, "near": {"openmvs": 59.39799670653874, "pcl": null}}, "angles": {"openmvs": -19.51672505344039, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.1408097743988037, "signed_raw_errors": {"far": 0.011044979095458984, "near": 0.1518547534942627}, "normal_errors_deg": {"far": {"openmvs": 74.4741952208892, "pcl": null}, "near": {"openmvs": 84.18755923083184, "pcl": null}}, "angles": {"openmvs": 9.713364009942637, "pcl": null}},
+        {"frame": "frame_0033.png", "sector": 5, "depth_advantage": 0.003989696502685547, "signed_raw_errors": {"far": -0.032196760177612305, "near": -0.03618645668029785}, "normal_errors_deg": {"far": {"openmvs": 87.38344543983828, "pcl": null}, "near": {"openmvs": 62.269684029724054, "pcl": null}}, "angles": {"openmvs": -25.11376141011423, "pcl": null}},
+        {"frame": "frame_0034.png", "sector": 5, "depth_advantage": -0.012358427047729492, "signed_raw_errors": {"far": -0.02875065803527832, "near": -0.016392230987548828}, "normal_errors_deg": {"far": {"openmvs": 82.50193590010026, "pcl": null}, "near": {"openmvs": 34.4729051582909, "pcl": null}}, "angles": {"openmvs": -48.029030741809365, "pcl": null}},
+        {"frame": "frame_0035.png", "sector": 5, "depth_advantage": -0.019099712371826172, "signed_raw_errors": {"far": -0.03344845771789551, "near": 0.014348745346069336}, "normal_errors_deg": {"far": {"openmvs": 85.39695354060687, "pcl": null}, "near": {"openmvs": 73.70114173279065, "pcl": null}}, "angles": {"openmvs": -11.695811807816227, "pcl": null}},
+        {"frame": "frame_0036.png", "sector": 5, "depth_advantage": -0.023392677307128906, "signed_raw_errors": {"far": -0.03390026092529297, "near": 0.010507583618164062}, "normal_errors_deg": {"far": {"openmvs": 61.47365984199759, "pcl": null}, "near": {"openmvs": 27.655707182676455, "pcl": null}}, "angles": {"openmvs": -33.817952659321136, "pcl": null}},
+        {"frame": "frame_0040.png", "sector": 6, "depth_advantage": -0.03642725944519043, "signed_raw_errors": {"far": -0.06183123588562012, "near": -0.025403976440429688}, "normal_errors_deg": {"far": {"openmvs": 74.5882523373895, "pcl": null}, "near": {"openmvs": 80.61715722108038, "pcl": null}}, "angles": {"openmvs": 6.0289048836908705, "pcl": null}},
+        {"frame": "frame_0041.png", "sector": 6, "depth_advantage": -0.05986809730529785, "signed_raw_errors": {"far": -0.07027125358581543, "near": 0.010403156280517578}, "normal_errors_deg": {"far": {"openmvs": 73.54349346988575, "pcl": null}, "near": {"openmvs": 68.5735912178621, "pcl": 47.61550091651793}}, "angles": {"openmvs": -4.969902252023644, "pcl": null}},
+        {"frame": "frame_0042.png", "sector": 6, "depth_advantage": -0.03719496726989746, "signed_raw_errors": {"far": -0.06062722206115723, "near": -0.023432254791259766}, "normal_errors_deg": {"far": {"openmvs": 87.68487540967715, "pcl": null}, "near": {"openmvs": 30.281969003259213, "pcl": 78.49973095564214}}, "angles": {"openmvs": -57.402906406417934, "pcl": null}},
+        {"frame": "frame_0043.png", "sector": 7, "depth_advantage": -0.05567574501037598, "signed_raw_errors": {"far": -0.06961917877197266, "near": -0.01394343376159668}, "normal_errors_deg": {"far": {"openmvs": 88.14904853595607, "pcl": null}, "near": {"openmvs": 54.07323990969332, "pcl": 51.383459587459974}}, "angles": {"openmvs": -34.07580862626275, "pcl": null}},
+        {"frame": "frame_0044.png", "sector": 7, "depth_advantage": 0.06772303581237793, "signed_raw_errors": {"far": -0.06021881103515625, "near": 0.12794184684753418}, "normal_errors_deg": {"far": {"openmvs": 62.568679025351486, "pcl": 28.1575523332017}, "near": {"openmvs": 12.337502710206719, "pcl": null}}, "angles": {"openmvs": -50.231176315144765, "pcl": null}},
+        {"frame": "frame_0045.png", "sector": 7, "depth_advantage": 0.031462907791137695, "signed_raw_errors": {"far": -0.06254243850708008, "near": 0.09400534629821777}, "normal_errors_deg": {"far": {"openmvs": 74.48495455330125, "pcl": 29.48009713719737}, "near": {"openmvs": 31.45609794247047, "pcl": null}}, "angles": {"openmvs": -43.02885661083078, "pcl": null}},
+        {"frame": "frame_0046.png", "sector": 7, "depth_advantage": 0.061075448989868164, "signed_raw_errors": {"far": -0.06276369094848633, "near": 0.12383913993835449}, "normal_errors_deg": {"far": {"openmvs": 75.00305443745927, "pcl": null}, "near": {"openmvs": 10.643064348741394, "pcl": null}}, "angles": {"openmvs": -64.35999008871788, "pcl": null}},
+        {"frame": "frame_0047.png", "sector": 7, "depth_advantage": 0.05136752128601074, "signed_raw_errors": {"far": -0.04104495048522949, "near": 0.09241247177124023}, "normal_errors_deg": {"far": {"openmvs": 83.07880411711858, "pcl": 44.84390482081644}, "near": {"openmvs": 13.325597280597066, "pcl": null}}, "angles": {"openmvs": -69.75320683652151, "pcl": null}},
+        {"frame": "frame_0048.png", "sector": 7, "depth_advantage": 0.027930498123168945, "signed_raw_errors": {"far": -0.04082632064819336, "near": 0.0687568187713623}, "normal_errors_deg": {"far": {"openmvs": 80.7128119494277, "pcl": 50.61659257808977}, "near": {"openmvs": 17.560709031188132, "pcl": null}}, "angles": {"openmvs": -63.15210291823957, "pcl": null}},
+        {"frame": "frame_0049.png", "sector": 8, "depth_advantage": 0.03537893295288086, "signed_raw_errors": {"far": -0.04529261589050293, "near": 0.08067154884338379}, "normal_errors_deg": {"far": {"openmvs": 58.330299908690534, "pcl": 47.24514559321217}, "near": {"openmvs": 17.27194997343075, "pcl": null}}, "angles": {"openmvs": -41.058349935259784, "pcl": null}},
+        {"frame": "frame_0050.png", "sector": 8, "depth_advantage": 0.02848982810974121, "signed_raw_errors": {"far": -0.036739349365234375, "near": 0.06522917747497559}, "normal_errors_deg": {"far": {"openmvs": 64.84949304954888, "pcl": 35.68635314496669}, "near": {"openmvs": 31.775004439713122, "pcl": null}}, "angles": {"openmvs": -33.07448860983576, "pcl": null}},
+        {"frame": "frame_0051.png", "sector": 8, "depth_advantage": 0.03529644012451172, "signed_raw_errors": {"far": -0.03883481025695801, "near": 0.07413125038146973}, "normal_errors_deg": {"far": {"openmvs": 63.981990498515394, "pcl": 32.91668900029389}, "near": {"openmvs": 18.616414490445443, "pcl": null}}, "angles": {"openmvs": -45.36557600806995, "pcl": null}},
+        {"frame": "frame_0052.png", "sector": 8, "depth_advantage": 0.11324071884155273, "signed_raw_errors": {"far": -0.00237274169921875, "near": 0.11561346054077148}, "normal_errors_deg": {"far": {"openmvs": 30.215154261945436, "pcl": 24.106066145838543}, "near": {"openmvs": 63.01545628635937, "pcl": null}}, "angles": {"openmvs": 32.80030202441393, "pcl": null}},
+        {"frame": "frame_0053.png", "sector": 8, "depth_advantage": 0.11631464958190918, "signed_raw_errors": {"far": -0.005589008331298828, "near": 0.12190365791320801}, "normal_errors_deg": {"far": {"openmvs": 62.46504965780066, "pcl": 28.557554121323463}, "near": {"openmvs": 29.100458464920546, "pcl": null}}, "angles": {"openmvs": -33.36459119288011, "pcl": null}},
+        {"frame": "frame_0054.png", "sector": 8, "depth_advantage": 0.1027066707611084, "signed_raw_errors": {"far": -0.002012968063354492, "near": 0.10471963882446289}, "normal_errors_deg": {"far": {"openmvs": 56.86186881581358, "pcl": 25.800444059056698}, "near": {"openmvs": 40.07668269611321, "pcl": null}}, "angles": {"openmvs": -16.78518611970037, "pcl": null}},
+        {"frame": "frame_0055.png", "sector": 8, "depth_advantage": 0.10328054428100586, "signed_raw_errors": {"far": 0.005285739898681641, "near": 0.1085662841796875}, "normal_errors_deg": {"far": {"openmvs": 42.667456322444494, "pcl": 35.356888018055116}, "near": {"openmvs": 56.418050551457895, "pcl": 71.74245593698018}}, "angles": {"openmvs": 13.750594229013402, "pcl": 36.38556791892506}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": 0.09441614151000977, "signed_raw_errors": {"far": 0.007517337799072266, "near": 0.10193347930908203}, "normal_errors_deg": {"far": {"openmvs": 35.66722581740912, "pcl": 28.400050249231946}, "near": {"openmvs": 63.92511862301001, "pcl": 49.07077553756431}}, "angles": {"openmvs": 28.25789280560089, "pcl": 20.670725288332363}},
+        {"frame": "frame_0057.png", "sector": 9, "depth_advantage": 0.10022902488708496, "signed_raw_errors": {"far": 0.008040189743041992, "near": 0.10826921463012695}, "normal_errors_deg": {"far": {"openmvs": 19.746154419765087, "pcl": 24.566760586753666}, "near": {"openmvs": 40.664031581240664, "pcl": 40.57428173941446}}, "angles": {"openmvs": 20.917877161475577, "pcl": 16.007521152660793}},
+        {"frame": "frame_0058.png", "sector": 9, "depth_advantage": 0.1057589054107666, "signed_raw_errors": {"far": 0.00791621208190918, "near": 0.11367511749267578}, "normal_errors_deg": {"far": {"openmvs": 30.027390570324574, "pcl": 26.510674785923236}, "near": {"openmvs": 55.184358066223616, "pcl": 46.20212941532145}}, "angles": {"openmvs": 25.156967495899043, "pcl": 19.691454629398216}},
+        {"frame": "frame_0059.png", "sector": 9, "depth_advantage": 0.099334716796875, "signed_raw_errors": {"far": 0.011971712112426758, "near": 0.11130642890930176}, "normal_errors_deg": {"far": {"openmvs": 28.448018594817388, "pcl": 27.563244129089714}, "near": {"openmvs": 50.85459285290154, "pcl": 49.74539754899112}}, "angles": {"openmvs": 22.406574258084152, "pcl": 22.182153419901407}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": 0.10268688201904297, "signed_raw_errors": {"far": 0.009351491928100586, "near": 0.11203837394714355}, "normal_errors_deg": {"far": {"openmvs": 9.266972931563723, "pcl": 15.870077128428163}, "near": {"openmvs": 62.689219749048256, "pcl": 43.1654771039369}}, "angles": {"openmvs": 53.422246817484535, "pcl": 27.295399975508737}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": 0.09756302833557129, "signed_raw_errors": {"far": 0.01377105712890625, "near": 0.11133408546447754}, "normal_errors_deg": {"far": {"openmvs": 23.941500354016664, "pcl": 19.48098731573692}, "near": {"openmvs": 68.75013086934732, "pcl": 57.836561139843056}}, "angles": {"openmvs": 44.80863051533065, "pcl": 38.35557382410613}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": 0.0518498420715332, "signed_raw_errors": {"far": 0.04749178886413574, "near": 0.09934163093566895}, "normal_errors_deg": {"far": {"openmvs": 38.28490350623929, "pcl": null}, "near": {"openmvs": 59.25914187383514, "pcl": 62.37119750106255}}, "angles": {"openmvs": 20.974238367595852, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": 0.05118060111999512, "signed_raw_errors": {"far": 0.04822254180908203, "near": 0.09940314292907715}, "normal_errors_deg": {"far": {"openmvs": 37.53304625050257, "pcl": null}, "near": {"openmvs": 47.725045974335536, "pcl": 61.91219218008388}}, "angles": {"openmvs": 10.191999723832964, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0067.png:7",
+      "frame": "frame_0067.png",
+      "start": [278, 98],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.870701773497973,
+        "protected": 3.8352542546850383
+      },
+      "near_variant": "protected",
+      "rgb_preference": "ambiguous",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [251.72885131835938, 104.1036605834961],
+          "far_error_px": 6.775492833335881,
+          "near_error_px": 4.696422704090916,
+          "advantage_px": -2.0790701292449647,
+          "hypothesis_separation_px": 2.0810967944943237
+        },
+        "frame_0070.png": {
+          "end": [297.71759033203125, 100.14749908447266],
+          "far_error_px": 3.6516602059922554,
+          "near_error_px": 2.6887098739902404,
+          "advantage_px": -0.962950332002015,
+          "hypothesis_separation_px": 1.3649075394091559
+        }
+      },
+      "near_raw": {
+        "eligible_views": 41,
+        "measured_views": 40,
+        "unknown_views": 1,
+        "behind_views": 30,
+        "behind_fraction": 0.75,
+        "measured_sectors": 10,
+        "behind_sectors": 7,
+        "sector_balanced_median_signed_error": 0.09552192687988281,
+        "sector_balanced_median_absolute_error": 0.09552192687988281,
+        "by_sector": {
+          "0": {
+            "eligible_views": 4,
+            "measured_views": 4,
+            "behind_views": 0,
+            "median_signed_error": -0.03852951526641846,
+            "median_absolute_error": 0.03852951526641846
+          },
+          "1": {
+            "eligible_views": 5,
+            "measured_views": 5,
+            "behind_views": 1,
+            "median_signed_error": -0.0066831111907958984,
+            "median_absolute_error": 0.05396771430969238
+          },
+          "2": {
+            "eligible_views": 4,
+            "measured_views": 4,
+            "behind_views": 4,
+            "median_signed_error": 0.13754963874816895,
+            "median_absolute_error": 0.13754963874816895
+          },
+          "3": {
+            "eligible_views": 5,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.1126105785369873,
+            "median_absolute_error": 0.1126105785369873
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.09123313426971436,
+            "median_absolute_error": 0.09123313426971436
+          },
+          "5": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.14043879508972168,
+            "median_absolute_error": 0.14043879508972168
+          },
+          "6": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 5,
+            "median_signed_error": 0.14016962051391602,
+            "median_absolute_error": 0.14016962051391602
+          },
+          "8": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.09981071949005127,
+            "median_absolute_error": 0.09981071949005127
+          },
+          "9": {
+            "eligible_views": 1,
+            "measured_views": 1,
+            "behind_views": 1,
+            "median_signed_error": 0.08059406280517578,
+            "median_absolute_error": 0.08059406280517578
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 0,
+            "median_signed_error": -0.020499229431152344,
+            "median_absolute_error": 0.020499229431152344
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 34,
+          "sectors": 10,
+          "raw_advantage": 0.06929975748062134,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.013706088066101074
+            },
+            "1": {
+              "raw_advantage": -0.01799464225769043
+            },
+            "2": {
+              "raw_advantage": 0.21126294136047363
+            },
+            "3": {
+              "raw_advantage": 0.10597872734069824
+            },
+            "4": {
+              "raw_advantage": 0.05373668670654297
+            },
+            "5": {
+              "raw_advantage": 0.11815249919891357
+            },
+            "6": {
+              "raw_advantage": 0.11931312084197998
+            },
+            "8": {
+              "raw_advantage": 0.08486282825469971
+            },
+            "9": {
+              "raw_advantage": 0.009344100952148438
+            },
+            "11": {
+              "raw_advantage": -0.03292834758758545
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 34,
+          "sectors": 10,
+          "raw_advantage": 0.06929975748062134,
+          "openmvs_angle_advantage_deg": 19.06640922915338,
+          "openmvs_joint_advantage": 0.08007369471385205,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.013706088066101074,
+              "openmvs_angle_advantage_deg": 31.62586390076181,
+              "openmvs_joint_advantage": 0.013974744075524152
+            },
+            "1": {
+              "raw_advantage": -0.01799464225769043,
+              "openmvs_angle_advantage_deg": 35.46550458960854,
+              "openmvs_joint_advantage": -0.00027035450771451035
+            },
+            "2": {
+              "raw_advantage": 0.21126294136047363,
+              "openmvs_angle_advantage_deg": 65.99940251223039,
+              "openmvs_joint_advantage": 0.2552625430352939
+            },
+            "3": {
+              "raw_advantage": 0.10597872734069824,
+              "openmvs_angle_advantage_deg": 37.303283759705096,
+              "openmvs_joint_advantage": 0.11479028849925427
+            },
+            "4": {
+              "raw_advantage": 0.05373668670654297,
+              "openmvs_angle_advantage_deg": 14.57581068644383,
+              "openmvs_joint_advantage": 0.0792430931342552
+            },
+            "5": {
+              "raw_advantage": 0.11815249919891357,
+              "openmvs_angle_advantage_deg": -28.716117296151964,
+              "openmvs_joint_advantage": 0.09920336867742377
+            },
+            "6": {
+              "raw_advantage": 0.11931312084197998,
+              "openmvs_angle_advantage_deg": -40.61247779411323,
+              "openmvs_joint_advantage": 0.0922381356459045
+            },
+            "8": {
+              "raw_advantage": 0.08486282825469971,
+              "openmvs_angle_advantage_deg": -5.937797941876234,
+              "openmvs_joint_advantage": 0.08090429629344889
+            },
+            "9": {
+              "raw_advantage": 0.009344100952148438,
+              "openmvs_angle_advantage_deg": 7.328256942002,
+              "openmvs_joint_advantage": 0.014229605580149771
+            },
+            "11": {
+              "raw_advantage": -0.03292834758758545,
+              "openmvs_angle_advantage_deg": 23.557007771862924,
+              "openmvs_joint_advantage": -0.017223675739676834
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        },
+        "common": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "openmvs_angle_advantage_deg": null,
+          "openmvs_joint_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0001.png", "sector": 0, "depth_advantage": -0.06600379943847656, "signed_raw_errors": {"far": -0.08109807968139648, "near": -0.015094280242919922}, "normal_errors_deg": {"far": {"openmvs": 40.41938339641347, "pcl": null}, "near": {"openmvs": 58.0196621483157, "pcl": null}}, "angles": {"openmvs": 17.60027875190223, "pcl": null}},
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.008459091186523438, "signed_raw_errors": {"far": -0.10543251037597656, "near": -0.09697341918945312}, "normal_errors_deg": {"far": {"openmvs": 1.1761173007406436, "pcl": null}, "near": {"openmvs": 61.61293403212115, "pcl": null}}, "angles": {"openmvs": 60.43681673138051, "pcl": null}},
+        {"frame": "frame_0005.png", "sector": 0, "depth_advantage": 0.00473475456237793, "signed_raw_errors": {"far": -0.0168914794921875, "near": -0.02162623405456543}, "normal_errors_deg": {"far": {"openmvs": 21.798879652510273, "pcl": null}, "near": {"openmvs": 53.17179435057333, "pcl": null}}, "angles": {"openmvs": 31.372914698063056, "pcl": null}},
+        {"frame": "frame_0006.png", "sector": 0, "depth_advantage": -0.01895308494567871, "signed_raw_errors": {"far": -0.0743858814239502, "near": -0.055432796478271484}, "normal_errors_deg": {"far": {"openmvs": 22.843571058419812, "pcl": null}, "near": {"openmvs": 54.72238416188038, "pcl": null}}, "angles": {"openmvs": 31.878813103460566, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": 2.3126602172851562e-05, "signed_raw_errors": {"far": -0.06724953651428223, "near": -0.06727266311645508}, "normal_errors_deg": {"far": {"openmvs": 32.55681392034476, "pcl": null}, "near": {"openmvs": 32.116592255513716, "pcl": null}}, "angles": {"openmvs": -0.44022166483104286, "pcl": null}},
+        {"frame": "frame_0008.png", "sector": 1, "depth_advantage": -0.01799464225769043, "signed_raw_errors": {"far": -0.07196235656738281, "near": -0.05396771430969238}, "normal_errors_deg": {"far": {"openmvs": 27.195653651060237, "pcl": null}, "near": {"openmvs": 63.419491897833296, "pcl": 83.36085918501118}}, "angles": {"openmvs": 36.223838246773056, "pcl": null}},
+        {"frame": "frame_0009.png", "sector": 1, "depth_advantage": -0.05940842628479004, "signed_raw_errors": {"far": -0.06609153747558594, "near": -0.0066831111907958984}, "normal_errors_deg": {"far": {"openmvs": 18.231439308232208, "pcl": null}, "near": {"openmvs": 55.33432395269719, "pcl": null}}, "angles": {"openmvs": 37.10288464446498, "pcl": null}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": -0.0667572021484375, "signed_raw_errors": {"far": -0.07302498817443848, "near": 0.0062677860260009766}, "normal_errors_deg": {"far": {"openmvs": 28.155991459847055, "pcl": null}, "near": {"openmvs": 49.585722226339506, "pcl": null}}, "angles": {"openmvs": 21.42973076649245, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": 0.05692291259765625, "signed_raw_errors": {"far": -0.02206730842590332, "near": 0.07899022102355957}, "normal_errors_deg": {"far": {"openmvs": 30.076281772180817, "pcl": null}, "near": {"openmvs": 65.54178636178936, "pcl": null}}, "angles": {"openmvs": 35.46550458960854, "pcl": null}},
+        {"frame": "frame_0016.png", "sector": 2, "depth_advantage": 0.21126294136047363, "signed_raw_errors": {"far": 0.008294105529785156, "near": 0.2195570468902588}, "normal_errors_deg": {"far": {"openmvs": 11.327504415996687, "pcl": null}, "near": {"openmvs": 77.32690692822707, "pcl": null}}, "angles": {"openmvs": 65.99940251223039, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.07405352592468262, "signed_raw_errors": {"far": 0.03855705261230469, "near": 0.1126105785369873}, "normal_errors_deg": {"far": {"openmvs": 46.766322116998495, "pcl": 30.64570265238592}, "near": {"openmvs": 84.06960587670359, "pcl": null}}, "angles": {"openmvs": 37.303283759705096, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.12356758117675781, "signed_raw_errors": {"far": 0.04281187057495117, "near": 0.16637945175170898}, "normal_errors_deg": {"far": {"openmvs": 64.22854962985723, "pcl": 34.34993739643705}, "near": {"openmvs": 74.18678083904679, "pcl": null}}, "angles": {"openmvs": 9.958231209189563, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.08525562286376953, "signed_raw_errors": {"far": 0.042402029037475586, "near": 0.12765765190124512}, "normal_errors_deg": {"far": {"openmvs": 36.5830733230284, "pcl": null}, "near": {"openmvs": 80.88507177625551, "pcl": 58.772651003181835}}, "angles": {"openmvs": 44.301998453227114, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.10834336280822754, "signed_raw_errors": {"far": -0.001430511474609375, "near": 0.10977387428283691}, "normal_errors_deg": {"far": {"openmvs": 65.83673580014585, "pcl": null}, "near": {"openmvs": 71.12088841220248, "pcl": null}}, "angles": {"openmvs": 5.28415261205663, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.10597872734069824, "signed_raw_errors": {"far": -0.00506138801574707, "near": 0.11104011535644531}, "normal_errors_deg": {"far": {"openmvs": 38.74029041756245, "pcl": null}, "near": {"openmvs": 84.6193209876031, "pcl": 64.82959858715978}}, "angles": {"openmvs": 45.879030570040655, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.10875415802001953, "signed_raw_errors": {"far": -0.0011444091796875, "near": 0.10989856719970703}, "normal_errors_deg": {"far": {"openmvs": 61.07583998604518, "pcl": null}, "near": {"openmvs": 67.61360157374617, "pcl": 70.69218184939294}}, "angles": {"openmvs": 6.5377615877009845, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.10836029052734375, "signed_raw_errors": {"far": 0.0019001960754394531, "near": 0.1102604866027832}, "normal_errors_deg": {"far": {"openmvs": 74.22239271093865, "pcl": null}, "near": {"openmvs": 53.48269271039279, "pcl": null}}, "angles": {"openmvs": -20.73970000054586, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.05893707275390625, "signed_raw_errors": {"far": 0.044010162353515625, "near": 0.10294723510742188}, "normal_errors_deg": {"far": {"openmvs": 85.96959098476592, "pcl": null}, "near": {"openmvs": 28.65939352285378, "pcl": null}}, "angles": {"openmvs": -57.31019746191214, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.04853630065917969, "signed_raw_errors": {"far": 0.03098273277282715, "near": 0.07951903343200684}, "normal_errors_deg": {"far": {"openmvs": 30.507897718185383, "pcl": null}, "near": {"openmvs": 85.15516000289331, "pcl": null}}, "angles": {"openmvs": 54.64726228470793, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.040384531021118164, "signed_raw_errors": {"far": 0.03052234649658203, "near": 0.0709068775177002}, "normal_errors_deg": {"far": {"openmvs": 24.15820187237324, "pcl": null}, "near": {"openmvs": 73.85897146998414, "pcl": null}}, "angles": {"openmvs": 49.7007695976109, "pcl": null}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.04212141036987305, "signed_raw_errors": {"far": 0.030252456665039062, "near": 0.07237386703491211}, "normal_errors_deg": {"far": {"openmvs": 62.07921971332674, "pcl": null}, "near": {"openmvs": 84.69307949851341, "pcl": null}}, "angles": {"openmvs": 22.613859785186676, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.04159712791442871, "signed_raw_errors": {"far": -0.017791032791137695, "near": 0.059388160705566406}, "normal_errors_deg": {"far": {"openmvs": 83.07778468954899, "pcl": null}, "near": {"openmvs": 54.48065384936184, "pcl": null}}, "angles": {"openmvs": -28.59713084018715, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.11435365676879883, "signed_raw_errors": {"far": 0.042307138442993164, "near": 0.156660795211792}, "normal_errors_deg": {"far": {"openmvs": 82.8940921604698, "pcl": null}, "near": {"openmvs": 54.88180434811716, "pcl": null}}, "angles": {"openmvs": -28.01228781235264, "pcl": null}},
+        {"frame": "frame_0033.png", "sector": 5, "depth_advantage": 0.14384245872497559, "signed_raw_errors": {"far": 0.008833646774291992, "near": 0.15267610549926758}, "normal_errors_deg": {"far": {"openmvs": 43.40214022031627, "pcl": null}, "near": {"openmvs": 77.27538445671209, "pcl": null}}, "angles": {"openmvs": 33.87324423639582, "pcl": null}},
+        {"frame": "frame_0034.png", "sector": 5, "depth_advantage": 0.1540682315826416, "signed_raw_errors": {"far": 0.015283584594726562, "near": 0.16935181617736816}, "normal_errors_deg": {"far": {"openmvs": 82.52449923543418, "pcl": null}, "near": {"openmvs": 42.602042769565685, "pcl": 73.14374631975438}}, "angles": {"openmvs": -39.92245646586849, "pcl": null}},
+        {"frame": "frame_0035.png", "sector": 5, "depth_advantage": 0.06861209869384766, "signed_raw_errors": {"far": 0.047818899154663086, "near": 0.11643099784851074}, "normal_errors_deg": {"far": {"openmvs": 82.55529424799914, "pcl": null}, "near": {"openmvs": 51.30392919706775, "pcl": null}}, "angles": {"openmvs": -31.25136505093139, "pcl": null}},
+        {"frame": "frame_0036.png", "sector": 5, "depth_advantage": 0.12195134162902832, "signed_raw_errors": {"far": 0.006250143051147461, "near": 0.12820148468017578}, "normal_errors_deg": {"far": {"openmvs": 81.55301414188978, "pcl": null}, "near": {"openmvs": 52.717910389772996, "pcl": null}}, "angles": {"openmvs": -28.83510375211678, "pcl": null}},
+        {"frame": "frame_0037.png", "sector": 6, "depth_advantage": 0.11328935623168945, "signed_raw_errors": {"far": -0.018486499786376953, "near": 0.1317758560180664}, "normal_errors_deg": {"far": {"openmvs": 79.27942618864668, "pcl": null}, "near": {"openmvs": 37.39284682374753, "pcl": 59.065367587325}}, "angles": {"openmvs": -41.88657936489915, "pcl": null}},
+        {"frame": "frame_0038.png", "sector": 6, "depth_advantage": 0.1253368854522705, "signed_raw_errors": {"far": -0.014832735061645508, "near": 0.14016962051391602}, "normal_errors_deg": {"far": {"openmvs": 75.60821748378771, "pcl": null}, "near": {"openmvs": 36.26984126046039, "pcl": 61.79717939531053}}, "angles": {"openmvs": -39.33837622332732, "pcl": null}},
+        {"frame": "frame_0051.png", "sector": 8, "depth_advantage": 0.09090518951416016, "signed_raw_errors": {"far": 0.018895626068115234, "near": 0.10980081558227539}, "normal_errors_deg": {"far": {"openmvs": 68.69654096285264, "pcl": null}, "near": {"openmvs": 66.0745032736033, "pcl": null}}, "angles": {"openmvs": -2.622037689249339, "pcl": null}},
+        {"frame": "frame_0052.png", "sector": 8, "depth_advantage": 0.07882046699523926, "signed_raw_errors": {"far": 0.01100015640258789, "near": 0.08982062339782715}, "normal_errors_deg": {"far": {"openmvs": 69.7935505222532, "pcl": null}, "near": {"openmvs": 60.53999232775007, "pcl": null}}, "angles": {"openmvs": -9.253558194503128, "pcl": null}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": 0.009344100952148438, "signed_raw_errors": {"far": 0.07124996185302734, "near": 0.08059406280517578}, "normal_errors_deg": {"far": {"openmvs": 67.30438665215812, "pcl": null}, "near": {"openmvs": 74.63264359416011, "pcl": null}}, "angles": {"openmvs": 7.328256942002, "pcl": null}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": -0.03422832489013672, "signed_raw_errors": {"far": -0.05004143714904785, "near": -0.015813112258911133}, "normal_errors_deg": {"far": {"openmvs": 3.9709919844730828, "pcl": null}, "near": {"openmvs": 61.679363910359115, "pcl": null}}, "angles": {"openmvs": 57.708371925886034, "pcl": null}},
+        {"frame": "frame_0072.png", "sector": 11, "depth_advantage": -0.03162837028503418, "signed_raw_errors": {"far": -0.056813716888427734, "near": -0.025185346603393555}, "normal_errors_deg": {"far": {"openmvs": 69.42330153829428, "pcl": null}, "near": {"openmvs": 58.8289451561341, "pcl": null}}, "angles": {"openmvs": -10.594356382160186, "pcl": null}}
+      ]
+    },
+    {
+      "id": "frame_0067.png:11",
+      "frame": "frame_0067.png",
+      "start": [304, 99],
+      "depth_status": "distinct_layers",
+      "first_hit_depth": {
+        "baseline": 3.7939218511899906,
+        "protected": 3.763575228531999
+      },
+      "near_variant": "protected",
+      "rgb_preference": "ambiguous",
+      "rgb_anchors": {
+        "frame_0062.png": {
+          "end": [274.95001220703125, 99.22793579101562],
+          "far_error_px": 1.1601114595552628,
+          "near_error_px": 0.9992761253222927,
+          "advantage_px": -0.16083533423297014,
+          "hypothesis_separation_px": 1.8208851588429178
+        },
+        "frame_0070.png": {
+          "end": [321.5748291015625, 104.1595458984375],
+          "far_error_px": 1.4276251602213044,
+          "near_error_px": 0.7609790406893735,
+          "advantage_px": -0.6666461195319309,
+          "hypothesis_separation_px": 1.2263598086169034
+        }
+      },
+      "near_raw": {
+        "eligible_views": 61,
+        "measured_views": 60,
+        "unknown_views": 1,
+        "behind_views": 38,
+        "behind_fraction": 0.6333333333333333,
+        "measured_sectors": 11,
+        "behind_sectors": 7,
+        "sector_balanced_median_signed_error": 0.038454651832580566,
+        "sector_balanced_median_absolute_error": 0.06719934940338135,
+        "by_sector": {
+          "0": {
+            "eligible_views": 6,
+            "measured_views": 5,
+            "behind_views": 1,
+            "median_signed_error": -0.013558387756347656,
+            "median_absolute_error": 0.01861858367919922
+          },
+          "1": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 5,
+            "median_signed_error": 0.033051371574401855,
+            "median_absolute_error": 0.033051371574401855
+          },
+          "2": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.1211390495300293,
+            "median_absolute_error": 0.1211390495300293
+          },
+          "3": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.2710915803909302,
+            "median_absolute_error": 0.2710915803909302
+          },
+          "4": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 6,
+            "median_signed_error": 0.24623894691467285,
+            "median_absolute_error": 0.24623894691467285
+          },
+          "5": {
+            "eligible_views": 4,
+            "measured_views": 4,
+            "behind_views": 4,
+            "median_signed_error": 0.25269103050231934,
+            "median_absolute_error": 0.25269103050231934
+          },
+          "6": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 5,
+            "median_signed_error": 0.06719934940338135,
+            "median_absolute_error": 0.06719934940338135
+          },
+          "7": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 0,
+            "median_signed_error": -0.03659403324127197,
+            "median_absolute_error": 0.03659403324127197
+          },
+          "8": {
+            "eligible_views": 7,
+            "measured_views": 7,
+            "behind_views": 2,
+            "median_signed_error": 0.002198934555053711,
+            "median_absolute_error": 0.09702467918395996
+          },
+          "9": {
+            "eligible_views": 6,
+            "measured_views": 6,
+            "behind_views": 1,
+            "median_signed_error": -0.005344033241271973,
+            "median_absolute_error": 0.019193530082702637
+          },
+          "11": {
+            "eligible_views": 2,
+            "measured_views": 2,
+            "behind_views": 2,
+            "median_signed_error": 0.038454651832580566,
+            "median_absolute_error": 0.038454651832580566
+          }
+        }
+      },
+      "scores": {
+        "all_raw": {
+          "views": 47,
+          "sectors": 10,
+          "raw_advantage": -0.0011286735534667969,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.013387441635131836
+            },
+            "1": {
+              "raw_advantage": 0.011130094528198242
+            },
+            "2": {
+              "raw_advantage": -0.0668109655380249
+            },
+            "3": {
+              "raw_advantage": 0.13636112213134766
+            },
+            "4": {
+              "raw_advantage": 0.15912818908691406
+            },
+            "5": {
+              "raw_advantage": 0.19350194931030273
+            },
+            "7": {
+              "raw_advantage": -0.03841280937194824
+            },
+            "8": {
+              "raw_advantage": -0.04304957389831543
+            },
+            "9": {
+              "raw_advantage": -0.04322695732116699
+            },
+            "11": {
+              "raw_advantage": 0.03489804267883301
+            }
+          }
+        },
+        "openmvs_subset": {
+          "views": 47,
+          "sectors": 10,
+          "raw_advantage": -0.0011286735534667969,
+          "openmvs_angle_advantage_deg": -35.85614346750171,
+          "openmvs_joint_advantage": -0.014641961171197562,
+          "by_sector": {
+            "0": {
+              "raw_advantage": -0.013387441635131836,
+              "openmvs_angle_advantage_deg": -27.110014839469674,
+              "openmvs_joint_advantage": -0.026909137217094998
+            },
+            "1": {
+              "raw_advantage": 0.011130094528198242,
+              "openmvs_angle_advantage_deg": -31.562543509537615,
+              "openmvs_joint_advantage": -0.0023747851253001252
+            },
+            "2": {
+              "raw_advantage": -0.0668109655380249,
+              "openmvs_angle_advantage_deg": -55.28398358995388,
+              "openmvs_joint_advantage": -0.09927396100591912
+            },
+            "3": {
+              "raw_advantage": 0.13636112213134766,
+              "openmvs_angle_advantage_deg": -55.558587388587064,
+              "openmvs_joint_advantage": 0.10315531469082041
+            },
+            "4": {
+              "raw_advantage": 0.15912818908691406,
+              "openmvs_angle_advantage_deg": -41.04346546123978,
+              "openmvs_joint_advantage": 0.12678843495642028
+            },
+            "5": {
+              "raw_advantage": 0.19350194931030273,
+              "openmvs_angle_advantage_deg": -40.1497434254658,
+              "openmvs_joint_advantage": 0.16456012257760289
+            },
+            "7": {
+              "raw_advantage": -0.03841280937194824,
+              "openmvs_angle_advantage_deg": -7.137438539954196,
+              "openmvs_joint_advantage": -0.029316240472457254
+            },
+            "8": {
+              "raw_advantage": -0.04304957389831543,
+              "openmvs_angle_advantage_deg": -56.88791788271065,
+              "openmvs_joint_advantage": -0.08548096363180874
+            },
+            "9": {
+              "raw_advantage": -0.04322695732116699,
+              "openmvs_angle_advantage_deg": -5.004840758706184,
+              "openmvs_joint_advantage": -0.031691938452765675
+            },
+            "11": {
+              "raw_advantage": 0.03489804267883301,
+              "openmvs_angle_advantage_deg": 12.329406772090934,
+              "openmvs_joint_advantage": 0.043117647193560295
+            }
+          }
+        },
+        "pcl_subset": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        },
+        "common": {
+          "views": 0,
+          "sectors": 0,
+          "raw_advantage": null,
+          "openmvs_angle_advantage_deg": null,
+          "openmvs_joint_advantage": null,
+          "pcl_angle_advantage_deg": null,
+          "pcl_joint_advantage": null,
+          "by_sector": {}
+        }
+      },
+      "paired_views": [
+        {"frame": "frame_0002.png", "sector": 0, "depth_advantage": -0.03273940086364746, "signed_raw_errors": {"far": -0.05135798454284668, "near": -0.01861858367919922}, "normal_errors_deg": {"far": {"openmvs": 47.49481748298966, "pcl": null}, "near": {"openmvs": 54.61362950533102, "pcl": null}}, "angles": {"openmvs": 7.118812022341359, "pcl": null}},
+        {"frame": "frame_0003.png", "sector": 0, "depth_advantage": -0.03030872344970703, "signed_raw_errors": {"far": -0.03887772560119629, "near": 0.008569002151489258}, "normal_errors_deg": {"far": {"openmvs": 77.97436882438589, "pcl": null}, "near": {"openmvs": 30.581033739362333, "pcl": null}}, "angles": {"openmvs": -47.39333508502356, "pcl": null}},
+        {"frame": "frame_0005.png", "sector": 0, "depth_advantage": 0.0035338401794433594, "signed_raw_errors": {"far": -0.04710531234741211, "near": -0.05063915252685547}, "normal_errors_deg": {"far": {"openmvs": 83.12274821889125, "pcl": null}, "near": {"openmvs": 39.08486557157105, "pcl": null}}, "angles": {"openmvs": -44.037882647320195, "pcl": null}},
+        {"frame": "frame_0006.png", "sector": 0, "depth_advantage": 0.03207230567932129, "signed_raw_errors": {"far": 0.026333093643188477, "near": 0.058405399322509766}, "normal_errors_deg": {"far": {"openmvs": 59.885230435307506, "pcl": null}, "near": {"openmvs": 49.70308340368835, "pcl": null}}, "angles": {"openmvs": -10.182147031619152, "pcl": null}},
+        {"frame": "frame_0007.png", "sector": 1, "depth_advantage": 0.0015482902526855469, "signed_raw_errors": {"far": 0.024460315704345703, "near": 0.02600860595703125}, "normal_errors_deg": {"far": {"openmvs": 51.061365893454656, "pcl": null}, "near": {"openmvs": 64.98714015150459, "pcl": null}}, "angles": {"openmvs": 13.925774258049934, "pcl": null}},
+        {"frame": "frame_0008.png", "sector": 1, "depth_advantage": -0.01930546760559082, "signed_raw_errors": {"far": 0.025652408599853516, "near": 0.006346940994262695}, "normal_errors_deg": {"far": {"openmvs": 66.78357460720049, "pcl": null}, "near": {"openmvs": 33.276385617629956, "pcl": null}}, "angles": {"openmvs": -33.50718898957054, "pcl": null}},
+        {"frame": "frame_0009.png", "sector": 1, "depth_advantage": 0.014498233795166016, "signed_raw_errors": {"far": 0.026928424835205078, "near": 0.041426658630371094}, "normal_errors_deg": {"far": {"openmvs": 69.4615356332503, "pcl": 84.75210749170945}, "near": {"openmvs": 46.27083603079387, "pcl": null}}, "angles": {"openmvs": -23.190699602456434, "pcl": null}},
+        {"frame": "frame_0010.png", "sector": 1, "depth_advantage": 0.03850245475769043, "signed_raw_errors": {"far": 0.018587112426757812, "near": 0.05708956718444824}, "normal_errors_deg": {"far": {"openmvs": 74.89368884079182, "pcl": 75.34364204010987}, "near": {"openmvs": 45.27579081128713, "pcl": null}}, "angles": {"openmvs": -29.617898029504694, "pcl": null}},
+        {"frame": "frame_0011.png", "sector": 1, "depth_advantage": 0.007761955261230469, "signed_raw_errors": {"far": 0.016592979431152344, "near": 0.024354934692382812}, "normal_errors_deg": {"far": {"openmvs": 71.46662889984106, "pcl": 85.62798211752283}, "near": {"openmvs": 32.16153288017055, "pcl": null}}, "angles": {"openmvs": -39.30509601967051, "pcl": null}},
+        {"frame": "frame_0012.png", "sector": 1, "depth_advantage": 0.021942853927612305, "signed_raw_errors": {"far": 0.018151283264160156, "near": 0.04009413719177246}, "normal_errors_deg": {"far": {"openmvs": 73.72635621011186, "pcl": 88.83900990834526}, "near": {"openmvs": 35.131068852500434, "pcl": null}}, "angles": {"openmvs": -38.595287357611426, "pcl": null}},
+        {"frame": "frame_0013.png", "sector": 2, "depth_advantage": 0.11573529243469238, "signed_raw_errors": {"far": 0.004492759704589844, "near": 0.12022805213928223}, "normal_errors_deg": {"far": {"openmvs": 89.33607222034426, "pcl": null}, "near": {"openmvs": 38.886821005135594, "pcl": null}}, "angles": {"openmvs": -50.44925121520867, "pcl": null}},
+        {"frame": "frame_0014.png", "sector": 2, "depth_advantage": -0.06735515594482422, "signed_raw_errors": {"far": 0.21428871154785156, "near": 0.14693355560302734}, "normal_errors_deg": {"far": {"openmvs": 86.03636686754544, "pcl": null}, "near": {"openmvs": 33.26256934323947, "pcl": null}}, "angles": {"openmvs": -52.77379752430597, "pcl": null}},
+        {"frame": "frame_0015.png", "sector": 2, "depth_advantage": 0.0406031608581543, "signed_raw_errors": {"far": 0.20842504501342773, "near": 0.24902820587158203}, "normal_errors_deg": {"far": {"openmvs": 88.34977328190978, "pcl": 68.08203822714168}, "near": {"openmvs": 19.582764515781456, "pcl": null}}, "angles": {"openmvs": -68.76700876612833, "pcl": null}},
+        {"frame": "frame_0016.png", "sector": 2, "depth_advantage": -0.06626677513122559, "signed_raw_errors": {"far": 0.18831682205200195, "near": 0.12205004692077637}, "normal_errors_deg": {"far": {"openmvs": 75.67188561926979, "pcl": null}, "near": {"openmvs": 31.056696739893102, "pcl": null}}, "angles": {"openmvs": -44.61518887937669, "pcl": null}},
+        {"frame": "frame_0017.png", "sector": 2, "depth_advantage": -0.07930374145507812, "signed_raw_errors": {"far": 0.1843111515045166, "near": 0.10500741004943848}, "normal_errors_deg": {"far": {"openmvs": 85.94061874903704, "pcl": 83.73178005693971}, "near": {"openmvs": 28.14644909343527, "pcl": null}}, "angles": {"openmvs": -57.79416965560178, "pcl": null}},
+        {"frame": "frame_0018.png", "sector": 2, "depth_advantage": -0.07078266143798828, "signed_raw_errors": {"far": 0.17118048667907715, "near": 0.10039782524108887}, "normal_errors_deg": {"far": {"openmvs": 78.95667542986155, "pcl": null}, "near": {"openmvs": 18.077153808989706, "pcl": null}}, "angles": {"openmvs": -60.87952162087184, "pcl": null}},
+        {"frame": "frame_0019.png", "sector": 3, "depth_advantage": -0.00796198844909668, "signed_raw_errors": {"far": 0.15080499649047852, "near": 0.14284300804138184}, "normal_errors_deg": {"far": {"openmvs": 83.37480065659953, "pcl": null}, "near": {"openmvs": 11.28385497865549, "pcl": null}}, "angles": {"openmvs": -72.09094567794403, "pcl": null}},
+        {"frame": "frame_0020.png", "sector": 3, "depth_advantage": 0.022165775299072266, "signed_raw_errors": {"far": 0.12549376487731934, "near": 0.1476595401763916}, "normal_errors_deg": {"far": {"openmvs": 82.71846968317963, "pcl": 60.76700774992536}, "near": {"openmvs": 13.116481371841571, "pcl": null}}, "angles": {"openmvs": -69.60198831133806, "pcl": null}},
+        {"frame": "frame_0021.png", "sector": 3, "depth_advantage": 0.1558840274810791, "signed_raw_errors": {"far": 0.11450648307800293, "near": 0.27039051055908203}, "normal_errors_deg": {"far": {"openmvs": 61.2772838083802, "pcl": null}, "near": {"openmvs": 24.503636728334648, "pcl": null}}, "angles": {"openmvs": -36.77364708004555, "pcl": null}},
+        {"frame": "frame_0022.png", "sector": 3, "depth_advantage": 0.14317727088928223, "signed_raw_errors": {"far": 0.13560175895690918, "near": 0.2787790298461914}, "normal_errors_deg": {"far": {"openmvs": 82.38702594981892, "pcl": null}, "near": {"openmvs": 28.067949973200545, "pcl": 25.53027147741605}}, "angles": {"openmvs": -54.31907597661838, "pcl": null}},
+        {"frame": "frame_0023.png", "sector": 3, "depth_advantage": 0.14399361610412598, "signed_raw_errors": {"far": 0.13236761093139648, "near": 0.27636122703552246}, "normal_errors_deg": {"far": {"openmvs": 71.65409489656996, "pcl": null}, "near": {"openmvs": 14.85599609601421, "pcl": 16.052460402520417}}, "angles": {"openmvs": -56.79809880055575, "pcl": null}},
+        {"frame": "frame_0024.png", "sector": 3, "depth_advantage": 0.12954497337341309, "signed_raw_errors": {"far": 0.14224767684936523, "near": 0.2717926502227783}, "normal_errors_deg": {"far": {"openmvs": 69.08630592934124, "pcl": null}, "near": {"openmvs": 25.04246458604963, "pcl": null}}, "angles": {"openmvs": -44.043841343291604, "pcl": null}},
+        {"frame": "frame_0025.png", "sector": 4, "depth_advantage": 0.16768932342529297, "signed_raw_errors": {"far": 0.08826899528503418, "near": 0.25595831871032715}, "normal_errors_deg": {"far": {"openmvs": 65.55603614927385, "pcl": null}, "near": {"openmvs": 10.586637424317185, "pcl": null}}, "angles": {"openmvs": -54.96939872495666, "pcl": null}},
+        {"frame": "frame_0026.png", "sector": 4, "depth_advantage": 0.14368033409118652, "signed_raw_errors": {"far": 0.09283924102783203, "near": 0.23651957511901855}, "normal_errors_deg": {"far": {"openmvs": 64.06524515794786, "pcl": null}, "near": {"openmvs": 17.474688134975427, "pcl": 43.78502516467432}}, "angles": {"openmvs": -46.59055702297243, "pcl": null}},
+        {"frame": "frame_0027.png", "sector": 4, "depth_advantage": 0.12369251251220703, "signed_raw_errors": {"far": 0.09968757629394531, "near": 0.22338008880615234}, "normal_errors_deg": {"far": {"openmvs": 53.575743280562534, "pcl": null}, "near": {"openmvs": 25.304794635891188, "pcl": null}}, "angles": {"openmvs": -28.270948644671346, "pcl": null}},
+        {"frame": "frame_0028.png", "sector": 4, "depth_advantage": 0.15056705474853516, "signed_raw_errors": {"far": 0.06620001792907715, "near": 0.2167670726776123}, "normal_errors_deg": {"far": {"openmvs": 63.63486819268157, "pcl": null}, "near": {"openmvs": 21.58500452615684, "pcl": null}}, "angles": {"openmvs": -42.04986366652473, "pcl": null}},
+        {"frame": "frame_0029.png", "sector": 4, "depth_advantage": 0.23236513137817383, "signed_raw_errors": {"far": 0.06565546989440918, "near": 0.298020601272583}, "normal_errors_deg": {"far": {"openmvs": 71.0353544174132, "pcl": null}, "near": {"openmvs": 34.43304366012974, "pcl": null}}, "angles": {"openmvs": -36.60231075728346, "pcl": null}},
+        {"frame": "frame_0030.png", "sector": 4, "depth_advantage": 0.2478628158569336, "signed_raw_errors": {"far": 0.0499117374420166, "near": 0.2977745532989502}, "normal_errors_deg": {"far": {"openmvs": 59.069562338413, "pcl": null}, "near": {"openmvs": 19.03249508245818, "pcl": null}}, "angles": {"openmvs": -40.037067255954824, "pcl": null}},
+        {"frame": "frame_0031.png", "sector": 5, "depth_advantage": 0.22832322120666504, "signed_raw_errors": {"far": 0.07222676277160645, "near": 0.3005499839782715}, "normal_errors_deg": {"far": {"openmvs": 24.189259219695206, "pcl": null}, "near": {"openmvs": 28.832522758562977, "pcl": null}}, "angles": {"openmvs": 4.643263538867771, "pcl": null}},
+        {"frame": "frame_0032.png", "sector": 5, "depth_advantage": 0.19132661819458008, "signed_raw_errors": {"far": 0.06676340103149414, "near": 0.2580900192260742}, "normal_errors_deg": {"far": {"openmvs": 78.68293689478315, "pcl": null}, "near": {"openmvs": 38.533193469317354, "pcl": null}}, "angles": {"openmvs": -40.1497434254658, "pcl": null}},
+        {"frame": "frame_0033.png", "sector": 5, "depth_advantage": 0.19350194931030273, "signed_raw_errors": {"far": 0.05379009246826172, "near": 0.24729204177856445}, "normal_errors_deg": {"far": {"openmvs": 80.36748918365822, "pcl": null}, "near": {"openmvs": 31.181283435414326, "pcl": null}}, "angles": {"openmvs": -49.18620574824389, "pcl": null}},
+        {"frame": "frame_0045.png", "sector": 7, "depth_advantage": -0.07998514175415039, "signed_raw_errors": {"far": -0.1070563793182373, "near": -0.027071237564086914}, "normal_errors_deg": {"far": {"openmvs": 79.25605457467476, "pcl": null}, "near": {"openmvs": 76.66569822415418, "pcl": null}}, "angles": {"openmvs": -2.5903563505205796, "pcl": null}},
+        {"frame": "frame_0046.png", "sector": 7, "depth_advantage": -0.06607222557067871, "signed_raw_errors": {"far": -0.1114358901977539, "near": -0.045363664627075195}, "normal_errors_deg": {"far": {"openmvs": 78.67098446731474, "pcl": null}, "near": {"openmvs": 51.18981524259574, "pcl": null}}, "angles": {"openmvs": -27.481169224718997, "pcl": null}},
+        {"frame": "frame_0047.png", "sector": 7, "depth_advantage": -0.010753393173217773, "signed_raw_errors": {"far": -0.09978365898132324, "near": -0.08903026580810547}, "normal_errors_deg": {"far": {"openmvs": 13.279949292714157, "pcl": null}, "near": {"openmvs": 72.69310482407745, "pcl": null}}, "angles": {"openmvs": 59.413155531363294, "pcl": null}},
+        {"frame": "frame_0048.png", "sector": 7, "depth_advantage": 0.030869245529174805, "signed_raw_errors": {"far": -0.07841324806213379, "near": -0.1092824935913086}, "normal_errors_deg": {"far": {"openmvs": 56.9452283233561, "pcl": null}, "near": {"openmvs": 45.260707593968284, "pcl": null}}, "angles": {"openmvs": -11.684520729387813, "pcl": null}},
+        {"frame": "frame_0049.png", "sector": 8, "depth_advantage": 0.02705097198486328, "signed_raw_errors": {"far": -0.06997370719909668, "near": -0.09702467918395996}, "normal_errors_deg": {"far": {"openmvs": 72.96786880350021, "pcl": null}, "near": {"openmvs": 77.66160396108219, "pcl": null}}, "angles": {"openmvs": 4.693735157581983, "pcl": null}},
+        {"frame": "frame_0052.png", "sector": 8, "depth_advantage": 0.08958292007446289, "signed_raw_errors": {"far": -0.05407547950744629, "near": 0.14365839958190918}, "normal_errors_deg": {"far": {"openmvs": 89.09988323523623, "pcl": null}, "near": {"openmvs": 74.46472895022639, "pcl": null}}, "angles": {"openmvs": -14.635154285009847, "pcl": null}},
+        {"frame": "frame_0053.png", "sector": 8, "depth_advantage": -0.05632352828979492, "signed_raw_errors": {"far": -0.05852246284484863, "near": 0.002198934555053711}, "normal_errors_deg": {"far": {"openmvs": 83.7806837059282, "pcl": null}, "near": {"openmvs": 7.532351144260683, "pcl": null}}, "angles": {"openmvs": -76.24833256166751, "pcl": null}},
+        {"frame": "frame_0054.png", "sector": 8, "depth_advantage": -0.04304957389831543, "signed_raw_errors": {"far": -0.0613093376159668, "near": 0.018259763717651367}, "normal_errors_deg": {"far": {"openmvs": 89.07555205853171, "pcl": null}, "near": {"openmvs": 14.026123208320236, "pcl": null}}, "angles": {"openmvs": -75.04942885021148, "pcl": null}},
+        {"frame": "frame_0055.png", "sector": 8, "depth_advantage": -0.04755568504333496, "signed_raw_errors": {"far": -0.05880022048950195, "near": -0.011244535446166992}, "normal_errors_deg": {"far": {"openmvs": 79.51556662834747, "pcl": null}, "near": {"openmvs": 22.627648745636822, "pcl": null}}, "angles": {"openmvs": -56.88791788271065, "pcl": null}},
+        {"frame": "frame_0056.png", "sector": 9, "depth_advantage": -0.05685782432556152, "signed_raw_errors": {"far": -0.06539249420166016, "near": -0.008534669876098633}, "normal_errors_deg": {"far": {"openmvs": 84.21922019674237, "pcl": null}, "near": {"openmvs": 7.262340915551869, "pcl": null}}, "angles": {"openmvs": -76.9568792811905, "pcl": null}},
+        {"frame": "frame_0057.png", "sector": 9, "depth_advantage": -0.024718046188354492, "signed_raw_errors": {"far": -0.05457043647766113, "near": -0.02985239028930664}, "normal_errors_deg": {"far": {"openmvs": 53.73298251147751, "pcl": null}, "near": {"openmvs": 44.10470854540346, "pcl": null}}, "angles": {"openmvs": -9.628273966074048, "pcl": null}},
+        {"frame": "frame_0058.png", "sector": 9, "depth_advantage": -0.02959609031677246, "signed_raw_errors": {"far": -0.06568717956542969, "near": -0.03609108924865723}, "normal_errors_deg": {"far": {"openmvs": 48.695924423088776, "pcl": null}, "near": {"openmvs": 48.314516871750456, "pcl": null}}, "angles": {"openmvs": -0.38140755133832016, "pcl": null}},
+        {"frame": "frame_0059.png", "sector": 9, "depth_advantage": 0.006195068359375, "signed_raw_errors": {"far": -0.06781911849975586, "near": 0.07401418685913086}, "normal_errors_deg": {"far": {"openmvs": 30.57124648470855, "pcl": null}, "near": {"openmvs": 80.62425494158276, "pcl": null}}, "angles": {"openmvs": 50.05300845687421, "pcl": null}},
+        {"frame": "frame_0060.png", "sector": 9, "depth_advantage": -0.08234453201293945, "signed_raw_errors": {"far": -0.08449792861938477, "near": -0.0021533966064453125}, "normal_errors_deg": {"far": {"openmvs": 88.9383058479792, "pcl": null}, "near": {"openmvs": 78.12166806387694, "pcl": null}}, "angles": {"openmvs": -10.816637784102255, "pcl": null}},
+        {"frame": "frame_0061.png", "sector": 9, "depth_advantage": -0.06546258926391602, "signed_raw_errors": {"far": -0.0675356388092041, "near": -0.002073049545288086}, "normal_errors_deg": {"far": {"openmvs": 26.674688126996713, "pcl": null}, "near": {"openmvs": 76.4980999131795, "pcl": null}}, "angles": {"openmvs": 49.82341178618279, "pcl": null}},
+        {"frame": "frame_0071.png", "sector": 11, "depth_advantage": 0.03489804267883301, "signed_raw_errors": {"far": 0.004417896270751953, "near": 0.03931593894958496}, "normal_errors_deg": {"far": {"openmvs": 44.03809855574441, "pcl": null}, "near": {"openmvs": 56.367505327835346, "pcl": null}}, "angles": {"openmvs": 12.329406772090934, "pcl": null}}
+      ]
+    }
+  ]
+}
