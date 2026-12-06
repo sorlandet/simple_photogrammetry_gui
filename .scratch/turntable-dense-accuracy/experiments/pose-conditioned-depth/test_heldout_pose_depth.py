@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from heldout_pose_depth import foreground_points, paired_support, select_training
+from heldout_pose_depth import depth_change, foreground_points, frozen_lattice_coverage, mesh_availability, paired_support, select_training
 
 
 class HeldoutPoseDepthTest(unittest.TestCase):
@@ -33,6 +33,25 @@ class HeldoutPoseDepthTest(unittest.TestCase):
         masked_a, masked_b = paired_support(a, b)
         np.testing.assert_array_equal(masked_a, [[3., 0., 0.], [0., 0., 4.]])
         np.testing.assert_array_equal(masked_b, [[3.2, 0., 0.], [0., 0., 4.1]])
+
+    def test_depth_change_compares_only_common_foreground_values(self):
+        report = depth_change(np.array([2., 0., 4., 2.]), np.array([3., 5., 0., 8.]), np.array([1, 1, 1, 0], bool))
+        self.assertEqual(report, {'common_pixels': 1, 'gained_pixels': 1, 'lost_pixels': 1,
+                                  'median_ratio': 1.5, 'median_signed_delta': 1., 'absolute_delta_p90': 1.})
+
+    def test_frozen_lattice_coverage_distinguishes_grid_bounds_from_active_cells(self):
+        seeds = np.array([[0., 0., 0.], [0., 50., 50.]])
+        points = np.array([[1.5, 1.5, 1.5], [0., 30., 0.], [20., 20., 20.]])
+        self.assertEqual(frozen_lattice_coverage(seeds, points, voxel=1., band=1.),
+                         {'points': 3, 'within_grid': 2, 'within_active_lattice': 1})
+
+    def test_missing_mesh_is_not_counted_as_an_open_window_or_paired_probe(self):
+        score = {'paired_probes': 25, 'variants': {'openmvs': {'coverage': {'opening': 2}, 'depth': {'matched': 25, 'p90': .05}}}}
+        report = mesh_availability(score, {'openmvs': {'faces': 12}, 'da3': {'status': 'no_depth_in_wheel_volume'}})
+        self.assertEqual(report['paired_probes'], 0)
+        self.assertEqual(report['variants']['openmvs']['depth']['matched'], 25)
+        self.assertIsNone(report['variants']['da3']['coverage'])
+        self.assertEqual(report['variants']['da3']['status'], 'no_depth_in_wheel_volume')
 
 
 if __name__ == '__main__':

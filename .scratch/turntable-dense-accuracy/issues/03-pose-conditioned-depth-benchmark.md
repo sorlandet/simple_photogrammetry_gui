@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** OpenMVS остаётся контролем. Проверить, меняется ли результат DA3-BASE на секторе 300–350°, если дать ему те же тройки соседних кадров, что и OpenMVS, вместо общего пакета из 18. Сверить масштаб по камерам для каждой тройки, не подгоняя глубину по отложенным трекам. Не менять fusion и затем повторить на секторе 30–80°.
+**Next:** OpenMVS остаётся контролем. На замороженных wide-triplet картах проверить, есть ли у ближнего слоя согласованная глубина в разнесённых секторах до усреднения TSDF. Отдельно измерить, помогает ли сохранить два слоя там, где они действительно подтверждены. Строгий допуск ячеек улучшил окна, но не вернул ближнюю поверхность на 25 лучах. Не выбирать новый порог по этим трекам.
 
 **Type:** research
 
@@ -222,6 +222,58 @@ PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
 PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$scripts/heldout_pose_depth.py" audit \
   "$project_dir" "$new_run" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" "$new_run/tsdf"
 # Repeat audit with a different mesh folder and --shared-support for the identical-pixel control.
+```
+
+### DA3 view context with matched and wide triplets
+
+Reused the frozen input files and 448 × 252 calibration from both 18-view holdouts. Each DA3 local batch contains the same three images as the checked OpenMVS DMap neighbor sets, in their original 18-view input order. Observed the pinned official DA3 API's Umeyama alignment call without changing the return value or applying any new depth correction. Logged the divisor used by the API, native and input camera centers, ratios of corresponding camera-chord lengths, conditioning of the input camera centers, and fit residuals. No OpenMVS depth or withheld RGB track was used for scale. On 300–350° the independently repeated local DA3 runs gave identical depth arrays, and replaying the full 18-view batch with the same instrumentation reproduced the original maps exactly. [Context runner](../experiments/pose-conditioned-depth/da3_view_context.py) · [Camera alignment and held-out metrics](../experiments/pose-conditioned-depth/da3-view-context-results.json)
+
+Both local contexts returned valid positive depths on every native pixel. But after official alignment, median depth ratios versus the 18-view batch were **1.43–1.82** per foreground view in 30–80° and **1.66–1.87** in 300–350°. Only 1,113 of 714,567 foreground depths backprojected inside the same wheel volume in 30–80°, and none of 713,973 did so in 300–350°. The former left a fragment covering 402 of 3,644 labeled spoke pixels and no paired track depth. The latter produces no mesh. Missing or barely reconstructed surfaces are not evidence that the windows are open. All 1,113 surviving points fall within the old active lattice, so removing the new points is not a lattice-boundary artifact. The regenerated OpenMVS controls match the prior meshes byte for byte.
+
+For a separate control on 300–350°, kept the same 18 images and batch size of three, but grouped the same ordinal frame from alternating local triplets, making six widely spaced triplets. This changes the context inside DA3 and is not an OpenMVS-matched benchmark. Reused the exact prior TSDF lattice, BRIA masks, safety volume and extraction parameters. OpenMVS remained byte-identical. [Fixed context groups and replay scores](../experiments/pose-conditioned-depth/da3-view-context-results.json)
+
+| DA3 context, sector 300–350° | Longest camera chord per batch, scene units | Official depth divisor | Front depth points in wheel volume | Held-out mesh depth P90 |
+| --- | ---: | ---: | ---: | ---: |
+| One group of 18 | 5.268 | 0.2689 | 702,429 | 0.27909 |
+| Six local groups of three | 0.419–0.491 | 0.1510–0.1651 | 0 | unavailable |
+| Six wide groups of three | 5.101–5.127 | 0.2611–0.2633 | 688,956 | 0.24871 |
+
+The smaller three-view batch is not sufficient by itself to explain the failure. For the local triplets in this fold, before dividing by the official scale, the reconstructed native-depth ratios are only **1.01–1.06** relative to the full context. These native units are not an independent depth reference. The large change appears mostly at the camera-based scaling step. The short input arcs have centered camera `σ₂/σ₁` of about 0.023–0.026, versus 0.743–0.758 for wide triplets. Small residuals on the same three short-arc cameras are not a check of recovered depth accuracy. This experiment changes which views provide context and does not isolate camera layout from the resulting image evidence.
+
+Wide triplets recover all 25 paired probes and leave 686,311 of their 688,956 in-volume points within the old active lattice. The unfused **frontmost** P90 goes from 0.30992 with the full DA3 batch to **0.05684** with wide triplets, but the **nearest projected sample** P90 worsens from 0.26855 to 0.46986. With fixed TSDF, DA3 mesh P90 remains worse than OpenMVS at **0.24871 vs 0.05939** and covers all 2,339 labeled opening pixels. The wider baseline restores scale and some raw front-layer accuracy on this fold but does not solve the mesh. Do not promote local or wide DA3 to the app pipeline. Compare the same ray before and after fusion on frozen wide-triplet maps before considering any new filtering. The comparison still uses one recording.
+
+```sh
+suite=.scratch/turntable-dense-accuracy
+scripts="$suite/experiments/pose-conditioned-depth"
+PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
+  python3 "$scripts/da3_view_context.py" "$run_dir" "$da3_weights" "$run_dir/da3-local.npz"
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$scripts/heldout_pose_depth.py" audit \
+  "$project_dir" "$run_dir" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" \
+  "$run_dir/tsdf-local" --da3-maps "$run_dir/da3-local.npz"
+# Use --spread and distinct output paths for the wide control, or --full to log the original 18-view scale.
+```
+
+### Trace the wide-triplet front layer through the frozen TSDF
+
+Replayed the same 25 held-out frame-67 spoke probes in the 300–350° fold. Preserved the OpenMVS control, wide-triplet DA3 depths, and exact 311 × 311 × 166 integration lattice with 8,161,244 active vertices. Recorded the source image, pixel, and XYZ of the minimum-Z raw point inside the existing 1.5 px radius. Traced both the original annotation ray and the ray through the exact projected raw point. Matched all central first mesh hits to the scoring raster, and reproduced the archived unfused and mesh P90s. Traversed exact lattice-cell intervals and replayed the production sector-band accumulator on their corners. The ±0.02 scene-unit window is an analysis interval around the saved point, not a modification to fusion. A sign-changing cell is not by itself a ray/triangle hit. [Per-ray witnesses and lattice trace](../experiments/pose-conditioned-depth/tsdf-ray-trace-results.json)
+
+| Method | Unfused frontmost P90 | First mesh hit P90 | First mesh hit on the raw-point ray P90 |
+| --- | ---: | ---: | ---: |
+| OpenMVS | 0.32854 | 0.05939 | 0.05267 |
+| DA3 wide triplets | 0.05684 | 0.24871 | 0.23880 |
+
+The DA3 first mesh hit lies 0.051–0.271 units behind the raw witness on the annotation ray (median 0.086). It also lies behind all 25 witnesses on the exact raw-point ray, with median shift 0.081. **All eight corners of the cell containing each raw witness are observed and strictly positive**, on both rays at that depth. On 24 of 25 probes every cell crossed within the small witness window is observed and has no sign change. The other probe crosses mixed-sign cells in the window but the ray does not hit any of their triangles there. At the exact raw witness, 19 of 25 probes have no negative in-band depth residual more negative than −0.00001. The view sample lists show why a minimum-depth point can exist without a nearby zero crossing in the averaged field. This is not missing lattice coverage, and it is not explained by the 1.5 px neighborhood alone. It does not establish that the minimum projection is the physical surface. OpenMVS shows the opposite accuracy tradeoff and benefits from its deeper TSDF hits on this same probe set.
+
+All 2,339 labeled opening pixels have a DA3 mesh hit. For the **168** pixels hit only by DA3, **107** first hits lie within the previously used face-height band (world Z 0.02–0.23) and **61** below it. For each of the 29 eight-connected DA3-only regions, picked the pixel nearest its centroid and the nearest shared-hit pixel as a control. Seventeen of these DA3-only representatives have no two nonadjacent in-band sectors at the hit point. Point-level support is distinct from the eight-corner extraction test. A hit inside an opening may be a rear surface, not necessarily a front bridge. [Projections and source-sector diagnostics](../experiments/pose-conditioned-depth/tsdf-ray-trace-results.json)
+
+**Extraction-only ablation.** Replayed the same TSDF field with the existing stricter policy that requires two nonadjacent sectors at each of the eight corners. It changes no depth, view weighting, voxel coordinates, or band. Opening hits drop **2,339 → 1,795**, and spoke hits **4,535 → 4,515**. All 25 probe first-hit depths are exactly the same. The permissive extraction mask accounts for some covered windows, but stricter extraction cannot restore a missing near-layer zero of the fused field. Keep the ablation separate from the app and inspect multiview support for a distinct front layer before changing averaging. Results remain specific to one recording and one held-out sector.
+
+```sh
+suite=.scratch/turntable-dense-accuracy
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$suite/experiments/pose-conditioned-depth/tsdf_ray_trace.py" \
+  "$project_dir" "$run_dir" "$run_dir/da3-wide-triplets.npz" "$run_dir/tsdf-wide-triplets" \
+  "$suite/ssr-5-sector-300-annotations.json" "$suite/ssr-5-spoke-tracks.json" \
+  "$run_dir/report-wide-triplets.json" --strict-mesh "$new_output_dir/da3-strict.ply"
 ```
 
 **MVSAnywhere candidate.** The authors supply `mvsanywhere_hero` with the metadata-conditioned cost volume and `mvsanywhere_dot` as its simpler counterpart. Their custom COLMAP runner accepts sparse models, and the small demo exposes a direct reference/source image interface with poses and intrinsics, one refinement and 640 × 480 input. Start by verifying pose inversion and the resulting pixel grid against the same probe score. The demo selects CUDA. The paper uses RGB-D-derived reference meshes and a 5 cm threshold for its meshing F-score, which gives a different measure from the local spoke and opening probes. [Upstream runner and checkpoints](https://github.com/nianticlabs/mvsanywhere#-custom-data) · [Demo](https://github.com/nianticlabs/mvsanywhere/blob/main/simple_demo.py) · [Paper, §4.3](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf#page=7)

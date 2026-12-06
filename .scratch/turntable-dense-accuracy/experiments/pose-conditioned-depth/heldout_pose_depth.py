@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
 import cv2
 import numpy as np
+from scipy.spatial import cKDTree
 
 from pose_depth import compare_samples, prepare
 from turntable_free_space import _depth_map, _read_image, depth_view_ids
@@ -67,6 +69,42 @@ def paired_support(a, b):
     return np.where(common, a, 0.), np.where(common, b, 0.)
 
 
+def depth_change(base, candidate, foreground):
+    a = foreground & np.isfinite(base) & (base > 0)
+    b = foreground & np.isfinite(candidate) & (candidate > 0)
+    common = a & b
+    left, right = base[common], candidate[common]
+    residual = right - left
+    return {'common_pixels': len(residual), 'gained_pixels': int((b & ~a).sum()), 'lost_pixels': int((a & ~b).sum()),
+            'median_ratio': float(np.median(right / left)) if len(residual) else None,
+            'median_signed_delta': float(np.median(residual)) if len(residual) else None,
+            'absolute_delta_p90': float(np.quantile(np.abs(residual), .9)) if len(residual) else None}
+
+
+def frozen_lattice_coverage(seeds, points, voxel=VOXEL, band=BAND):
+    """Replicate the integration lattice's integer Chebyshev dilation for point coverage."""
+    radius = math.ceil(band / voxel) + 1
+    origin = (np.floor(seeds.min(axis=0) / voxel) - radius) * voxel
+    cells = np.rint((seeds - origin) / voxel).astype(np.int32)
+    upper = cells.max(axis=0) + radius
+    queries = np.rint((points - origin) / voxel).astype(np.int32)
+    inside = ((queries >= 0) & (queries <= upper)).all(axis=1)
+    nearest, _ = cKDTree(np.unique(cells, axis=0)).query(queries[inside], p=np.inf, distance_upper_bound=radius + .5)
+    return {'points': len(points), 'within_grid': int(inside.sum()), 'within_active_lattice': int(np.isfinite(nearest).sum())}
+
+
+def load_da3(path, names, poses, ks):
+    with np.load(path) as archive:
+        np.testing.assert_array_equal(archive['names'], names)
+        np.testing.assert_allclose(archive['extrinsics'], poses[:, :3], atol=1e-6)
+        np.testing.assert_allclose(archive['intrinsics'], ks, atol=1e-5)
+        learned = dict(zip(names, archive['depth'], strict=True))
+        meta = {key: archive[key].item() for key in ('inference_seconds', 'peak_rss_bytes', 'device', 'torch_version')}
+        if 'alignment' in archive:
+            meta['alignment'] = json.loads(archive['alignment'].item())
+    return learned, meta
+
+
 def load_aligned(run, split):
     with np.load(run / 'inputs.npz') as archive:
         names, size, poses, ks = (archive[name] for name in ('names', 'size', 'extrinsics', 'intrinsics'))
@@ -75,12 +113,7 @@ def load_aligned(run, split):
         raise ValueError('Prepared maps, sparse model and training split disagree')
     calibrated = {name: (e[:3, :3].astype(float), e[:3, 3].astype(float), k)
                   for name, e, k in zip(names, poses, ks, strict=True)}
-    with np.load(run / 'da3.npz') as archive:
-        np.testing.assert_array_equal(archive['names'], names)
-        np.testing.assert_allclose(archive['extrinsics'], poses[:, :3], atol=1e-6)
-        np.testing.assert_allclose(archive['intrinsics'], ks, atol=1e-5)
-        learned = dict(zip(names, archive['depth'], strict=True))
-        meta = {key: archive[key].item() for key in ('inference_seconds', 'peak_rss_bytes', 'device', 'torch_version')}
+    learned, meta = load_da3(run / 'da3.npz', names, poses, ks)
 
     expected = set(allowed.values())
     reference, neighbors = {}, {}
@@ -118,13 +151,30 @@ def projected_depths(points, cameras, tracks, withheld, radius):
     return np.asarray(reference), np.asarray(front), np.asarray(nearest)
 
 
-def audit(project, run, annotations, track_path, mesh_dir, shared_support=False):
+def mesh_availability(report, fusion):
+    missing = {m: {'status': data['status'], 'coverage': None,
+                   'depth': {'matched': 0, 'median': None, 'p90': None}}
+               for m, data in fusion.items() if 'faces' not in data}
+    if not missing:
+        return report
+    return {**report, 'paired_probes': 0, 'variants': {**report['variants'], **missing},
+            'available_meshes': list(report['variants'])}
+
+
+def audit(project, run, annotations, track_path, mesh_dir, shared_support=False, da3_maps=None):
     split = json.loads((run / 'split.json').read_text())
     held = set(split['held_out'])
     labels, tracks = (json.loads(p.read_text()) for p in (annotations, track_path))
     if not set(labels['frames']) <= held or labels['size'] != tracks['image_size']:
         raise ValueError('Evaluation labels must be on the reserved views and share the track grid')
     size, training, maps, neighbors, da3_info = load_aligned(run, split)
+    full_maps = maps['da3']
+    full_clouds = []
+    if da3_maps is not None:
+        with np.load(run / 'inputs.npz') as original:
+            maps['da3'], da3_info = load_da3(da3_maps, original['names'], original['extrinsics'], original['intrinsics'])
+        if any(a.shape != tuple(size[::-1]) for a in maps['da3'].values()):
+            raise ValueError('New context must keep the original depth grid')
     cameras = load_cameras(project / 'temp/dense/sparse', labels['size'])
     views, points, per_view = {m: [] for m in METHODS}, {m: [] for m in METHODS}, {}
     for name, (r, t, k) in training.items():
@@ -132,6 +182,10 @@ def audit(project, run, annotations, track_path, mesh_dir, shared_support=False)
         fg = cv2.resize(native, tuple(size), interpolation=cv2.INTER_AREA) != 0
         p = k @ np.column_stack((r, t))
         per_view[name] = {'foreground_pixels': int(fg.sum())}
+        if da3_maps is not None:
+            _, full_xyz, _ = foreground_points(full_maps[name], fg, (r, t, k))
+            full_clouds.append(full_xyz)
+            per_view[name]['da3_context_change'] = depth_change(full_maps[name], maps['da3'][name], fg)
         for method in METHODS:
             masked, xyz, row = foreground_points(maps[method][name], fg, (r, t, k))
             per_view[name][method] = row
@@ -139,7 +193,9 @@ def audit(project, run, annotations, track_path, mesh_dir, shared_support=False)
             views[method].append((split['angles_degrees'][name], p, masked))
     clouds = {m: np.concatenate(p) for m, p in points.items()}
     # Freeze lattice seeds before any support ablation. Both methods still supply their own depths.
-    seeds = np.concatenate([clouds[name][::8] for name in METHODS])
+    baseline_learned = np.concatenate(full_clouds) if da3_maps is not None else clouds['da3']
+    seeds = np.concatenate([clouds['openmvs'][::8], baseline_learned[::8]])
+    lattice_notes = frozen_lattice_coverage(seeds, clouds['da3']) if da3_maps is not None else None
     if shared_support:
         kept_views, kept_clouds = {m: [] for m in METHODS}, {m: [] for m in METHODS}
         for name, a, b in zip(training, views['openmvs'], views['da3'], strict=True):
@@ -164,16 +220,24 @@ def audit(project, run, annotations, track_path, mesh_dir, shared_support=False)
               for i, metric in enumerate(('frontmost', 'nearest'), 1)}
     mesh_dir.mkdir(parents=True, exist_ok=True)
     mesh_paths = {m: mesh_dir / f'{m}.ply' for m in METHODS}
-    fusion = {m: reconstruct_from_views(seeds, views[m], mesh_paths[m], VOXEL, BAND, recover_boundary='observed')
-              for m in METHODS}
-    if any(fusion['openmvs'][key] != fusion['da3'][key] for key in ('grid', 'active')):
+    fusion, built = {}, {}
+    for m in METHODS:
+        if not len(clouds[m]):
+            fusion[m] = {'status': 'no_depth_in_wheel_volume'}
+            continue
+        fusion[m] = reconstruct_from_views(seeds, views[m], mesh_paths[m], VOXEL, BAND, recover_boundary='observed')
+        built[m] = mesh_paths[m]
+    if len(built) == 2 and any(fusion['openmvs'][key] != fusion['da3'][key] for key in ('grid', 'active')):
         raise ValueError('OpenMVS and DA3 were evaluated on different lattices')
+    mesh_score = score_meshes(project, split, labels, tracks, built) if built else {
+        'training_views': len(training), 'held_out': split['held_out'], 'available_probes': len(common_reference), 'variants': {}}
     return {'sector': [split['sector_start_degrees'], split['sector_width_degrees']], 'held_out': split['held_out'],
             'support': 'shared_pixels' if shared_support else 'each_estimators_valid_pixels',
             'training_triplets': split['training_triplets'], 'openmvs_neighbor_ids': neighbors, 'da3': da3_info,
             'grid': size.tolist(), 'volume': BOUNDS.tolist(), 'per_view_depth_coverage': per_view,
             'unfused': regions, 'unfused_paired_depth': paired, 'common_seed_points': len(seeds),
-            'fusion': fusion, 'heldout_mesh': score_meshes(project, split, labels, tracks, mesh_paths)}
+            'fusion': fusion, 'heldout_mesh': mesh_availability(mesh_score, fusion),
+            **({'candidate_on_frozen_lattice': lattice_notes} if lattice_notes is not None else {})}
 
 
 def main():
@@ -187,6 +251,7 @@ def main():
     for arg in ('project', 'run', 'annotations', 'track_path', 'mesh_dir'):
         score.add_argument(arg, type=Path)
     score.add_argument('--shared-support', action='store_true')
+    score.add_argument('--da3-maps', type=Path, help='alternate DA3 context with the original fusion lattice kept fixed')
     args = vars(parser.parse_args())
     if args.pop('command') == 'prepare':
         prepare_fold(**args)
