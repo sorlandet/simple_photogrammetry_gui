@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Для `Rim geometry` сравнить ближний и дальний слои луча `(185, 208)` кадра 12 по одним и тем же обучающим ракурсам. Проверить видимость и знак ошибки глубины для обеих гипотез. Отдельная запись другого диска всё ещё нужна перед изменением основной ветки Mesh.
+**Next:** Зафиксировать сравнение направленного расхождения raw depth при тех же 0.02 с ошибкой RGB-переноса на всех 25 заранее размеченных треках 67 → 62 в отложенном секторе 300–350°. Отдельно сообщить лучи с одинаковыми слоями, пропуски и число сопоставимых пар. Не подбирать порог на кадрах 12 и 28. Перед изменением основной ветки Mesh нужна отдельная запись другого диска.
 
 **Type:** research
 
@@ -951,4 +951,48 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/island_trim.py" \
 # For the two frame-28 controls, use the original ssr-5 workspaces and add
 # --restored for near_layer_trace (use residual-report.json in place of score.json)
 # or --restoration-control "$residual_trace_json" for island_trim.
+```
+
+### Compare the two Rim geometry layers in the same training views
+
+For the held-out Rim geometry ray `(185, 208)` in frame 12, recovered the two world points from the exact Baseline and Spoke protection first hits at Z = 3.29231 and 3.21659. Projected both into all 61 training cameras and traced the first intersection with each mesh along the exact subpixel ray. A nearer mesh hit beyond the 0.02 scene-unit tolerance marks occlusion. Compared signed measured-minus-predicted depth on each layer only when its own mesh made it visible and BRIA did not mark the sampled pixel as background. A zero DMap or missing PCL sample is unknown. [Per-camera projections, intersections and signed residuals](../experiments/mesh-holdout/layer-support-results.json)
+
+| Layer | Exposed, non-background views | Raw nearer than the hypothesis | Raw within ±0.02 | Raw behind the hypothesis | PCL unknown |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline, far | 57 | 15 | 22 | 20 | 3 |
+| Spoke protection, near | 57 | 3 | 3 | 51 | 32 |
+
+The 57 eligible views are not identical for both layers. On the 53 views that expose both layers in their respective meshes at distinct, valid pixels, the far layer's absolute raw error is lower by more than 0.02 in **46** views, the near layer wins in **2**, and **5** are within that difference. The far layer wins more often in 10 of 11 sampled 30° sectors, with one sector tied. For PCL, 21 pairs remain, with 19 favoring the far layer and 2 favoring the near layer. All its present samples retain the same raw depth class on this ray. In 28 near-layer views PCL has no sample where raw depth lies behind the hypothesis. The protected mesh also hides the far point with a nearer intersection in 13 views where the baseline exposes it. The result favors the far layer on this ray, consistent with the held-out two-image reference (Z = 3.30191). Visibility is conditional on the candidate mesh, the points project to different pixels, and neither depth source is independent of reconstruction. These are not 61 independent observations of geometry. Test the same signed contradiction on the fixed frame-28 restorations before considering a rule. No application parameters changed.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/layer_support.py" \
+  "$rim_geometry_project" "$rim_sector_30_transfer_run" \
+  --frame frame_0012.png --xy 185 208
+```
+
+### Raw depth contradiction on restored spokes and false near layers
+
+Reused the exact first-hit audit at ±0.02 scene units for all seven first-run and six replay restorations in held-out frame 28. Rechecked both depth rasters against exact ray intersections. Only tested whether the raw observation lies behind the **near** point when that point is exposed in the protected mesh and outside BRIA background. This avoids favoring the near point merely because the original baseline sits over a scene unit farther back. Recorded the median signed and absolute errors within each 30° sector, then weighted measured sectors equally when taking the median across sectors. Unknown depth stayed out of both the denominator and the medians. Applied the same test to both Refined poses frame-12 hits, which were reattached fragments rather than a first-pass depth rejection. [Per-ray and per-sector results](../experiments/mesh-holdout/restored-layer-support-results.json)
+
+| Frozen probe or group | Raw behind among measured views | Sectors with median raw depth behind | Signed raw median across sectors |
+| --- | ---: | ---: | ---: |
+| Rim geometry `(185, 208)` | 51/57 (89%) | 10/11 | +0.1139 |
+| Refined poses `(185, 208)` | 36/37 (97%) | 9/9 | +0.0810 |
+| Refined poses `(357, 210)` | 44/58 (76%) | 8/11 | +0.1177 |
+| Frame-28 restorations, first run (7) | 30–49% | 20–45% | −0.0277 to +0.0055 |
+| Frame-28 restorations, repeat (6) | 45–64% | 36–60% | −0.0071 to +0.0770 |
+
+The direction and frequency of the raw residual separated these cases better than unsigned error alone. The across-sector median absolute raw error reached 0.0846 on a restored ray, larger than the 0.0810 on a wrong Refined poses ray. Rejecting every ray with median signed raw error above 0.02 would also discard the restored `(333, 224)` ray whose median is +0.0770. PCL had only 4–19 observed views per restoration, and its absolute residuals covered values above the disputed Rim ray. Do not promote a PCL support count or fit a production cutoff to these cases.
+
+The 13 restoration instances represent 12 unique image pixels in a local patch of one spoke. Their reference is the original observed TSDF first-hit triangle, not independent measured depth. The three incorrect-hit instances are only two image locations and were already selected because their held-out RGB track disagreed. Both project variants come from the same video. This is a useful diagnostic signal on the known cases. Test its ability to predict RGB transfer error on a different set of held-out rays before applying any new filtering, and use a different capture before changing Mesh. The app pipeline remains unchanged.
+
+```sh
+# Generate both --pose-audit JSON inputs with layer_support.py, the Refined
+# poses 30–80° transfer run, and --xy 185 208 or --xy 357 210.
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/restored_layer_support.py" \
+  "$original_ssr_project" "$experiment/near-layer-trace-results.json" \
+  "$experiment/layer-support-results.json" \
+  "$original_first_run" "$first_combined_trim/gap_0.04_bria_4.ply" \
+  "$original_repeat_run" "$repeat_combined_trim/gap_0.04_bria_4.ply" \
+  --pose-audit "$first_pose_audit" --pose-audit "$second_pose_audit"
 ```

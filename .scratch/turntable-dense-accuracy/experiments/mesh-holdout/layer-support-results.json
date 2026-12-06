@@ -1,0 +1,674 @@
+{
+  "held_out_probe": {
+    "frame": "frame_0012.png",
+    "xy": [
+      185,
+      208
+    ],
+    "reference_depth": 3.3019080860199024,
+    "baseline_depth": 3.2923081138278767,
+    "protected_depth": 3.2165899084679452,
+    "baseline_signed_error": -0.009599972192025685,
+    "protected_signed_error": -0.08531817755195714
+  },
+  "world_xyz": {
+    "far": [
+      0.5797353637516944,
+      0.050637539736937735,
+      0.14776876331809025
+    ],
+    "near": [
+      0.6017773260362221,
+      0.09898402243114844,
+      0.20277998796696048
+    ]
+  },
+  "tolerance": 0.02,
+  "training_views": 61,
+  "summary": {
+    "far": {
+      "own_mesh_visibility": {
+        "exposed": 57,
+        "occluded": 4
+      },
+      "exposed_foreground_views": 57,
+      "raw_states": {
+        "behind_hypothesis": 20,
+        "agrees": 22,
+        "closer_surface": 15
+      },
+      "pcl_states": {
+        "behind_hypothesis": 17,
+        "agrees": 22,
+        "unknown": 3,
+        "closer_surface": 15
+      },
+      "exposed_foreground_by_sector": {
+        "0": {
+          "raw": {
+            "behind_hypothesis": 2,
+            "agrees": 1
+          },
+          "pcl": {
+            "behind_hypothesis": 1,
+            "agrees": 1,
+            "unknown": 1
+          }
+        },
+        "2": {
+          "raw": {
+            "agrees": 1
+          },
+          "pcl": {
+            "agrees": 1
+          }
+        },
+        "3": {
+          "raw": {
+            "agrees": 6
+          },
+          "pcl": {
+            "agrees": 6
+          }
+        },
+        "4": {
+          "raw": {
+            "agrees": 3,
+            "behind_hypothesis": 3
+          },
+          "pcl": {
+            "agrees": 3,
+            "unknown": 2,
+            "behind_hypothesis": 1
+          }
+        },
+        "5": {
+          "raw": {
+            "agrees": 2,
+            "closer_surface": 3
+          },
+          "pcl": {
+            "agrees": 2,
+            "closer_surface": 3
+          }
+        },
+        "6": {
+          "raw": {
+            "closer_surface": 6
+          },
+          "pcl": {
+            "closer_surface": 6
+          }
+        },
+        "7": {
+          "raw": {
+            "closer_surface": 5,
+            "agrees": 1
+          },
+          "pcl": {
+            "closer_surface": 5,
+            "agrees": 1
+          }
+        },
+        "8": {
+          "raw": {
+            "closer_surface": 1,
+            "agrees": 5,
+            "behind_hypothesis": 1
+          },
+          "pcl": {
+            "closer_surface": 1,
+            "agrees": 5,
+            "behind_hypothesis": 1
+          }
+        },
+        "9": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "behind_hypothesis": 6
+          }
+        },
+        "10": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "behind_hypothesis": 6
+          }
+        },
+        "11": {
+          "raw": {
+            "behind_hypothesis": 2,
+            "agrees": 3
+          },
+          "pcl": {
+            "behind_hypothesis": 2,
+            "agrees": 3
+          }
+        }
+      }
+    },
+    "near": {
+      "own_mesh_visibility": {
+        "exposed": 57,
+        "occluded": 4
+      },
+      "exposed_foreground_views": 57,
+      "raw_states": {
+        "behind_hypothesis": 51,
+        "agrees": 3,
+        "closer_surface": 3
+      },
+      "pcl_states": {
+        "unknown": 32,
+        "behind_hypothesis": 23,
+        "agrees": 2
+      },
+      "exposed_foreground_by_sector": {
+        "0": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "unknown": 1,
+            "behind_hypothesis": 5
+          }
+        },
+        "2": {
+          "raw": {
+            "behind_hypothesis": 1
+          },
+          "pcl": {
+            "behind_hypothesis": 1
+          }
+        },
+        "3": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "unknown": 5,
+            "behind_hypothesis": 1
+          }
+        },
+        "4": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "behind_hypothesis": 1,
+            "unknown": 5
+          }
+        },
+        "5": {
+          "raw": {
+            "behind_hypothesis": 4,
+            "agrees": 2
+          },
+          "pcl": {
+            "unknown": 5,
+            "agrees": 1
+          }
+        },
+        "6": {
+          "raw": {
+            "closer_surface": 2
+          },
+          "pcl": {
+            "unknown": 2
+          }
+        },
+        "7": {
+          "raw": {
+            "agrees": 1,
+            "closer_surface": 1,
+            "behind_hypothesis": 4
+          },
+          "pcl": {
+            "agrees": 1,
+            "unknown": 4,
+            "behind_hypothesis": 1
+          }
+        },
+        "8": {
+          "raw": {
+            "behind_hypothesis": 7
+          },
+          "pcl": {
+            "behind_hypothesis": 4,
+            "unknown": 3
+          }
+        },
+        "9": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "unknown": 6
+          }
+        },
+        "10": {
+          "raw": {
+            "behind_hypothesis": 6
+          },
+          "pcl": {
+            "behind_hypothesis": 6
+          }
+        },
+        "11": {
+          "raw": {
+            "behind_hypothesis": 5
+          },
+          "pcl": {
+            "behind_hypothesis": 4,
+            "unknown": 1
+          }
+        }
+      }
+    },
+    "paired_visible_distinct_pixels": {
+      "raw_pairs": 53,
+      "pcl_pairs": 21
+    },
+    "paired_by_sector": {
+      "0": {
+        "raw": {
+          "far_lower_absolute_error": 3
+        },
+        "pcl": {
+          "far_lower_absolute_error": 1
+        }
+      },
+      "2": {
+        "raw": {
+          "far_lower_absolute_error": 1
+        },
+        "pcl": {
+          "far_lower_absolute_error": 1
+        }
+      },
+      "3": {
+        "raw": {
+          "far_lower_absolute_error": 6
+        },
+        "pcl": {
+          "far_lower_absolute_error": 1
+        }
+      },
+      "4": {
+        "raw": {
+          "far_lower_absolute_error": 6
+        },
+        "pcl": {
+          "far_lower_absolute_error": 1
+        }
+      },
+      "5": {
+        "raw": {
+          "far_lower_absolute_error": 2,
+          "similar_absolute_error": 2,
+          "near_lower_absolute_error": 1
+        },
+        "pcl": {
+          "near_lower_absolute_error": 1
+        }
+      },
+      "6": {
+        "raw": {
+          "similar_absolute_error": 2
+        },
+        "pcl": {}
+      },
+      "7": {
+        "raw": {
+          "near_lower_absolute_error": 1,
+          "similar_absolute_error": 1,
+          "far_lower_absolute_error": 4
+        },
+        "pcl": {
+          "near_lower_absolute_error": 1,
+          "far_lower_absolute_error": 1
+        }
+      },
+      "8": {
+        "raw": {
+          "far_lower_absolute_error": 7
+        },
+        "pcl": {
+          "far_lower_absolute_error": 4
+        }
+      },
+      "9": {
+        "raw": {
+          "far_lower_absolute_error": 6
+        },
+        "pcl": {}
+      },
+      "10": {
+        "raw": {
+          "far_lower_absolute_error": 6
+        },
+        "pcl": {
+          "far_lower_absolute_error": 6
+        }
+      },
+      "11": {
+        "raw": {
+          "far_lower_absolute_error": 5
+        },
+        "pcl": {
+          "far_lower_absolute_error": 4
+        }
+      }
+    }
+  },
+  "views": [
+    {"frame": "frame_0001.png", "angle": 0.0, "sector": 0, "layers": {
+        "far": {"xy": [301, 244], "uv": [300.54905144702644, 243.65392955572287], "predicted_camera_z": 3.1469361273845085, "mesh_first_depth": {"far": 3.1469361273845076, "near": 3.0632605445222505}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.05618882179260254}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.05618882179260254}, "raw_confidence": 0.7967069745063782, "pcl": {"state": "behind_hypothesis", "signed_error": 0.05618882179260254}, "bria_foreground": true},
+        "near": {"xy": [313, 239], "uv": [312.7664866053752, 238.83799842392386], "predicted_camera_z": 3.0929396552142654, "mesh_first_depth": {"far": null, "near": 3.0834417326771923}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.09260725975036621}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.09260725975036621}, "raw_confidence": 0.6257064938545227, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0002.png", "angle": 4.83457928764153, "sector": 0, "layers": {
+        "far": {"xy": [289, 244], "uv": [288.58150207089074, 244.070890662862], "predicted_camera_z": 3.1453453125539563, "mesh_first_depth": {"far": 3.145345312553956, "near": 3.099328468105567}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "agrees", "signed_error": 0.008951663970947266}, "rgb_filtered": {"state": "agrees", "signed_error": 0.008951663970947266}, "raw_confidence": 0.7986286878585815, "pcl": {"state": "agrees", "signed_error": 0.008951663970947266}, "bria_foreground": true},
+        "near": {"xy": [300, 240], "uv": [300.1035374639968, 240.01129405381502], "predicted_camera_z": 3.0884658920203414, "mesh_first_depth": {"far": null, "near": 3.0809454320613345}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.11270594596862793}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.11270594596862793}, "raw_confidence": 0.864856481552124, "pcl": {"state": "behind_hypothesis", "signed_error": 0.11270594596862793}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0003.png", "angle": 9.641844704598705, "sector": 0, "layers": {
+        "far": {"xy": [277, 244], "uv": [276.6769992500416, 243.72345952430854], "predicted_camera_z": 3.146725548194836, "mesh_first_depth": {"far": 3.100965119654528, "near": 3.100965119654528}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.03100872039794922}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.03100872039794922}, "raw_confidence": 0.7867921590805054, "pcl": {"state": "behind_hypothesis", "signed_error": 0.03100872039794922}, "bria_foreground": true},
+        "near": {"xy": [287, 240], "uv": [287.39162471124985, 240.37275871304564], "predicted_camera_z": 3.087111964322764, "mesh_first_depth": {"far": null, "near": 3.081098275085564}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.1238255500793457}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.1238255500793457}, "raw_confidence": 0.9309075474739075, "pcl": {"state": "behind_hypothesis", "signed_error": 0.1238255500793457}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0004.png", "angle": 14.640278955239841, "sector": 0, "layers": {
+        "far": {"xy": [264, 243], "uv": [264.42025455745085, 242.56124465973886], "predicted_camera_z": 3.151282194862076, "mesh_first_depth": {"far": 3.1061477390062167, "near": 3.081941210584118}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "agrees", "signed_error": 0.018639564514160156}, "rgb_filtered": {"state": "agrees", "signed_error": 0.018639564514160156}, "raw_confidence": 0.7877693176269531, "pcl": {"state": "agrees", "signed_error": 0.018639564514160156}, "bria_foreground": true},
+        "near": {"xy": [274, 240], "uv": [274.18392914745755, 239.8922063471087], "predicted_camera_z": 3.0889865233851044, "mesh_first_depth": {"far": null, "near": 3.0839929908700343}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12585711479187012}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12585711479187012}, "raw_confidence": 0.8267678022384644, "pcl": {"state": "behind_hypothesis", "signed_error": 0.12585711479187012}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0005.png", "angle": 19.4789114631715, "sector": 0, "layers": {
+        "far": {"xy": [253, 241], "uv": [252.79326196440508, 240.67310871058706], "predicted_camera_z": 3.15869244761998, "mesh_first_depth": {"far": 3.113679306501498, "near": 3.0838327517546604}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.022948265075683594}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.022948265075683594}, "raw_confidence": 0.8228373527526855, "pcl": {"state": "behind_hypothesis", "signed_error": 0.022948265075683594}, "bria_foreground": true},
+        "near": {"xy": [262, 239], "uv": [261.5409741228524, 238.60170422263354], "predicted_camera_z": 3.0939755756074643, "mesh_first_depth": {"far": null, "near": 3.093975575607464}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12282133102416992}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12282133102416992}, "raw_confidence": 0.8891323208808899, "pcl": {"state": "behind_hypothesis", "signed_error": 0.12282133102416992}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0006.png", "angle": 25.604463517880905, "sector": 0, "layers": {
+        "far": {"xy": [239, 237], "uv": [238.58729219519515, 237.24450559767095], "predicted_camera_z": 3.172220153065718, "mesh_first_depth": {"far": 3.1722201530657177, "near": 3.1252303064196783}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.025045394897460938}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.025045394897460938}, "raw_confidence": 0.7107240557670593, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true},
+        "near": {"xy": [246, 236], "uv": [245.93646130922835, 235.83107251280805], "predicted_camera_z": 3.1047123373186185, "mesh_first_depth": {"far": null, "near": 3.104712337318619}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.10622525215148926}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.10622525215148926}, "raw_confidence": 0.7767475843429565, "pcl": {"state": "behind_hypothesis", "signed_error": 0.10622525215148926}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0018.png", "angle": 84.46505474344455, "sector": 2, "layers": {
+        "far": {"xy": [162, 165], "uv": [162.17949496677164, 164.52338584419672], "predicted_camera_z": 3.4884710476847065, "mesh_first_depth": {"far": 3.488471047684707, "near": 3.488471047684707}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.004096031188964844}, "rgb_filtered": {"state": "agrees", "signed_error": -0.004096031188964844}, "raw_confidence": 0.6778157949447632, "pcl": {"state": "agrees", "signed_error": -0.004096031188964844}, "bria_foreground": true},
+        "near": {"xy": [156, 163], "uv": [155.54962358823605, 163.26938559187693], "predicted_camera_z": 3.414126686623967, "mesh_first_depth": {"far": null, "near": 3.414126686623966}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08782649040222168}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08782649040222168}, "raw_confidence": 0.6778157949447632, "pcl": {"state": "behind_hypothesis", "signed_error": 0.08782649040222168}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0019.png", "angle": 90.72094731711059, "sector": 3, "layers": {
+        "far": {"xy": [162, 155], "uv": [162.01555584219614, 155.13874073371304], "predicted_camera_z": 3.5339060766496337, "mesh_first_depth": {"far": 3.5339060766496333, "near": 3.5339060766496333}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.005156517028808594}, "rgb_filtered": {"state": "agrees", "signed_error": 0.005156517028808594}, "raw_confidence": 0.8528839945793152, "pcl": {"state": "agrees", "signed_error": 0.005156517028808594}, "bria_foreground": true},
+        "near": {"xy": [154, 153], "uv": [154.33723446198377, 153.3732456248317], "predicted_camera_z": 3.4611356988461344, "mesh_first_depth": {"far": null, "near": 3.4611356988461335}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.0994112491607666}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.0994112491607666}, "raw_confidence": 0.6114282608032227, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0020.png", "angle": 95.28605024049126, "sector": 3, "layers": {
+        "far": {"xy": [163, 148], "uv": [162.84651226335157, 148.38754192260748], "predicted_camera_z": 3.5673273636072933, "mesh_first_depth": {"far": 3.5673273636072933, "near": 3.5673273636072933}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.006891489028930664}, "rgb_filtered": {"state": "agrees", "signed_error": 0.006891489028930664}, "raw_confidence": 0.8458245992660522, "pcl": {"state": "agrees", "signed_error": 0.006891489028930664}, "bria_foreground": true},
+        "near": {"xy": [154, 146], "uv": [154.48772013507804, 146.2116172761243], "predicted_camera_z": 3.4959674614731138, "mesh_first_depth": {"far": null, "near": 3.495967461473113}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08801698684692383}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08801698684692383}, "raw_confidence": 0.6158538460731506, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0021.png", "angle": 99.81418618393758, "sector": 3, "layers": {
+        "far": {"xy": [164, 142], "uv": [164.43311178910213, 141.81686631673895], "predicted_camera_z": 3.600465037953993, "mesh_first_depth": {"far": 3.600465037953993, "near": 3.600465037953993}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.006715059280395508}, "rgb_filtered": {"state": "agrees", "signed_error": -0.006715059280395508}, "raw_confidence": 0.7675985097885132, "pcl": {"state": "agrees", "signed_error": -0.006715059280395508}, "bria_foreground": true},
+        "near": {"xy": [155, 139], "uv": [155.47083647061746, 139.20800181380764], "predicted_camera_z": 3.530712723924529, "mesh_first_depth": {"far": null, "near": 3.5307127239245273}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.22514653205871582}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.22514653205871582}, "raw_confidence": 0.38964390754699707, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0022.png", "angle": 104.40361336490132, "sector": 3, "layers": {
+        "far": {"xy": [167, 135], "uv": [166.78475624612093, 135.32257237269897], "predicted_camera_z": 3.6338255515074906, "mesh_first_depth": {"far": 3.633825551507491, "near": 3.633825551507491}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.002966165542602539}, "rgb_filtered": {"state": "agrees", "signed_error": -0.002966165542602539}, "raw_confidence": 0.8144381046295166, "pcl": {"state": "agrees", "signed_error": -0.002966165542602539}, "bria_foreground": true},
+        "near": {"xy": [157, 132], "uv": [157.28346874732654, 132.25305114343348], "predicted_camera_z": 3.5659041910951372, "mesh_first_depth": {"far": null, "near": 3.5659041910951372}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.2270646095275879}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.2270646095275879}, "raw_confidence": 0.5221756100654602, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0023.png", "angle": 110.2246248955759, "sector": 3, "layers": {
+        "far": {"xy": [171, 127], "uv": [170.78998359517215, 127.37886671019531], "predicted_camera_z": 3.6754778652889173, "mesh_first_depth": {"far": 3.675477865288916, "near": 3.675477865288916}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.0055561065673828125}, "rgb_filtered": {"state": "agrees", "signed_error": -0.0055561065673828125}, "raw_confidence": 0.830575704574585, "pcl": {"state": "agrees", "signed_error": -0.0055561065673828125}, "bria_foreground": true},
+        "near": {"xy": [161, 124], "uv": [160.70913281852904, 123.6998697296092], "predicted_camera_z": 3.610152304357811, "mesh_first_depth": {"far": null, "near": 3.6101523043578085}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.1613321304321289}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.1613321304321289}, "raw_confidence": 0.5927112698554993, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0024.png", "angle": 114.68727599195171, "sector": 3, "layers": {
+        "far": {"xy": [175, 122], "uv": [174.59100212644174, 121.54783989921435], "predicted_camera_z": 3.706662196047837, "mesh_first_depth": {"far": 3.7066621960478363, "near": 3.7066621960478363}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.011349678039550781}, "rgb_filtered": {"state": "agrees", "signed_error": -0.011349678039550781}, "raw_confidence": 0.8018796443939209, "pcl": {"state": "agrees", "signed_error": -0.011349678039550781}, "bria_foreground": true},
+        "near": {"xy": [164, 117], "uv": [164.14315850608466, 117.38696787111533], "predicted_camera_z": 3.6435183848168524, "mesh_first_depth": {"far": null, "near": 3.6435183848168538}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.14945030212402344}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.14945030212402344}, "raw_confidence": 0.8408058285713196, "pcl": {"state": "behind_hypothesis", "signed_error": 0.14945030212402344}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0025.png", "angle": 120.77777583459596, "sector": 4, "layers": {
+        "far": {"xy": [181, 114], "uv": [180.73012195988812, 114.00313441254772], "predicted_camera_z": 3.7478011290901745, "mesh_first_depth": {"far": 3.7478011290901736, "near": 3.7478011290901736}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.006105184555053711}, "rgb_filtered": {"state": "agrees", "signed_error": 0.006105184555053711}, "raw_confidence": 0.7203393578529358, "pcl": {"state": "agrees", "signed_error": 0.006105184555053711}, "bria_foreground": true},
+        "near": {"xy": [170, 109], "uv": [169.88653278273358, 109.17031470002159], "predicted_camera_z": 3.6878772507259727, "mesh_first_depth": {"far": null, "near": 3.687877250725968}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.16954469680786133}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.16954469680786133}, "raw_confidence": 0.9344943165779114, "pcl": {"state": "behind_hypothesis", "signed_error": 0.16954469680786133}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0026.png", "angle": 125.31138495710294, "sector": 4, "layers": {
+        "far": {"xy": [186, 109], "uv": [185.96193308144743, 108.72762826030592], "predicted_camera_z": 3.777110290775704, "mesh_first_depth": {"far": 3.777110290775703, "near": 3.777110290775703}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.03343653678894043}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.03343653678894043}, "raw_confidence": 0.6454172134399414, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true},
+        "near": {"xy": [175, 103], "uv": [174.89990081901556, 103.38770443530737], "predicted_camera_z": 3.7197453557059785, "mesh_first_depth": {"far": null, "near": 3.719745355705971}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.18845772743225098}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.18845772743225098}, "raw_confidence": 0.8009394407272339, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0027.png", "angle": 129.680820586778, "sector": 4, "layers": {
+        "far": {"xy": [191, 104], "uv": [191.4970821250009, 103.94010280636489], "predicted_camera_z": 3.8041049480173337, "mesh_first_depth": {"far": 3.8041049480173337, "near": 3.8041049480173337}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.022066831588745117}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.022066831588745117}, "raw_confidence": 0.7375006675720215, "pcl": {"state": "behind_hypothesis", "signed_error": 0.022066831588745117}, "bria_foreground": true},
+        "near": {"xy": [180, 98], "uv": [180.28368389406197, 98.10854307514444], "predicted_camera_z": 3.7493205947174633, "mesh_first_depth": {"far": null, "near": 3.7459848323833236}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.37567949295043945}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.37567949295043945}, "raw_confidence": 0.40191835165023804, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0028.png", "angle": 135.64994693093448, "sector": 4, "layers": {
+        "far": {"xy": [200, 98], "uv": [199.77375411131743, 97.90080841784858], "predicted_camera_z": 3.8387081520517023, "mesh_first_depth": {"far": 3.838708152051702, "near": 3.838708152051702}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.005041837692260742}, "rgb_filtered": {"state": "agrees", "signed_error": 0.005041837692260742}, "raw_confidence": 0.6528960466384888, "pcl": {"state": "agrees", "signed_error": 0.005041837692260742}, "bria_foreground": true},
+        "near": {"xy": [188, 91], "uv": [188.44356210399684, 91.3967254447359], "predicted_camera_z": 3.7876028955747034, "mesh_first_depth": {"far": null, "near": 3.7845083061775346}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.38036584854125977}, "rgb_filtered": {"state": "unknown", "signed_error": null}, "raw_confidence": 0.7966886162757874, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0029.png", "angle": 140.14504887599446, "sector": 4, "layers": {
+        "far": {"xy": [207, 94], "uv": [206.50070071921, 93.75455601518627], "predicted_camera_z": 3.8628278139125722, "mesh_first_depth": {"far": 3.8628278139125705, "near": 3.8628278139125705}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.03560972213745117}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.03560972213745117}, "raw_confidence": 0.6162537932395935, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true},
+        "near": {"xy": [195, 87], "uv": [195.14815312766194, 86.7457996897158], "predicted_camera_z": 3.8145884868744595, "mesh_first_depth": {"far": null, "near": 3.814588486874464}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.1736927032470703}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.1736927032470703}, "raw_confidence": 0.8892776370048523, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0030.png", "angle": 144.61224480011361, "sector": 4, "layers": {
+        "far": {"xy": [214, 90], "uv": [213.5629001905081, 89.99060598785928], "predicted_camera_z": 3.8849839111951625, "mesh_first_depth": {"far": 3.8849839111951607, "near": 3.8849839111951607}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.0036878585815429688}, "rgb_filtered": {"state": "agrees", "signed_error": 0.0036878585815429688}, "raw_confidence": 0.7752238512039185, "pcl": {"state": "agrees", "signed_error": 0.0036878585815429688}, "bria_foreground": true},
+        "near": {"xy": [202, 82], "uv": [202.24142070977032, 82.48365604984579], "predicted_camera_z": 3.8396545880914656, "mesh_first_depth": {"far": null, "near": 3.839654588091474}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.21503281593322754}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.21503281593322754}, "raw_confidence": 0.9232565760612488, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0031.png", "angle": 150.49095777236678, "sector": 5, "layers": {
+        "far": {"xy": [223, 86], "uv": [223.36390451685466, 85.59772757669442], "predicted_camera_z": 3.911159523415166, "mesh_first_depth": {"far": 3.911159523415165, "near": 3.911159523415165}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.016628265380859375}, "rgb_filtered": {"state": "agrees", "signed_error": -0.016628265380859375}, "raw_confidence": 0.8749163150787354, "pcl": {"state": "agrees", "signed_error": -0.016628265380859375}, "bria_foreground": true},
+        "near": {"xy": [212, 77], "uv": [212.16052544525706, 77.44263844334202], "predicted_camera_z": 3.869723795497342, "mesh_first_depth": {"far": null, "near": 3.8697237954973445}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.18886995315551758}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.18886995315551758}, "raw_confidence": 0.9099129438400269, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0032.png", "angle": 154.90250227533556, "sector": 5, "layers": {
+        "far": {"xy": [231, 83], "uv": [231.04938027793614, 82.73124076162797], "predicted_camera_z": 3.928425968800292, "mesh_first_depth": {"far": 3.928425968800291, "near": 3.928425968800291}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.0006916522979736328}, "rgb_filtered": {"state": "agrees", "signed_error": -0.0006916522979736328}, "raw_confidence": 0.8910310864448547, "pcl": {"state": "agrees", "signed_error": -0.0006916522979736328}, "bria_foreground": true},
+        "near": {"xy": [220, 74], "uv": [219.98961628807015, 74.09689352574884], "predicted_camera_z": 3.889937435356847, "mesh_first_depth": {"far": null, "near": 3.889937435356846}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.1920938491821289}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.1920938491821289}, "raw_confidence": 0.9340194463729858, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0033.png", "angle": 159.45200933147333, "sector": 5, "layers": {
+        "far": {"xy": [239, 80], "uv": [239.2289764507419, 80.17018182333227], "predicted_camera_z": 3.943976850082643, "mesh_first_depth": {"far": 3.9439768500826426, "near": 3.9439768500826426}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.03772687911987305}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.03772687911987305}, "raw_confidence": 0.8124895095825195, "pcl": {"state": "closer_surface", "signed_error": -0.03772687911987305}, "bria_foreground": true},
+        "near": {"xy": [228, 71], "uv": [228.36445518640977, 71.04921529229898], "predicted_camera_z": 3.908529930546176, "mesh_first_depth": {"far": null, "near": 3.908529930546181}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.03873562812805176}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.03873562812805176}, "raw_confidence": 0.7036392688751221, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0034.png", "angle": 165.6199710945878, "sector": 5, "layers": {
+        "far": {"xy": [251, 77], "uv": [250.6594918588663, 77.35045670331395], "predicted_camera_z": 3.9612317054853596, "mesh_first_depth": {"far": 3.9612317054853596, "near": 3.9612317054853596}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.03154420852661133}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.03154420852661133}, "raw_confidence": 0.7434068322181702, "pcl": {"state": "closer_surface", "signed_error": -0.03154420852661133}, "bria_foreground": true},
+        "near": {"xy": [240, 68], "uv": [240.13267559992903, 67.5839233438635], "predicted_camera_z": 3.9298781702426546, "mesh_first_depth": {"far": null, "near": 3.929878170242657}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.00957489013671875}, "rgb_filtered": {"state": "agrees", "signed_error": 0.00957489013671875}, "raw_confidence": 0.9068784713745117, "pcl": {"state": "agrees", "signed_error": 0.00957489013671875}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0035.png", "angle": 170.1476862809595, "sector": 5, "layers": {
+        "far": {"xy": [259, 76], "uv": [259.2487133363131, 75.76545315900846], "predicted_camera_z": 3.970988858408828, "mesh_first_depth": {"far": 3.970988858408827, "near": 3.970988858408827}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.023723125457763672}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.023723125457763672}, "raw_confidence": 0.9077379107475281, "pcl": {"state": "closer_surface", "signed_error": -0.023723125457763672}, "bria_foreground": true},
+        "near": {"xy": [249, 66], "uv": [249.02096414696385, 65.53661411923905], "predicted_camera_z": 3.9425931235370264, "mesh_first_depth": {"far": null, "near": 3.942593123537027}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.016391277313232422}, "rgb_filtered": {"state": "agrees", "signed_error": 0.016391277313232422}, "raw_confidence": 0.9272172451019287, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0036.png", "angle": 174.71120153520343, "sector": 5, "layers": {
+        "far": {"xy": [268, 75], "uv": [268.0321127147859, 74.58778346462381], "predicted_camera_z": 3.9782599367979974, "mesh_first_depth": {"far": 3.184218683810713, "near": 3.184218683810713}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "closer_surface", "signed_error": -0.027088165283203125}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.027088165283203125}, "raw_confidence": 0.910001277923584, "pcl": {"state": "closer_surface", "signed_error": -0.027088165283203125}, "bria_foreground": true},
+        "near": {"xy": [258, 64], "uv": [258.1478331096546, 63.90387819144929], "predicted_camera_z": 3.952784084082079, "mesh_first_depth": {"far": null, "near": 3.952784084082081}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.06284093856811523}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.06284093856811523}, "raw_confidence": 0.8438900709152222, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0037.png", "angle": 180.6874603771915, "sector": 6, "layers": {
+        "far": {"xy": [280, 74], "uv": [279.66128136320185, 73.68761825826066], "predicted_camera_z": 3.983816029709262, "mesh_first_depth": {"far": 3.9838160297092613, "near": 3.9838160297092613}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.028738021850585938}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.028738021850585938}, "raw_confidence": 0.8780817985534668, "pcl": {"state": "closer_surface", "signed_error": -0.028738021850585938}, "bria_foreground": true},
+        "near": {"xy": [270, 62], "uv": [270.28821940212816, 62.42571736300628], "predicted_camera_z": 3.962040153783329, "mesh_first_depth": {"far": 3.174892882355898, "near": 3.174892882355898}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.03795981407165527}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.03795981407165527}, "raw_confidence": 0.8508845567703247, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0038.png", "angle": 185.08849039460318, "sector": 6, "layers": {
+        "far": {"xy": [288, 73], "uv": [288.27052484501496, 73.49221995886246], "predicted_camera_z": 3.9849995952563613, "mesh_first_depth": {"far": 3.984999595256361, "near": 3.984999595256361}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.026015281677246094}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.026015281677246094}, "raw_confidence": 0.7757601141929626, "pcl": {"state": "closer_surface", "signed_error": -0.026015281677246094}, "bria_foreground": true},
+        "near": {"xy": [279, 62], "uv": [279.31691560971734, 61.81869781070033], "predicted_camera_z": 3.965837228232232, "mesh_first_depth": {"far": 3.1669197695366984, "near": 3.1669197695366984}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08494400978088379}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08494400978088379}, "raw_confidence": 0.7523703575134277, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0039.png", "angle": 189.52456127519764, "sector": 6, "layers": {
+        "far": {"xy": [297, 74], "uv": [296.94770825344216, 73.69713234220883], "predicted_camera_z": 3.9836870682681997, "mesh_first_depth": {"far": 3.9836870682681993, "near": 3.9836870682681993}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.03837466239929199}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.03837466239929199}, "raw_confidence": 0.7683441638946533, "pcl": {"state": "closer_surface", "signed_error": -0.03837466239929199}, "bria_foreground": true},
+        "near": {"xy": [288, 62], "uv": [288.45260244952993, 61.62164145616228], "predicted_camera_z": 3.967045991680002, "mesh_first_depth": {"far": 3.1416482150384595, "near": 3.1416482150384595}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "agrees", "signed_error": 0.009516477584838867}, "rgb_filtered": {"state": "agrees", "signed_error": 0.009516477584838867}, "raw_confidence": 0.7137410044670105, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0040.png", "angle": 195.44791544052543, "sector": 6, "layers": {
+        "far": {"xy": [308, 75], "uv": [308.471542275966, 74.59892157291088], "predicted_camera_z": 3.978028695148483, "mesh_first_depth": {"far": 3.9780286951484833, "near": 3.9780286951484833}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.03662252426147461}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.03662252426147461}, "raw_confidence": 0.9276504516601562, "pcl": {"state": "closer_surface", "signed_error": -0.03662252426147461}, "bria_foreground": true},
+        "near": {"xy": [301, 62], "uv": [300.6429022254655, 62.00841509862871], "predicted_camera_z": 3.964551293853209, "mesh_first_depth": {"far": 3.1958806211529147, "near": 3.1958806211529147}, "mesh_visibility": {"far": "occluded", "near": "occluded"}, "raw": {"state": "agrees", "signed_error": 0.004198789596557617}, "rgb_filtered": {"state": "agrees", "signed_error": 0.004198789596557617}, "raw_confidence": 0.7756404876708984, "pcl": {"state": "agrees", "signed_error": 0.004198789596557617}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0041.png", "angle": 199.84049670294763, "sector": 6, "layers": {
+        "far": {"xy": [317, 76], "uv": [316.92548520204286, 75.72961225921144], "predicted_camera_z": 3.970980577537683, "mesh_first_depth": {"far": 3.9709805775376816, "near": 3.9709805775376816}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.04519939422607422}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.04519939422607422}, "raw_confidence": 0.8393920660018921, "pcl": {"state": "closer_surface", "signed_error": -0.04519939422607422}, "bria_foreground": true},
+        "near": {"xy": [310, 63], "uv": [309.63000374716177, 62.774406829983306], "predicted_camera_z": 3.9596812880896497, "mesh_first_depth": {"far": null, "near": 3.9596812880896506}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.04561877250671387}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.04561877250671387}, "raw_confidence": 0.8667210936546326, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0042.png", "angle": 204.3313996556274, "sector": 6, "layers": {
+        "far": {"xy": [325, 77], "uv": [325.4473562468524, 77.2894947832523], "predicted_camera_z": 3.9613104956033602, "mesh_first_depth": {"far": 3.961310495603359, "near": 3.961310495603359}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.055060386657714844}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.055060386657714844}, "raw_confidence": 0.8665190935134888, "pcl": {"state": "closer_surface", "signed_error": -0.055060386657714844}, "bria_foreground": true},
+        "near": {"xy": [319, 64], "uv": [318.73030052676916, 63.977732290904584], "predicted_camera_z": 3.952075241447722, "mesh_first_depth": {"far": null, "near": 3.9520752414477243}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.04582524299621582}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.04582524299621582}, "raw_confidence": 0.8587126135826111, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0043.png", "angle": 210.54099441689877, "sector": 7, "layers": {
+        "far": {"xy": [337, 80], "uv": [336.9592841848801, 80.11195232115845], "predicted_camera_z": 3.9439476369167363, "mesh_first_depth": {"far": 3.9439476369167354, "near": 3.9439476369167354}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.043556928634643555}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.043556928634643555}, "raw_confidence": 0.8423646092414856, "pcl": {"state": "closer_surface", "signed_error": -0.043556928634643555}, "bria_foreground": true},
+        "near": {"xy": [331, 66], "uv": [331.0959787830201, 66.33649088262133], "predicted_camera_z": 3.937271941801671, "mesh_first_depth": {"far": null, "near": 3.9372719418016717}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.013443708419799805}, "rgb_filtered": {"state": "agrees", "signed_error": -0.013443708419799805}, "raw_confidence": 0.7682677507400513, "pcl": {"state": "agrees", "signed_error": -0.013443708419799805}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0044.png", "angle": 215.09165915706575, "sector": 7, "layers": {
+        "far": {"xy": [345, 83], "uv": [345.1437460383236, 82.66399027949049], "predicted_camera_z": 3.928387770887142, "mesh_first_depth": {"far": 3.9283877708871398, "near": 3.9283877708871398}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.03580975532531738}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.03580975532531738}, "raw_confidence": 0.8776809573173523, "pcl": {"state": "closer_surface", "signed_error": -0.03580975532531738}, "bria_foreground": true},
+        "near": {"xy": [340, 69], "uv": [339.9446778845545, 68.57209414167201], "predicted_camera_z": 3.9233552753386083, "mesh_first_depth": {"far": null, "near": 3.92335527533861}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.0483553409576416}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.0483553409576416}, "raw_confidence": 0.7495239973068237, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0045.png", "angle": 219.57087782428306, "sector": 7, "layers": {
+        "far": {"xy": [353, 86], "uv": [352.948159214729, 85.56817596617718], "predicted_camera_z": 3.910835155369583, "mesh_first_depth": {"far": 3.9108351553695826, "near": 3.9108351553695826}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.04364776611328125}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.04364776611328125}, "raw_confidence": 0.7984229922294617, "pcl": {"state": "closer_surface", "signed_error": -0.04364776611328125}, "bria_foreground": true},
+        "near": {"xy": [348, 71], "uv": [348.4337024192089, 71.18575384644679], "predicted_camera_z": 3.907216537114613, "mesh_first_depth": {"far": null, "near": 3.9072165371146124}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12012720108032227}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12012720108032227}, "raw_confidence": 0.8295809626579285, "pcl": {"state": "behind_hypothesis", "signed_error": 0.12012720108032227}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0046.png", "angle": 225.47488280733646, "sector": 7, "layers": {
+        "far": {"xy": [363, 90], "uv": [362.7886226029252, 89.97728130829537], "predicted_camera_z": 3.88449270890565, "mesh_first_depth": {"far": 3.8844927089056474, "near": 3.8844927089056474}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.02121138572692871}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.02121138572692871}, "raw_confidence": 0.8068227171897888, "pcl": {"state": "closer_surface", "signed_error": -0.02121138572692871}, "bria_foreground": true},
+        "near": {"xy": [359, 75], "uv": [359.2214542531906, 75.24633765986148], "predicted_camera_z": 3.8824147427218714, "mesh_first_depth": {"far": null, "near": 3.882414742721873}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.1293039321899414}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.1293039321899414}, "raw_confidence": 0.8302088975906372, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0047.png", "angle": 229.93915983599751, "sector": 7, "layers": {
+        "far": {"xy": [370, 94], "uv": [369.8429269761666, 93.73792808508476], "predicted_camera_z": 3.862308412437395, "mesh_first_depth": {"far": 3.8623084124373936, "near": 3.8623084124373936}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.022464752197265625}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.022464752197265625}, "raw_confidence": 0.8539275527000427, "pcl": {"state": "closer_surface", "signed_error": -0.022464752197265625}, "bria_foreground": true},
+        "near": {"xy": [367, 79], "uv": [367.0244136342316, 78.77163539779082], "predicted_camera_z": 3.8611424430917505, "mesh_first_depth": {"far": null, "near": 3.8611424430917505}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12518572807312012}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12518572807312012}, "raw_confidence": 0.877322793006897, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0048.png", "angle": 234.436490159291, "sector": 7, "layers": {
+        "far": {"xy": [377, 98], "uv": [376.5694992810798, 97.88556414958515], "predicted_camera_z": 3.8381371416374996, "mesh_first_depth": {"far": 3.8381371416374988, "near": 3.8381371416374988}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.017824649810791016}, "rgb_filtered": {"state": "agrees", "signed_error": -0.017824649810791016}, "raw_confidence": 0.7958821058273315, "pcl": {"state": "agrees", "signed_error": -0.017824649810791016}, "bria_foreground": true},
+        "near": {"xy": [375, 83], "uv": [374.53178749392123, 82.70879553252406], "predicted_camera_z": 3.8376633341250352, "mesh_first_depth": {"far": null, "near": 3.8376633341250384}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.10764908790588379}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.10764908790588379}, "raw_confidence": 0.9012194275856018, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0049.png", "angle": 240.64075398400496, "sector": 8, "layers": {
+        "far": {"xy": [385, 104], "uv": [385.1497412000589, 104.17430789532314], "predicted_camera_z": 3.8020654772117743, "mesh_first_depth": {"far": 3.8020654772117717, "near": 3.8020654772117717}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "closer_surface", "signed_error": -0.024721622467041016}, "rgb_filtered": {"state": "closer_surface", "signed_error": -0.024721622467041016}, "raw_confidence": 0.8019147515296936, "pcl": {"state": "closer_surface", "signed_error": -0.024721622467041016}, "bria_foreground": true},
+        "near": {"xy": [384, 89], "uv": [384.2297933649901, 88.75479387062553], "predicted_camera_z": 3.8021656504292443, "mesh_first_depth": {"far": null, "near": 3.8021656504292474}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.14119362831115723}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.14119362831115723}, "raw_confidence": 0.7435228824615479, "pcl": {"state": "behind_hypothesis", "signed_error": 0.14119362831115723}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0050.png", "angle": 245.2595745229999, "sector": 8, "layers": {
+        "far": {"xy": [391, 109], "uv": [390.9549259020959, 109.26100611884202], "predicted_camera_z": 3.773385042908979, "mesh_first_depth": {"far": 3.773385042908978, "near": 3.773385042908978}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.0038537979125976562}, "rgb_filtered": {"state": "agrees", "signed_error": -0.0038537979125976562}, "raw_confidence": 0.9169226288795471, "pcl": {"state": "agrees", "signed_error": -0.0038537979125976562}, "bria_foreground": true},
+        "near": {"xy": [391, 94], "uv": [390.8947591265014, 93.69967552302153], "predicted_camera_z": 3.773622165784226, "mesh_first_depth": {"far": null, "near": 3.773622165784229}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.10919022560119629}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.10919022560119629}, "raw_confidence": 0.6164841651916504, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0051.png", "angle": 249.82847388927107, "sector": 8, "layers": {
+        "far": {"xy": [396, 115], "uv": [396.1613106432507, 114.61156137391391], "predicted_camera_z": 3.743683445543651, "mesh_first_depth": {"far": 3.7436834455436485, "near": 3.7436834455436485}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.007355213165283203}, "rgb_filtered": {"state": "agrees", "signed_error": -0.007355213165283203}, "raw_confidence": 0.8769392371177673, "pcl": {"state": "agrees", "signed_error": -0.007355213165283203}, "bria_foreground": true},
+        "near": {"xy": [397, 99], "uv": [396.97189873616037, 98.94530873600725], "predicted_camera_z": 3.7438110914575122, "mesh_first_depth": {"far": null, "near": 3.730604557680813}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.28743886947631836}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.28743886947631836}, "raw_confidence": 0.756116509437561, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0052.png", "angle": 254.4411168321632, "sector": 8, "layers": {
+        "far": {"xy": [401, 120], "uv": [400.83474281481864, 120.31304306943669], "predicted_camera_z": 3.712547298817159, "mesh_first_depth": {"far": 3.7125472988171575, "near": 3.7125472988171575}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.00160980224609375}, "rgb_filtered": {"state": "agrees", "signed_error": -0.00160980224609375}, "raw_confidence": 0.8496294021606445, "pcl": {"state": "agrees", "signed_error": -0.00160980224609375}, "bria_foreground": true},
+        "near": {"xy": [403, 105], "uv": [402.54169269991144, 104.57906562680135], "predicted_camera_z": 3.712318004369196, "mesh_first_depth": {"far": null, "near": 3.698931425926625}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.28768205642700195}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.28768205642700195}, "raw_confidence": 0.9041927456855774, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0053.png", "angle": 260.2969594232044, "sector": 8, "layers": {
+        "far": {"xy": [406, 128], "uv": [405.8593850251811, 127.94568886561402], "predicted_camera_z": 3.6716707183681945, "mesh_first_depth": {"far": 3.671670718368193, "near": 3.671670718368193}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.011923074722290039}, "rgb_filtered": {"state": "agrees", "signed_error": 0.011923074722290039}, "raw_confidence": 0.8229871988296509, "pcl": {"state": "agrees", "signed_error": 0.011923074722290039}, "bria_foreground": true},
+        "near": {"xy": [409, 112], "uv": [408.7233859591646, 112.18507312351808], "predicted_camera_z": 3.6706353960417615, "mesh_first_depth": {"far": null, "near": 3.6569589822472017}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.302020788192749}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.302020788192749}, "raw_confidence": 0.8346884846687317, "pcl": {"state": "behind_hypothesis", "signed_error": 0.302020788192749}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0054.png", "angle": 264.9481527044707, "sector": 8, "layers": {
+        "far": {"xy": [409, 134], "uv": [409.07598321093604, 134.28730556919535], "predicted_camera_z": 3.6383898601276217, "mesh_first_depth": {"far": 3.638389860127621, "near": 3.638389860127621}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.02762579917907715}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.02762579917907715}, "raw_confidence": 0.9079118967056274, "pcl": {"state": "behind_hypothesis", "signed_error": 0.02762579917907715}, "bria_foreground": true},
+        "near": {"xy": [413, 119], "uv": [412.8687307775561, 118.55606401951914], "predicted_camera_z": 3.636438166307049, "mesh_first_depth": {"far": null, "near": 3.622477901043072}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.24442124366760254}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.24442124366760254}, "raw_confidence": 0.8027032017707825, "pcl": {"state": "behind_hypothesis", "signed_error": 0.24442124366760254}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0055.png", "angle": 269.48839583052404, "sector": 8, "layers": {
+        "far": {"xy": [412, 141], "uv": [411.51393120948904, 140.68248383278328], "predicted_camera_z": 3.6054361115159086, "mesh_first_depth": {"far": 3.6054361115159055, "near": 3.6054361115159055}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.019563913345336914}, "rgb_filtered": {"state": "agrees", "signed_error": 0.019563913345336914}, "raw_confidence": 0.9037671089172363, "pcl": {"state": "agrees", "signed_error": 0.019563913345336914}, "bria_foreground": true},
+        "near": {"xy": [416, 125], "uv": [416.21617869446857, 125.02572708426916], "predicted_camera_z": 3.6023602486694744, "mesh_first_depth": {"far": null, "near": 3.588072088680162}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.21795225143432617}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.21795225143432617}, "raw_confidence": 0.7401540875434875, "pcl": {"state": "behind_hypothesis", "signed_error": 0.21795225143432617}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0056.png", "angle": 275.5125865571909, "sector": 9, "layers": {
+        "far": {"xy": [414, 149], "uv": [413.62007912362924, 149.42260744304664], "predicted_camera_z": 3.561356589113499, "mesh_first_depth": {"far": 3.5613565891134953, "near": 3.5613565891134953}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.026534080505371094}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.026534080505371094}, "raw_confidence": 0.9025784730911255, "pcl": {"state": "behind_hypothesis", "signed_error": 0.026534080505371094}, "bria_foreground": true},
+        "near": {"xy": [420, 134], "uv": [419.5239682032066, 133.93837308341566], "predicted_camera_z": 3.556451240621023, "mesh_first_depth": {"far": null, "near": 3.5420615728968525}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.17792367935180664}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.17792367935180664}, "raw_confidence": 0.8403316736221313, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0057.png", "angle": 280.12801180894195, "sector": 9, "layers": {
+        "far": {"xy": [414, 156], "uv": [414.3222907014149, 156.26667527938545], "predicted_camera_z": 3.5275880070734313, "mesh_first_depth": {"far": 3.527588007073429, "near": 3.527588007073429}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.027099609375}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.027099609375}, "raw_confidence": 0.9164643287658691, "pcl": {"state": "behind_hypothesis", "signed_error": 0.027099609375}, "bria_foreground": true},
+        "near": {"xy": [421, 141], "uv": [421.13458476892004, 140.97411278092378], "predicted_camera_z": 3.521031779936685, "mesh_first_depth": {"far": null, "near": 3.5062773641736986}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.17818689346313477}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.17818689346313477}, "raw_confidence": 0.939863383769989, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0058.png", "angle": 284.6647182762193, "sector": 9, "layers": {
+        "far": {"xy": [414, 163], "uv": [414.21201115254274, 163.0741442364917], "predicted_camera_z": 3.494631602232471, "mesh_first_depth": {"far": 3.4946316022324693, "near": 3.4272872658685873}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.026852846145629883}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.026852846145629883}, "raw_confidence": 0.8656730651855469, "pcl": {"state": "behind_hypothesis", "signed_error": 0.026852846145629883}, "bria_foreground": true},
+        "near": {"xy": [422, 148], "uv": [421.8991095685421, 148.02214403504328], "predicted_camera_z": 3.4862532475950005, "mesh_first_depth": {"far": null, "near": 3.4710737589186977}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.2871842384338379}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.2871842384338379}, "raw_confidence": 0.9085667729377747, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0059.png", "angle": 289.28649317360595, "sector": 9, "layers": {
+        "far": {"xy": [413, 170], "uv": [413.2607965717699, 170.04622145256954], "predicted_camera_z": 3.461513040687157, "mesh_first_depth": {"far": 3.461513040687154, "near": 3.3956680532461614}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.022861957550048828}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.022861957550048828}, "raw_confidence": 0.8269323110580444, "pcl": {"state": "behind_hypothesis", "signed_error": 0.022861957550048828}, "bria_foreground": true},
+        "near": {"xy": [422, 155], "uv": [421.81277773909335, 155.29374176354986], "predicted_camera_z": 3.4510869871541026, "mesh_first_depth": {"far": null, "near": 3.435397711996871}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.28914737701416016}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.28914737701416016}, "raw_confidence": 0.8737397789955139, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0060.png", "angle": 295.3453146124566, "sector": 9, "layers": {
+        "far": {"xy": [411, 179], "uv": [410.7027101512984, 179.1618980686608], "predicted_camera_z": 3.419151500881491, "mesh_first_depth": {"far": 3.419151500881488, "near": 3.3566471003712066}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.02420783042907715}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.02420783042907715}, "raw_confidence": 0.9385812878608704, "pcl": {"state": "behind_hypothesis", "signed_error": 0.02420783042907715}, "bria_foreground": true},
+        "near": {"xy": [420, 165], "uv": [420.33391975014104, 164.8865069545382], "predicted_camera_z": 3.405770743898116, "mesh_first_depth": {"far": null, "near": 3.3894621863971213}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.39110422134399414}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.39110422134399414}, "raw_confidence": 0.6776478886604309, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0061.png", "angle": 299.9525610204943, "sector": 9, "layers": {
+        "far": {"xy": [408, 186], "uv": [407.74864703087405, 186.01004585170483], "predicted_camera_z": 3.3880060714135216, "mesh_first_depth": {"far": 3.3880060714135203, "near": 3.3246318036730576}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.024103403091430664}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.024103403091430664}, "raw_confidence": 0.945456862449646, "pcl": {"state": "behind_hypothesis", "signed_error": 0.024103403091430664}, "bria_foreground": true},
+        "near": {"xy": [418, 172], "uv": [418.14749261894576, 172.16160975972875], "predicted_camera_z": 3.372191813029945, "mesh_first_depth": {"far": null, "near": 3.3558446371657427}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.2215580940246582}, "rgb_filtered": {"state": "unknown", "signed_error": null}, "raw_confidence": 0.6886661052703857, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0062.png", "angle": 304.69284814705276, "sector": 10, "layers": {
+        "far": {"xy": [404, 193], "uv": [403.79655174115913, 192.91862932615626], "predicted_camera_z": 3.357158277719951, "mesh_first_depth": {"far": 3.3571582777199485, "near": 3.2987335795486556}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.025654315948486328}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.025654315948486328}, "raw_confidence": 0.9008168578147888, "pcl": {"state": "behind_hypothesis", "signed_error": 0.025654315948486328}, "bria_foreground": true},
+        "near": {"xy": [415, 180], "uv": [414.9264050112341, 179.56645593692738], "predicted_camera_z": 3.3386901283442314, "mesh_first_depth": {"far": null, "near": 3.322439825148249}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12810683250427246}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12810683250427246}, "raw_confidence": 0.7136341333389282, "pcl": {"state": "behind_hypothesis", "signed_error": 0.12810683250427246}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0063.png", "angle": 309.48564841656616, "sector": 10, "layers": {
+        "far": {"xy": [399, 200], "uv": [398.86608481361554, 199.7015336908101], "predicted_camera_z": 3.3274162325395986, "mesh_first_depth": {"far": 3.3274162325395973, "near": 3.2725838860355934}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.020240068435668945}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.020240068435668945}, "raw_confidence": 0.7637792825698853, "pcl": {"state": "behind_hypothesis", "signed_error": 0.020240068435668945}, "bria_foreground": true},
+        "near": {"xy": [411, 187], "uv": [410.6638067399351, 186.9080494537905], "predicted_camera_z": 3.3061283570414006, "mesh_first_depth": {"far": null, "near": 3.2904024095237436}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.12551236152648926}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.12551236152648926}, "raw_confidence": 0.931343138217926, "pcl": {"state": "behind_hypothesis", "signed_error": 0.12551236152648926}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0064.png", "angle": 314.4422393239272, "sector": 10, "layers": {
+        "far": {"xy": [393, 206], "uv": [392.7963354636372, 206.43545126643426], "predicted_camera_z": 3.2984091800182505, "mesh_first_depth": {"far": 3.2984091800182487, "near": 3.2423815652500036}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.027762651443481445}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.027762651443481445}, "raw_confidence": 0.8719580769538879, "pcl": {"state": "behind_hypothesis", "signed_error": 0.027762651443481445}, "bria_foreground": true},
+        "near": {"xy": [405, 194], "uv": [405.19793096924565, 194.276869005457], "predicted_camera_z": 3.274081832083285, "mesh_first_depth": {"far": null, "near": 3.2587694868437347}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.11458992958068848}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.11458992958068848}, "raw_confidence": 0.9303480982780457, "pcl": {"state": "behind_hypothesis", "signed_error": 0.11458992958068848}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0065.png", "angle": 319.42168434909627, "sector": 10, "layers": {
+        "far": {"xy": [386, 213], "uv": [385.7349873617636, 212.8428761723026], "predicted_camera_z": 3.2712776194003634, "mesh_first_depth": {"far": 3.2712776194003617, "near": 3.2185652320908598}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.023644208908081055}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.023644208908081055}, "raw_confidence": 0.8857248425483704, "pcl": {"state": "behind_hypothesis", "signed_error": 0.023644208908081055}, "bria_foreground": true},
+        "near": {"xy": [399, 201], "uv": [398.6427369247362, 201.37613799641352], "predicted_camera_z": 3.2437931384028307, "mesh_first_depth": {"far": null, "near": 3.2293229188003285}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.11167550086975098}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.11167550086975098}, "raw_confidence": 0.9325473308563232, "pcl": {"state": "behind_hypothesis", "signed_error": 0.11167550086975098}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0066.png", "angle": 324.34402331480953, "sector": 10, "layers": {
+        "far": {"xy": [378, 219], "uv": [377.84793504559144, 218.7557324210399], "predicted_camera_z": 3.2466366950823957, "mesh_first_depth": {"far": 3.2466366950823957, "near": 3.195273568421818}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.020941495895385742}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.020941495895385742}, "raw_confidence": 0.9283382296562195, "pcl": {"state": "behind_hypothesis", "signed_error": 0.020941495895385742}, "bria_foreground": true},
+        "near": {"xy": [391, 208], "uv": [391.1461501130031, 208.02039057763247], "predicted_camera_z": 3.2159524789567016, "mesh_first_depth": {"far": null, "near": 3.2030078061260285}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.11217260360717773}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.11217260360717773}, "raw_confidence": 0.8776307106018066, "pcl": {"state": "behind_hypothesis", "signed_error": 0.11217260360717773}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0067.png", "angle": 329.3305693797413, "sector": 10, "layers": {
+        "far": {"xy": [369, 224], "uv": [368.99511313331595, 224.25094779248622], "predicted_camera_z": 3.2240710484580477, "mesh_first_depth": {"far": 3.2240710484580464, "near": 3.2240710484580464}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.023975849151611328}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.023975849151611328}, "raw_confidence": 0.895073413848877, "pcl": {"state": "behind_hypothesis", "signed_error": 0.023975849151611328}, "bria_foreground": true},
+        "near": {"xy": [383, 214], "uv": [382.56749622037324, 214.29755955606763], "predicted_camera_z": 3.1900897313182104, "mesh_first_depth": {"far": null, "near": 3.176615783054902}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.10678529739379883}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.10678529739379883}, "raw_confidence": 0.8129924535751343, "pcl": {"state": "behind_hypothesis", "signed_error": 0.10678529739379883}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0068.png", "angle": 334.2725877045892, "sector": 11, "layers": {
+        "far": {"xy": [359, 229], "uv": [359.4331109090194, 229.141720644115], "predicted_camera_z": 3.2042538684335495, "mesh_first_depth": {"far": 3.204253868433549, "near": 3.204253868433549}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.0223085880279541}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.0223085880279541}, "raw_confidence": 0.8827705979347229, "pcl": {"state": "behind_hypothesis", "signed_error": 0.0223085880279541}, "bria_foreground": true},
+        "near": {"xy": [373, 220], "uv": [373.1481959211268, 219.9957427922161], "predicted_camera_z": 3.1669740948434804, "mesh_first_depth": {"far": null, "near": 3.1529181578475662}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08693218231201172}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08693218231201172}, "raw_confidence": 0.8202735781669617, "pcl": {"state": "behind_hypothesis", "signed_error": 0.08693218231201172}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0069.png", "angle": 340.8368681433242, "sector": 11, "layers": {
+        "far": {"xy": [346, 235], "uv": [345.65915380532203, 234.6824309212319], "predicted_camera_z": 3.182103227178552, "mesh_first_depth": {"far": 3.1821032271785508, "near": 3.1821032271785508}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.02102184295654297}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.02102184295654297}, "raw_confidence": 0.8389675617218018, "pcl": {"state": "behind_hypothesis", "signed_error": 0.02102184295654297}, "bria_foreground": true},
+        "near": {"xy": [359, 227], "uv": [359.3540398404446, 226.64262771122264], "predicted_camera_z": 3.1404370394442793, "mesh_first_depth": {"far": null, "near": 3.1263474023904876}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.09393787384033203}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.09393787384033203}, "raw_confidence": 0.6438588500022888, "pcl": {"state": "unknown", "signed_error": null}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0070.png", "angle": 345.57158935593736, "sector": 11, "layers": {
+        "far": {"xy": [335, 238], "uv": [335.07666980590875, 237.93969414440258], "predicted_camera_z": 3.1692298543209656, "mesh_first_depth": {"far": 3.1692298543209643, "near": 3.1692298543209643}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": 0.004598379135131836}, "rgb_filtered": {"state": "agrees", "signed_error": 0.004598379135131836}, "raw_confidence": 0.6535499095916748, "pcl": {"state": "agrees", "signed_error": 0.004598379135131836}, "bria_foreground": true},
+        "near": {"xy": [349, 231], "uv": [348.60341148753463, 230.70917079474168], "predicted_camera_z": 3.1244255741364224, "mesh_first_depth": {"far": null, "near": 3.1102974241941794}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08455872535705566}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08455872535705566}, "raw_confidence": 0.7508043646812439, "pcl": {"state": "behind_hypothesis", "signed_error": 0.08455872535705566}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0071.png", "angle": 350.34095543881466, "sector": 11, "layers": {
+        "far": {"xy": [324, 241], "uv": [323.9733741645317, 240.5501293278703], "predicted_camera_z": 3.1589945508468484, "mesh_first_depth": {"far": 3.1589945508468475, "near": 3.1589945508468475}, "mesh_visibility": {"far": "exposed", "near": "exposed"}, "raw": {"state": "agrees", "signed_error": -0.006650686264038086}, "rgb_filtered": {"state": "agrees", "signed_error": -0.006650686264038086}, "raw_confidence": 0.844647228717804, "pcl": {"state": "agrees", "signed_error": -0.006650686264038086}, "bria_foreground": true},
+        "near": {"xy": [337, 234], "uv": [337.1989973478266, 234.13331141205322], "predicted_camera_z": 3.111075566721416, "mesh_first_depth": {"far": null, "near": 3.0983965535226967}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.08814311027526855}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.08814311027526855}, "raw_confidence": 0.8641091585159302, "pcl": {"state": "behind_hypothesis", "signed_error": 0.08814311027526855}, "bria_foreground": true}
+      }
+    },
+    {"frame": "frame_0072.png", "angle": 355.15726792041926, "sector": 11, "layers": {
+        "far": {"xy": [312, 242], "uv": [312.4130511104264, 242.47111855369948], "predicted_camera_z": 3.151513152492902, "mesh_first_depth": {"far": 3.151513152492902, "near": 3.092078872667914}, "mesh_visibility": {"far": "exposed", "near": "occluded"}, "raw": {"state": "agrees", "signed_error": 0.004736900329589844}, "rgb_filtered": {"state": "agrees", "signed_error": 0.004736900329589844}, "raw_confidence": 0.7857605814933777, "pcl": {"state": "agrees", "signed_error": 0.004736900329589844}, "bria_foreground": true},
+        "near": {"xy": [325, 237], "uv": [325.20146045593214, 236.86399529460644], "predicted_camera_z": 3.100517914321266, "mesh_first_depth": {"far": null, "near": 3.0896196868231747}, "mesh_visibility": {"far": "no_mesh_hit", "near": "exposed"}, "raw": {"state": "behind_hypothesis", "signed_error": 0.09479451179504395}, "rgb_filtered": {"state": "behind_hypothesis", "signed_error": 0.09479451179504395}, "raw_confidence": 0.9063476324081421, "pcl": {"state": "behind_hypothesis", "signed_error": 0.09479451179504395}, "bria_foreground": true}
+      }
+    }
+  ]
+}

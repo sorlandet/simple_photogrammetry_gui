@@ -12,7 +12,7 @@
 ## Следующие шаги
 
 - [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) — Заблокировано: [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md).
-- [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — Для `Rim geometry` сравнить ближний и дальний слои луча `(185, 208)` кадра 12 по одним и тем же обучающим ракурсам. Проверить видимость и знак ошибки глубины для обеих гипотез. Отдельная запись другого диска всё ещё нужна перед изменением основной ветки Mesh.
+- [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — Зафиксировать сравнение направленного расхождения raw depth при тех же 0.02 с ошибкой RGB-переноса на всех 25 заранее размеченных треках 67 → 62 в отложенном секторе 300–350°. Отдельно сообщить лучи с одинаковыми слоями, пропуски и число сопоставимых пар. Не подбирать порог на кадрах 12 и 28. Перед изменением основной ветки Mesh нужна отдельная запись другого диска.
 - [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — Проверить следующее изменение fusion на неизменных depth maps и позах, с отложенными секторами.
 - [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Сравнить DA3 и OpenMVS на отложенных секторах с одним fusion, сохранив OpenMVS как контроль.
 
