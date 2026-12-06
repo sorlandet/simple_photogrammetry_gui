@@ -1,0 +1,494 @@
+{
+  "30": {
+    "training_views": 61,
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "groups": {
+      "bridge": {
+        "evaluated_rays": 130,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 63,
+            "conflict": 0,
+            "unknown": 67
+          },
+          "any": {
+            "clear": 1,
+            "metal": 86,
+            "conflict": 1,
+            "unknown": 42
+          },
+          "two": {
+            "clear": 0,
+            "metal": 87,
+            "conflict": 0,
+            "unknown": 43
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 87,
+            "conflict": 0,
+            "unknown": 43
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 2,
+            "metal": 116,
+            "conflict": 1,
+            "unknown": 11
+          },
+          "two": {
+            "clear": 0,
+            "metal": 117,
+            "conflict": 0,
+            "unknown": 13
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 117,
+            "conflict": 0,
+            "unknown": 13
+          }
+        }
+      },
+      "spokes": {
+        "evaluated_rays": 3346,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 2598,
+            "conflict": 0,
+            "unknown": 748
+          },
+          "any": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "two": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 1042,
+            "metal": 183,
+            "conflict": 8,
+            "unknown": 2113
+          },
+          "two": {
+            "clear": 317,
+            "metal": 191,
+            "conflict": 0,
+            "unknown": 2838
+          },
+          "disjoint": {
+            "clear": 252,
+            "metal": 191,
+            "conflict": 0,
+            "unknown": 2903
+          }
+        }
+      }
+    }
+  },
+  "new-sector": {
+    "training_views": 63,
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "groups": {
+      "bridge": {
+        "evaluated_rays": 300,
+        "fivefold": {
+          "direct": {
+            "clear": 5,
+            "metal": 208,
+            "conflict": 0,
+            "unknown": 87
+          },
+          "any": {
+            "clear": 15,
+            "metal": 179,
+            "conflict": 35,
+            "unknown": 71
+          },
+          "two": {
+            "clear": 1,
+            "metal": 201,
+            "conflict": 13,
+            "unknown": 85
+          },
+          "disjoint": {
+            "clear": 1,
+            "metal": 202,
+            "conflict": 12,
+            "unknown": 85
+          }
+        },
+        "new_strict_clear": 1,
+        "rgb_qualified_per_copy": [
+          5,
+          28,
+          4,
+          25,
+          3
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 0,
+            "metal": 283,
+            "conflict": 0,
+            "unknown": 17
+          },
+          "two": {
+            "clear": 0,
+            "metal": 283,
+            "conflict": 0,
+            "unknown": 17
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 283,
+            "conflict": 0,
+            "unknown": 17
+          }
+        }
+      },
+      "spokes": {
+        "evaluated_rays": 1456,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 930,
+            "conflict": 0,
+            "unknown": 526
+          },
+          "any": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "two": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 445,
+            "metal": 75,
+            "conflict": 5,
+            "unknown": 931
+          },
+          "two": {
+            "clear": 101,
+            "metal": 80,
+            "conflict": 0,
+            "unknown": 1275
+          },
+          "disjoint": {
+            "clear": 88,
+            "metal": 80,
+            "conflict": 0,
+            "unknown": 1288
+          }
+        }
+      }
+    }
+  },
+  "replay-100": {
+    "training_views": 63,
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "groups": {
+      "bridge": {
+        "evaluated_rays": 319,
+        "fivefold": {
+          "direct": {
+            "clear": 6,
+            "metal": 235,
+            "conflict": 1,
+            "unknown": 77
+          },
+          "any": {
+            "clear": 12,
+            "metal": 234,
+            "conflict": 28,
+            "unknown": 45
+          },
+          "two": {
+            "clear": 3,
+            "metal": 261,
+            "conflict": 1,
+            "unknown": 54
+          },
+          "disjoint": {
+            "clear": 3,
+            "metal": 261,
+            "conflict": 1,
+            "unknown": 54
+          }
+        },
+        "new_strict_clear": 3,
+        "rgb_qualified_per_copy": [
+          7,
+          15,
+          2,
+          14,
+          6
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 0,
+            "metal": 316,
+            "conflict": 0,
+            "unknown": 3
+          },
+          "two": {
+            "clear": 0,
+            "metal": 316,
+            "conflict": 0,
+            "unknown": 3
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 316,
+            "conflict": 0,
+            "unknown": 3
+          }
+        }
+      },
+      "spokes": {
+        "evaluated_rays": 1404,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 834,
+            "conflict": 0,
+            "unknown": 570
+          },
+          "any": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          },
+          "two": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 425,
+            "metal": 109,
+            "conflict": 4,
+            "unknown": 866
+          },
+          "two": {
+            "clear": 86,
+            "metal": 113,
+            "conflict": 0,
+            "unknown": 1205
+          },
+          "disjoint": {
+            "clear": 69,
+            "metal": 113,
+            "conflict": 0,
+            "unknown": 1222
+          }
+        }
+      }
+    }
+  },
+  "300": {
+    "training_views": 63,
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "groups": {
+      "bridge": {
+        "evaluated_rays": 83,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 30,
+            "conflict": 0,
+            "unknown": 53
+          },
+          "any": {
+            "clear": 0,
+            "metal": 51,
+            "conflict": 0,
+            "unknown": 32
+          },
+          "two": {
+            "clear": 0,
+            "metal": 51,
+            "conflict": 0,
+            "unknown": 32
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 51,
+            "conflict": 0,
+            "unknown": 32
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 0,
+            "metal": 52,
+            "conflict": 0,
+            "unknown": 31
+          },
+          "two": {
+            "clear": 0,
+            "metal": 52,
+            "conflict": 0,
+            "unknown": 31
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 52,
+            "conflict": 0,
+            "unknown": 31
+          }
+        }
+      },
+      "spokes": {
+        "evaluated_rays": 4297,
+        "fivefold": {
+          "direct": {
+            "clear": 0,
+            "metal": 2975,
+            "conflict": 0,
+            "unknown": 1322
+          },
+          "any": {
+            "clear": 0,
+            "metal": 4089,
+            "conflict": 0,
+            "unknown": 208
+          },
+          "two": {
+            "clear": 0,
+            "metal": 4089,
+            "conflict": 0,
+            "unknown": 208
+          },
+          "disjoint": {
+            "clear": 0,
+            "metal": 4089,
+            "conflict": 0,
+            "unknown": 208
+          }
+        },
+        "new_strict_clear": 0,
+        "rgb_qualified_per_copy": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half_pitch": {
+          "any": {
+            "clear": 1685,
+            "metal": 83,
+            "conflict": 10,
+            "unknown": 2519
+          },
+          "two": {
+            "clear": 561,
+            "metal": 93,
+            "conflict": 0,
+            "unknown": 3643
+          },
+          "disjoint": {
+            "clear": 495,
+            "metal": 93,
+            "conflict": 0,
+            "unknown": 3709
+          }
+        }
+      }
+    }
+  }
+}

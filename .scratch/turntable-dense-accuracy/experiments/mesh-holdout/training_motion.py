@@ -82,13 +82,16 @@ def track_path(images, xy):
     return end, valid
 
 
-def comparable_rays(rays):
-    groups = {"bridge": rays["openings_1"][:, 2:5],
-              "spokes": np.concatenate([rays[f"spokes_{i}"][:, 2:5] for i in (1, 2, 3)])}
+def comparable_rays(rays, *, radius=(.33, .45)):
+    if "bridge_xyz" in rays:
+        groups = {"bridge": rays["bridge_xyz"], "spokes": rays["spokes_xyz"]}
+    else:
+        groups = {"bridge": rays["openings_1"][:, 2:5],
+                  "spokes": np.concatenate([rays[f"spokes_{i}"][:, 2:5] for i in (1, 2, 3)])}
     for label, xyz in groups.items():
-        radius = np.linalg.norm(xyz[:, :2], axis=1)
+        radial = np.linalg.norm(xyz[:, :2], axis=1)
         axial = xyz[:, 2]
-        keep = (radius >= .33) & (radius <= .45) & (axial >= FACE_BAND[0]) & (axial <= FACE_BAND[1])
+        keep = (radial >= radius[0]) & (radial <= radius[1]) & (axial >= FACE_BAND[0]) & (axial <= FACE_BAND[1])
         groups[label] = xyz[keep]
     return groups
 

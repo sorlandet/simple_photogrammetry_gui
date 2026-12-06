@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** На тренировочных парах сравнить обычное окно проверки глубины с окном, которое берёт RGB только с одной стороны кромки. Проверить, различает ли оно ложные глубины перемычки и настоящую спицу до PCL.
+**Next:** Сравнить текущий RGB-фильтр с межракурсными голосами существующих BRIA-масок на замороженных картах глубины. Отдельно измерить конфликты с глубиной и сохранность кромки спицы.
 
 **Type:** research
 
@@ -666,4 +666,97 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/score_edges.py" \
   "baseline=$run_dir/tsdf.ply" "directional=$candidate_dir/directional/tsdf.ply" \
   "directional-random=$candidate_dir/directional-random/tsdf.ply" \
   "strip=$candidate_dir/strip/tsdf.ply" "strip-random=$candidate_dir/strip-random/tsdf.ply"
+```
+
+### One-sided RGB windows for ranking frozen depth hypotheses
+
+For the first and repeat 100–150° runs, located the exact PCL-confirmed depth pixels supporting the bridge and radial/axial-matched spoke controls. Kept cameras, depths and OpenMVS normals frozen. This is a diagnostic on existing candidates, not a new OpenMVS run. The 9 × 9 source patch is warped into the target using the local plane from the packed depth-map normal. Compared the saved depth and counter-hypotheses at ±0.06 scene units using uniform zero-mean NCC. Excluded pairs with a closer observed target depth that could occlude the tested point.
+
+The one-sided mask stays in the four-connected region of the center pixel without crossing Canny edges in the source or any of the three warped target patches. All depth hypotheses use the same mask. A center on a contour, fewer than 24 retained samples, or insufficient texture leaves the masked score unavailable. The count-matched control uses the same number of pixels closest to the patch center without conditioning their placement on edges. All reported comparisons use the same source pixels with at least two target pairs scored by all three methods.
+
+Compared the actual neighbor IDs stored by OpenMVS with an exploratory 30–60° set outside those neighbor lists. Both use training photos only. The wider pairs still share source imagery and overlap the angles used by PCL for corroboration. AUC here is a ranking score on the chosen bridge and spoke samples, with 0.5 indicating no ranking advantage.
+
+| Target pairs | Run | Common bridge / spoke pixels | NCC AUC, full / count-matched / one-sided | Depth-margin AUC, full / count-matched / one-sided |
+| --- | --- | ---: | --- | --- |
+| OpenMVS neighbors | Original | 712 / 3,023 | 0.712 / 0.666 / 0.620 | 0.388 / 0.411 / 0.544 |
+| OpenMVS neighbors | Repeat | 670 / 2,341 | 0.689 / 0.649 / 0.560 | 0.371 / 0.410 / 0.454 |
+| 30–60° non-neighbors | Original | 235 / 1,830 | 0.749 / 0.745 / 0.783 | 0.503 / 0.541 / 0.605 |
+| 30–60° non-neighbors | Repeat | 206 / 1,452 | 0.798 / 0.802 / 0.821 | 0.533 / 0.552 / 0.654 |
+
+The depth margin is saved-depth NCC minus the better shifted-depth NCC. On native neighbors, the one-sided window made its raw NCC less discriminative. On 30–60° pairs, it improved both rankings in both runs, but only 235 of 2,327 and 206 of 2,402 bridge source pixels supplied a matched comparison. A margin threshold set to retain about 95% of eligible spokes in the original run retained 1,354 of 1,452 eligible repeat spoke pixels (93.3%). It rejected 43 of 206 eligible repeat bridge pixels, only 1.8% of all repeat bridge source pixels. These are input pixels from one recording, not counts of cleared mesh rays. The cross-run check still reuses the same held-out region and photos. Keep the signal experimental and test coverage on a different sector before promoting it. [Full scores and threshold-transfer check](../experiments/mesh-holdout/one-sided-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/one_sided_patch.py" \
+  "$project_dir" "$run_dir" "$run_dir/frame-28-rays.npz" \
+  --pairs angular --sample-scores "$run_dir/one-sided-scores.npz"
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+Use `--pairs native` to score the OpenMVS neighbor lists. For threshold transfer, take the original run's 5th percentile of the spoke margin and count scores below it in the repeat arrays. Array axes in the NPZ are source pixels, window modes, and score features.
+
+### Cross-sector transfer of one-sided patch scores
+
+Reused the frozen RGB-filtered DMaps, PCL-confirmed inputs and TSDF surfaces for `[30°, 80°)` and `[300°, 350°)`. Sampled the first hit in every labeled opening and spoke polygon on the three evaluation frames in each fold, then projected those XYZ points back to actual PCL-confirmed training samples. Deduplicated source pixels within each frame. Neither evaluation sector contributed frames to its own depth maps or patch comparisons. Scored only 30–60° training pairs that were not native stereo neighbors. The first 100–150° run supplied all thresholds, with no tuning on these two folds. Unscored source pixels do not count as rejected.
+
+| Evaluation sector | Radial band | Bridge source pixels scored / all | One-sided margin rejected bridge / all | One-sided margin rejected metal / scored |
+| --- | --- | ---: | ---: | ---: |
+| 30–80° | 0.33–0.45 | 69 / 333 | 6 / 333 | 188 / 1,889 |
+| 300–350° | 0.33–0.45 | 1 / 17 | 0 / 17 | 165 / 1,700 |
+| 30–80° | 0.33–0.65 | 103 / 507 | 9 / 507 | 310 / 2,562 |
+| 300–350° | 0.33–0.65 | 28 / 121 | 14 / 121 | 567 / 3,276 |
+
+In the broader, previously used spoke band, one-sided **NCC** ranked the annotated samples better than the full window in both folds (AUC 0.657 → 0.722 and 0.673 → 0.728). The one-sided **depth margin** improved in 30–80° (0.537 → 0.617) and did not improve in 300–350° (0.730 → 0.721). The narrower 300–350° test has only one scored bridge source pixel and cannot support a ranking claim. In the broader band, the fixed margin rejected 12.1% and 17.3% of the scored metal controls instead of the roughly 5% used to calibrate it. These are patch rankings and source-pixel classifications on one SSR video, not a change measured on the mesh. Do not promote the patch score to a rejection filter. [Coverage, rankings and transfer counts](../experiments/mesh-holdout/cross-sector-patch-results.json)
+
+Reproduce by arranging the relevant frozen `rgb/`, `pcl.ply`, and `pcl.json` in a run directory and passing that fold's cleaned TSDF and annotation file. Also run with the default radial band for the narrow comparison.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/cross_sector_patch.py" \
+  "$project_dir" "$run_dir" "$cleaned_tsdf" "$sector_annotations" \
+  "$experiment/one-sided-results.json" "$new_output_dir" --radius .33 .65
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+### Fivefold symmetry as negative opening evidence
+
+Tested existing TSDF first-hit rays in the spoke band `r=0.33–0.65`, `z=0.02–0.23`. Kept the axis, poses, RGB evidence, PCL depths, and meshes fixed. Rotated each XYZ by 0°, 72°, 144°, 216°, and 288° about the saved wheel axis, preserving height. The 100–150° runs use frame 28's dominant opening and its labeled spoke controls. The 30–80° and 300–350° runs use all their labeled opening and spoke polygons. Evidence is computed only from each fold's training cameras. No surface was added or removed.
+
+A copy has background evidence when an eroded RGB-confirmed background patch covers it in two nonadjacent 30° camera sectors. A copy has surface evidence when its camera depth agrees with a PCL-confirmed depth to 0.02 scene units in two nonadjacent sectors. The strict symmetry rule needs two different physical copies with distinct, nonoverlapping pairs of camera sectors. Separated surface evidence at any equivalent copy makes a background decision a conflict. A ray with neither signal remains unknown. PCL agreement is not a material label, and the folds share the same recording. A 36° half-pitch shift tests whether the result depends on rotating to the right part of the fivefold pattern.
+
+| Run | Bridge rays in band | Direct clear | Any-copy clear | Strict clear / conflict / surface / unknown | New strict clear | Strict clears on spoke controls |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 30–80° | 130 | 0 | 1 | 0 / 0 / 87 / 43 | 0 | 0 / 3,346 |
+| 100–150°, first | 300 | 5 | 15 | 1 / 12 / 202 / 85 | 1 | 0 / 1,456 |
+| 100–150°, repeat | 319 | 6 | 12 | 3 / 1 / 261 / 54 | 3 | 0 / 1,404 |
+| 300–350° | 83 | 0 | 0 | 0 / 0 / 51 / 32 | 0 | 0 / 4,297 |
+
+The 36° offset falsely yielded strict clears on 252, 88, 69, and 495 labeled spoke rays, respectively. Correct 72° copies preserve the material pattern in these sampled areas, but the strong rule finds only four additional uncontested first hits in annotated windows across the four runs. Many false surfaces instead acquire corroborating PCL depths. Do not promote symmetry to a carving rule with the current RGB masks. Check the upper bound using more complete manually labeled background in some training frames while continuing to exclude the held-out RGB. [Per-run evidence and controls](../experiments/mesh-holdout/symmetry-opening-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/symmetry_openings.py" \
+  "$project_dir" "$run_dir" "$evaluation_rays_npz"
+PYTHONPATH=python python3 -m unittest discover -s "$experiment"
+```
+
+Use `opening_rays.py` for the frame-28 evaluation rays or the NPZ exported by the cross-sector score for the archived folds. The run directory must supply the matching `rgb/`, `pcl.ply`, and `pcl.json`.
+
+### What the existing masks already know about openings
+
+No new labels were drawn. Scored BRIA's native binary masks, the OpenMVS ignore mask, and geometry-clipped BRIA masks using the existing annotated frames. The geometry envelope was refit inside each training split and applied only as a mask intersection. Camera poses, RGB evidence and all depth maps remained frozen. At 640 × 360 a BRIA or rim pixel counts as background only if its native area is entirely clear. The OpenMVS mask uses the experiment's nearest-neighbor ignore grid.
+
+| Held-out sector | Opening pixels in existing labels | BRIA background | OpenMVS background | Rim-fit background |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° | 1,568 | 1,389 | 1,389 | 1,389 |
+| 100–150° | 3,686 | 3,290 | 3,290 | 3,290 |
+| 300–350° | 2,339 | 1,779 | 1,793 | 1,779 |
+
+None of these masks label any of the 11,677 marked spoke-interior pixels as background. On the 100–150° sector, none labels any of the 1,905 already marked edges as background. On frame 28 all three masks mark all 1,689 labeled opening pixels as clear. Mask performance outside those annotated patches is unknown. The rim intersection does not add information about the internal windows on these samples.
+
+Substituted the training mask's background for RGB-texture confirmation in the same symmetric, per-ray diagnostic. Kept the 3 × 3 erosion and the disjoint-sector/PCL criteria. The baseline RGB score matched the previous audit exactly. Without the additional RGB texture requirement, the same strict rule found 213 uncontested opening hits with BRIA compared with 4 in the RGB baseline across the four runs. In the two frame-28 runs BRIA found 86 and 57 uncontested hits, while 211 and 257 hits still had conflicting PCL surface support. Direct BRIA without equivalent copies found 90 and 75 uncontested hits, so most of this gain comes from the mask cue, not the symmetry rule. Strict BRIA did not mark any sampled metal ray as clear, while strict OpenMVS masks marked one such ray in the repeat. These are candidate classifications, not measurements on an edited mesh.
+
+This does not require hand-labeling more frames. The practical next experiment is to add cross-view mask votes while preserving RGB and PCL evidence separately, and evaluate the effect on openings and the narrow metal edges. Do not treat a reference image's segmentation as proof of empty space in every other view. [Mask coverage and vote counts](../experiments/mesh-holdout/mask-evidence-results.json)
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$experiment/mask_evidence.py" \
+  "$project_dir" "$run_dir" "$evaluation_rays_npz" "$sector_annotations"
+# For the 100–150° run, also pass --edge-labels "$suite/ssr-5-holdout-100-edge-labels.json".
 ```

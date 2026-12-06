@@ -1,0 +1,340 @@
+{
+  "new-sector": {
+    "native": {
+      "counts": {
+        "bridge": {
+          "source_pixels": 2327,
+          "potential_pairs": 11635,
+          "visible_pairs": 11431,
+          "full_scored_pairs": 10822,
+          "common_pairs": 2417,
+          "common_source_pixels": 712
+        },
+        "spokes": {
+          "source_pixels": 5503,
+          "potential_pairs": 27387,
+          "visible_pairs": 26542,
+          "full_scored_pairs": 24234,
+          "common_pairs": 12026,
+          "common_source_pixels": 3023
+        }
+      },
+      "metrics": {
+        "full": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.7121511297282631,
+            "spoke_median": 0.9525092002149128,
+            "bridge_median": 0.892714085724023,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.7516095141330313,
+            "bridge_rejected_fraction_at_cutoff": 0.14606741573033707
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.3876483476864637,
+            "spoke_median": 0.003381340085116369,
+            "bridge_median": 0.028616941524146566,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.03556022797567927,
+            "bridge_rejected_fraction_at_cutoff": 0.10674157303370786
+          }
+        },
+        "count_matched": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.6655774827446506,
+            "spoke_median": 0.9496553632021397,
+            "bridge_median": 0.9045519387362623,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.7217763723534341,
+            "bridge_rejected_fraction_at_cutoff": 0.07865168539325842
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.4110801272640096,
+            "spoke_median": 0.0020033366237974803,
+            "bridge_median": 0.020283248230763273,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.043068297847742555,
+            "bridge_rejected_fraction_at_cutoff": 0.08707865168539326
+          }
+        },
+        "one_side": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.6198605633959866,
+            "spoke_median": 0.926766789183174,
+            "bridge_median": 0.8981191538049305,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.6572248973538449,
+            "bridge_rejected_fraction_at_cutoff": 0.06601123595505617
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.5441869822001361,
+            "spoke_median": -0.0017310615040453392,
+            "bridge_median": -0.0040362056917310485,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.04590351041848342,
+            "bridge_rejected_fraction_at_cutoff": 0.10252808988764045
+          }
+        }
+      },
+      "pair_mode": "native"
+    },
+    "angular": {
+      "pair_mode": "angular",
+      "counts": {
+        "bridge": {
+          "source_pixels": 2327,
+          "potential_pairs": 27522,
+          "visible_pairs": 26007,
+          "full_scored_pairs": 20313,
+          "common_pairs": 966,
+          "common_source_pixels": 235
+        },
+        "spokes": {
+          "source_pixels": 5503,
+          "potential_pairs": 59779,
+          "visible_pairs": 52174,
+          "full_scored_pairs": 42351,
+          "common_pairs": 8240,
+          "common_source_pixels": 1830
+        }
+      },
+      "metrics": {
+        "full": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.749210556911987,
+            "spoke_median": 0.7831996828683019,
+            "bridge_median": 0.44698825962512945,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.1036343267777891,
+            "bridge_rejected_fraction_at_cutoff": 0.11914893617021277
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.503297291012673,
+            "spoke_median": 0.0008756649517627779,
+            "bridge_median": -0.036655655431919565,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.4290325963191214,
+            "bridge_rejected_fraction_at_cutoff": 0.09361702127659574
+          }
+        },
+        "count_matched": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.7450947564236716,
+            "spoke_median": 0.8024676941518685,
+            "bridge_median": 0.43425684809871573,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.1407407767226273,
+            "bridge_rejected_fraction_at_cutoff": 0.17446808510638298
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.5409045459830252,
+            "spoke_median": -0.0022599879174611537,
+            "bridge_median": -0.07146294302387435,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.4534395044806298,
+            "bridge_rejected_fraction_at_cutoff": 0.13617021276595745
+          }
+        },
+        "one_side": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.7831112661318451,
+            "spoke_median": 0.810805503058126,
+            "bridge_median": 0.29011831889878237,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.1918163026924315,
+            "bridge_rejected_fraction_at_cutoff": 0.2127659574468085
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.6050459248924543,
+            "spoke_median": -0.008647679603517311,
+            "bridge_median": -0.1006896212913917,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.4270280921614708,
+            "bridge_rejected_fraction_at_cutoff": 0.23404255319148937
+          }
+        }
+      }
+    }
+  },
+  "replay-100": {
+    "native": {
+      "counts": {
+        "bridge": {
+          "source_pixels": 2402,
+          "potential_pairs": 12010,
+          "visible_pairs": 11828,
+          "full_scored_pairs": 10832,
+          "common_pairs": 2267,
+          "common_source_pixels": 670
+        },
+        "spokes": {
+          "source_pixels": 4371,
+          "potential_pairs": 21729,
+          "visible_pairs": 21137,
+          "full_scored_pairs": 18927,
+          "common_pairs": 9357,
+          "common_source_pixels": 2341
+        }
+      },
+      "metrics": {
+        "full": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.6887648472715449,
+            "spoke_median": 0.9537401973648402,
+            "bridge_median": 0.9144826378561868,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.7411144249941761,
+            "bridge_rejected_fraction_at_cutoff": 0.12985074626865672
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.371486862993873,
+            "spoke_median": 0.003045068750032409,
+            "bridge_median": 0.028827112980173458,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.03654140235928638,
+            "bridge_rejected_fraction_at_cutoff": 0.07761194029850746
+          }
+        },
+        "count_matched": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.6493767811944124,
+            "spoke_median": 0.9504010269133708,
+            "bridge_median": 0.9186259893707338,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.7165107139173461,
+            "bridge_rejected_fraction_at_cutoff": 0.08656716417910448
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.4095640974962862,
+            "spoke_median": 0.0014199169497840503,
+            "bridge_median": 0.014368594821311448,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.04370571524209553,
+            "bridge_rejected_fraction_at_cutoff": 0.07164179104477612
+          }
+        },
+        "one_side": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.5599762826193679,
+            "spoke_median": 0.928873565057381,
+            "bridge_median": 0.9144373735619926,
+            "within_run_cutoff_for_95pct_spoke_retention": 0.606415104277676,
+            "bridge_rejected_fraction_at_cutoff": 0.050746268656716415
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.45363188330028625,
+            "spoke_median": -0.0030201944760259725,
+            "bridge_median": 0.0004405527361663053,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.06072050289970854,
+            "bridge_rejected_fraction_at_cutoff": 0.08358208955223881
+          }
+        }
+      },
+      "pair_mode": "native"
+    },
+    "angular": {
+      "pair_mode": "angular",
+      "counts": {
+        "bridge": {
+          "source_pixels": 2402,
+          "potential_pairs": 28735,
+          "visible_pairs": 27261,
+          "full_scored_pairs": 21273,
+          "common_pairs": 852,
+          "common_source_pixels": 206
+        },
+        "spokes": {
+          "source_pixels": 4371,
+          "potential_pairs": 47221,
+          "visible_pairs": 42979,
+          "full_scored_pairs": 33437,
+          "common_pairs": 6698,
+          "common_source_pixels": 1452
+        }
+      },
+      "metrics": {
+        "full": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.7982361122255208,
+            "spoke_median": 0.8087629453755895,
+            "bridge_median": 0.2594117081626398,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.31666494483426433,
+            "bridge_rejected_fraction_at_cutoff": 0.11165048543689321
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.5332250127042714,
+            "spoke_median": -0.004700648097962133,
+            "bridge_median": -0.0547301073605513,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.46983791234316175,
+            "bridge_rejected_fraction_at_cutoff": 0.07281553398058252
+          }
+        },
+        "count_matched": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.801699697772072,
+            "spoke_median": 0.8320456763062454,
+            "bridge_median": 0.16252470217269666,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.37851198306942907,
+            "bridge_rejected_fraction_at_cutoff": 0.1262135922330097
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.5521644066436653,
+            "spoke_median": -0.009119296240875041,
+            "bridge_median": -0.09495763509347337,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.5334054927992512,
+            "bridge_rejected_fraction_at_cutoff": 0.11650485436893204
+          }
+        },
+        "one_side": {
+          "ncc": {
+            "auc_spoke_over_bridge": 0.8208931771376609,
+            "spoke_median": 0.8292234323993118,
+            "bridge_median": 0.09890915890801308,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.4469224845749968,
+            "bridge_rejected_fraction_at_cutoff": 0.14563106796116504
+          },
+          "margin": {
+            "auc_spoke_over_bridge": 0.6539891411912595,
+            "spoke_median": -0.01801335731477899,
+            "bridge_median": -0.15438101331853404,
+            "within_run_cutoff_for_95pct_spoke_retention": -0.4972628591180319,
+            "bridge_rejected_fraction_at_cutoff": 0.16990291262135923
+          }
+        }
+      }
+    }
+  },
+  "angular_transfer_first_to_repeat": {
+    "full": {
+      "ncc": {
+        "threshold": -0.1036343267777891,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1326,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 54
+      },
+      "margin": {
+        "threshold": -0.4290325963191214,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1363,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 23
+      }
+    },
+    "count_matched": {
+      "ncc": {
+        "threshold": -0.1407407767226273,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1327,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 56
+      },
+      "margin": {
+        "threshold": -0.4534395044806298,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1351,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 32
+      }
+    },
+    "one_side": {
+      "ncc": {
+        "threshold": -0.1918163026924315,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1336,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 63
+      },
+      "margin": {
+        "threshold": -0.4270280921614708,
+        "repeat_spoke_eligible": 1452,
+        "repeat_spoke_kept": 1354,
+        "repeat_bridge_eligible": 206,
+        "repeat_bridge_rejected": 43
+      }
+    }
+  }
+}

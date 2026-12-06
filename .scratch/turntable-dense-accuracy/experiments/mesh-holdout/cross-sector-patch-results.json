@@ -1,0 +1,786 @@
+{
+  "30-45": {
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "evaluation_frame_count": 3,
+    "evaluation_rays_before_band": {
+      "bridge": {
+        "marked": 1568,
+        "first_hits": 130
+      },
+      "spokes": {
+        "marked": 3644,
+        "first_hits": 3607
+      }
+    },
+    "pair_mode": "angular",
+    "counts": {
+      "bridge": {
+        "source_pixels": 333,
+        "potential_pairs": 4020,
+        "visible_pairs": 4019,
+        "full_scored_pairs": 3076,
+        "common_pairs": 319,
+        "common_source_pixels": 69
+      },
+      "spokes": {
+        "source_pixels": 8849,
+        "potential_pairs": 98351,
+        "visible_pairs": 91149,
+        "full_scored_pairs": 79072,
+        "common_pairs": 9104,
+        "common_source_pixels": 1889
+      }
+    },
+    "metrics": {
+      "full": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.7694355574991752,
+          "spoke_median": 0.83440453088119,
+          "bridge_median": 0.3232927627776782,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.5656954934278885,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.5990824069172401,
+          "spoke_median": -0.0034811886916222834,
+          "bridge_median": -0.12091040283485599,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.9204690059280848,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.777997713689476,
+          "spoke_median": 0.8424738231089256,
+          "bridge_median": 0.24407690503889118,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.6094800013160349,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.6260271134946026,
+          "spoke_median": -0.003807334612307256,
+          "bridge_median": -0.17114778829039595,
+          "within_run_cutoff_for_95pct_spoke_retention": -1.107446044409755,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.814156712009268,
+          "spoke_median": 0.8296857042134956,
+          "bridge_median": 0.24603055012599767,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.42231577745001747,
+          "bridge_rejected_fraction_at_cutoff": 0.057971014492753624
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.6651552466223214,
+          "spoke_median": -0.02213399176884734,
+          "bridge_median": -0.1391976708421176,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.7522737707417967,
+          "bridge_rejected_fraction_at_cutoff": 0.014492753623188406
+        }
+      }
+    },
+    "frozen_threshold": {
+      "full": {
+        "ncc": {
+          "threshold": -0.1036343267777891,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 14,
+            "scored_kept": 55
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 194,
+            "scored_kept": 1695
+          }
+        },
+        "margin": {
+          "threshold": -0.4290325963191214,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 7,
+            "scored_kept": 62
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 246,
+            "scored_kept": 1643
+          }
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "threshold": -0.1407407767226273,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 17,
+            "scored_kept": 52
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 198,
+            "scored_kept": 1691
+          }
+        },
+        "margin": {
+          "threshold": -0.4534395044806298,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 8,
+            "scored_kept": 61
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 222,
+            "scored_kept": 1667
+          }
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "threshold": -0.1918163026924315,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 14,
+            "scored_kept": 55
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 155,
+            "scored_kept": 1734
+          }
+        },
+        "margin": {
+          "threshold": -0.4270280921614708,
+          "bridge": {
+            "all": 333,
+            "scored": 69,
+            "unscored": 264,
+            "rejected": 6,
+            "scored_kept": 63
+          },
+          "spokes": {
+            "all": 8849,
+            "scored": 1889,
+            "unscored": 6960,
+            "rejected": 188,
+            "scored_kept": 1701
+          }
+        }
+      }
+    }
+  },
+  "30-65": {
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "evaluation_frame_count": 3,
+    "evaluation_rays_before_band": {
+      "bridge": {
+        "marked": 1568,
+        "first_hits": 130
+      },
+      "spokes": {
+        "marked": 3644,
+        "first_hits": 3607
+      }
+    },
+    "pair_mode": "angular",
+    "counts": {
+      "bridge": {
+        "source_pixels": 507,
+        "potential_pairs": 6143,
+        "visible_pairs": 6141,
+        "full_scored_pairs": 4865,
+        "common_pairs": 472,
+        "common_source_pixels": 103
+      },
+      "spokes": {
+        "source_pixels": 23418,
+        "potential_pairs": 247743,
+        "visible_pairs": 231098,
+        "full_scored_pairs": 212412,
+        "common_pairs": 11799,
+        "common_source_pixels": 2562
+      }
+    },
+    "metrics": {
+      "full": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.6566850837103901,
+          "spoke_median": 0.7062317939855693,
+          "bridge_median": 0.41841441483902575,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.516451028356068,
+          "bridge_rejected_fraction_at_cutoff": 0.009708737864077669
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.5373684090857416,
+          "spoke_median": -0.004188007189123322,
+          "bridge_median": -0.08413506382502514,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8757361742462073,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.667852784914698,
+          "spoke_median": 0.7663339812679936,
+          "bridge_median": 0.43958138845782824,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.572310720874132,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.5542999628627513,
+          "spoke_median": -0.004581955318284453,
+          "bridge_median": -0.12999669583906648,
+          "within_run_cutoff_for_95pct_spoke_retention": -1.049638220147656,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.7217396906239816,
+          "spoke_median": 0.7765580245844723,
+          "bridge_median": 0.38080223389548584,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.48201286261926124,
+          "bridge_rejected_fraction_at_cutoff": 0.038834951456310676
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.6171907566145988,
+          "spoke_median": -0.023158250163647948,
+          "bridge_median": -0.13796383011966565,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8190993867211136,
+          "bridge_rejected_fraction_at_cutoff": 0.02912621359223301
+        }
+      }
+    },
+    "frozen_threshold": {
+      "full": {
+        "ncc": {
+          "threshold": -0.1036343267777891,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 14,
+            "scored_kept": 89
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 290,
+            "scored_kept": 2272
+          }
+        },
+        "margin": {
+          "threshold": -0.4290325963191214,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 9,
+            "scored_kept": 94
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 341,
+            "scored_kept": 2221
+          }
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "threshold": -0.1407407767226273,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 18,
+            "scored_kept": 85
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 311,
+            "scored_kept": 2251
+          }
+        },
+        "margin": {
+          "threshold": -0.4534395044806298,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 11,
+            "scored_kept": 92
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 336,
+            "scored_kept": 2226
+          }
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "threshold": -0.1918163026924315,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 17,
+            "scored_kept": 86
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 255,
+            "scored_kept": 2307
+          }
+        },
+        "margin": {
+          "threshold": -0.4270280921614708,
+          "bridge": {
+            "all": 507,
+            "scored": 103,
+            "unscored": 404,
+            "rejected": 9,
+            "scored_kept": 94
+          },
+          "spokes": {
+            "all": 23418,
+            "scored": 2562,
+            "unscored": 20856,
+            "rejected": 310,
+            "scored_kept": 2252
+          }
+        }
+      }
+    }
+  },
+  "300-45": {
+    "radius": [
+      0.33,
+      0.45
+    ],
+    "evaluation_frame_count": 3,
+    "evaluation_rays_before_band": {
+      "bridge": {
+        "marked": 2339,
+        "first_hits": 100
+      },
+      "spokes": {
+        "marked": 4535,
+        "first_hits": 4428
+      }
+    },
+    "pair_mode": "angular",
+    "counts": {
+      "bridge": {
+        "source_pixels": 17,
+        "potential_pairs": 148,
+        "visible_pairs": 112,
+        "full_scored_pairs": 97,
+        "common_pairs": 4,
+        "common_source_pixels": 1
+      },
+      "spokes": {
+        "source_pixels": 8411,
+        "potential_pairs": 91766,
+        "visible_pairs": 84881,
+        "full_scored_pairs": 74678,
+        "common_pairs": 8176,
+        "common_source_pixels": 1700
+      }
+    },
+    "metrics": {
+      "full": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.4676470588235294,
+          "spoke_median": 0.6982669285998686,
+          "bridge_median": 0.7380474375780199,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.3920207718785639,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.04,
+          "spoke_median": -0.019489688147780307,
+          "bridge_median": 0.27566694280351023,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8268755061230618,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.5070588235294118,
+          "spoke_median": 0.7651541211881373,
+          "bridge_median": 0.7612363479216502,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.42709645299274407,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.09117647058823529,
+          "spoke_median": -0.012308384379308597,
+          "bridge_median": 0.11613329503785663,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8095212091718211,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.3123529411764706,
+          "spoke_median": 0.790656475903624,
+          "bridge_median": 0.8760901735562135,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.43138704509615267,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.001176470588235294,
+          "spoke_median": -0.021222539512398053,
+          "bridge_median": 0.6439075783981334,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.6498782670932867,
+          "bridge_rejected_fraction_at_cutoff": 0.0
+        }
+      }
+    },
+    "frozen_threshold": {
+      "full": {
+        "ncc": {
+          "threshold": -0.1036343267777891,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 204,
+            "scored_kept": 1496
+          }
+        },
+        "margin": {
+          "threshold": -0.4290325963191214,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 238,
+            "scored_kept": 1462
+          }
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "threshold": -0.1407407767226273,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 180,
+            "scored_kept": 1520
+          }
+        },
+        "margin": {
+          "threshold": -0.4534395044806298,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 185,
+            "scored_kept": 1515
+          }
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "threshold": -0.1918163026924315,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 145,
+            "scored_kept": 1555
+          }
+        },
+        "margin": {
+          "threshold": -0.4270280921614708,
+          "bridge": {
+            "all": 17,
+            "scored": 1,
+            "unscored": 16,
+            "rejected": 0,
+            "scored_kept": 1
+          },
+          "spokes": {
+            "all": 8411,
+            "scored": 1700,
+            "unscored": 6711,
+            "rejected": 165,
+            "scored_kept": 1535
+          }
+        }
+      }
+    }
+  },
+  "300-65": {
+    "radius": [
+      0.33,
+      0.65
+    ],
+    "evaluation_frame_count": 3,
+    "evaluation_rays_before_band": {
+      "bridge": {
+        "marked": 2339,
+        "first_hits": 100
+      },
+      "spokes": {
+        "marked": 4535,
+        "first_hits": 4428
+      }
+    },
+    "pair_mode": "angular",
+    "counts": {
+      "bridge": {
+        "source_pixels": 121,
+        "potential_pairs": 1349,
+        "visible_pairs": 1263,
+        "full_scored_pairs": 858,
+        "common_pairs": 86,
+        "common_source_pixels": 28
+      },
+      "spokes": {
+        "source_pixels": 25937,
+        "potential_pairs": 277388,
+        "visible_pairs": 261771,
+        "full_scored_pairs": 235911,
+        "common_pairs": 14512,
+        "common_source_pixels": 3276
+      }
+    },
+    "metrics": {
+      "full": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.673469387755102,
+          "spoke_median": 0.4564173970716926,
+          "bridge_median": 0.09431581321383889,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.5118545824295557,
+          "bridge_rejected_fraction_at_cutoff": 0.14285714285714285
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.7296354439211582,
+          "spoke_median": -0.056059136665210695,
+          "bridge_median": -0.2917896224126851,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8290466048168961,
+          "bridge_rejected_fraction_at_cutoff": 0.32142857142857145
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.6794435723007152,
+          "spoke_median": 0.507991347813882,
+          "bridge_median": 0.04160790738837554,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.5692086107418891,
+          "bridge_rejected_fraction_at_cutoff": 0.07142857142857142
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.7326116343973487,
+          "spoke_median": -0.052576773471140315,
+          "bridge_median": -0.29717476391341335,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.8895610052456617,
+          "bridge_rejected_fraction_at_cutoff": 0.21428571428571427
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "auc_spoke_over_bridge": 0.7279020582592011,
+          "spoke_median": 0.5556571480271189,
+          "bridge_median": 0.02168377346849993,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.5957401317828581,
+          "bridge_rejected_fraction_at_cutoff": 0.07142857142857142
+        },
+        "margin": {
+          "auc_spoke_over_bridge": 0.7212192569335426,
+          "spoke_median": -0.05924077007580851,
+          "bridge_median": -0.41980094056086237,
+          "within_run_cutoff_for_95pct_spoke_retention": -0.81775322134618,
+          "bridge_rejected_fraction_at_cutoff": 0.03571428571428571
+        }
+      }
+    },
+    "frozen_threshold": {
+      "full": {
+        "ncc": {
+          "threshold": -0.1036343267777891,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 11,
+            "scored_kept": 17
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 598,
+            "scored_kept": 2678
+          }
+        },
+        "margin": {
+          "threshold": -0.4290325963191214,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 13,
+            "scored_kept": 15
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 568,
+            "scored_kept": 2708
+          }
+        }
+      },
+      "count_matched": {
+        "ncc": {
+          "threshold": -0.1407407767226273,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 11,
+            "scored_kept": 17
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 607,
+            "scored_kept": 2669
+          }
+        },
+        "margin": {
+          "threshold": -0.4534395044806298,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 12,
+            "scored_kept": 16
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 565,
+            "scored_kept": 2711
+          }
+        }
+      },
+      "one_side": {
+        "ncc": {
+          "threshold": -0.1918163026924315,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 10,
+            "scored_kept": 18
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 528,
+            "scored_kept": 2748
+          }
+        },
+        "margin": {
+          "threshold": -0.4270280921614708,
+          "bridge": {
+            "all": 121,
+            "scored": 28,
+            "unscored": 93,
+            "rejected": 14,
+            "scored_kept": 14
+          },
+          "spokes": {
+            "all": 25937,
+            "scored": 3276,
+            "unscored": 22661,
+            "rejected": 567,
+            "scored_kept": 2709
+          }
+        }
+      }
+    }
+  }
+}

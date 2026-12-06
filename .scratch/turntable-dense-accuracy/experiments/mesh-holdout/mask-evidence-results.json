@@ -1,0 +1,1150 @@
+{
+  "30": {
+    "evaluation": {
+      "frame_0010.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1201,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 551,
+            "background": 543
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1201,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 551,
+            "background": 543
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1201,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 551,
+            "background": 543
+          }
+        }
+      },
+      "frame_0012.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1143,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 540,
+            "background": 369
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1143,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 540,
+            "background": 369
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1143,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 540,
+            "background": 369
+          }
+        }
+      },
+      "frame_0014.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1300,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 477,
+            "background": 477
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1300,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 477,
+            "background": 477
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1300,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 477,
+            "background": 477
+          }
+        }
+      }
+    },
+    "totals": {
+      "bria": {
+        "opening": {
+          "pixels": 1568,
+          "background": 1389
+        },
+        "spoke": {
+          "pixels": 3644,
+          "background": 0
+        }
+      },
+      "openmvs": {
+        "opening": {
+          "pixels": 1568,
+          "background": 1389
+        },
+        "spoke": {
+          "pixels": 3644,
+          "background": 0
+        }
+      },
+      "rim": {
+        "opening": {
+          "pixels": 1568,
+          "background": 1389
+        },
+        "spoke": {
+          "pixels": 3644,
+          "background": 0
+        }
+      }
+    },
+    "symmetry": {
+      "rgb": {
+        "bridge": {
+          "evaluated_rays": 130,
+          "direct": {
+            "clear": 0,
+            "metal": 63,
+            "conflict": 0,
+            "unknown": 67
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 87,
+            "conflict": 0,
+            "unknown": 43
+          },
+          "new_strict_clear": 0
+        },
+        "spokes": {
+          "evaluated_rays": 3346,
+          "direct": {
+            "clear": 0,
+            "metal": 2598,
+            "conflict": 0,
+            "unknown": 748
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "bria": {
+        "bridge": {
+          "evaluated_rays": 130,
+          "direct": {
+            "clear": 67,
+            "metal": 1,
+            "conflict": 62,
+            "unknown": 0
+          },
+          "strict": {
+            "clear": 43,
+            "metal": 0,
+            "conflict": 87,
+            "unknown": 0
+          },
+          "new_strict_clear": 0
+        },
+        "spokes": {
+          "evaluated_rays": 3346,
+          "direct": {
+            "clear": 3,
+            "metal": 2598,
+            "conflict": 0,
+            "unknown": 745
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "openmvs": {
+        "bridge": {
+          "evaluated_rays": 130,
+          "direct": {
+            "clear": 67,
+            "metal": 1,
+            "conflict": 62,
+            "unknown": 0
+          },
+          "strict": {
+            "clear": 43,
+            "metal": 0,
+            "conflict": 87,
+            "unknown": 0
+          },
+          "new_strict_clear": 0
+        },
+        "spokes": {
+          "evaluated_rays": 3346,
+          "direct": {
+            "clear": 3,
+            "metal": 2598,
+            "conflict": 0,
+            "unknown": 745
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "rim": {
+        "bridge": {
+          "evaluated_rays": 130,
+          "direct": {
+            "clear": 67,
+            "metal": 1,
+            "conflict": 62,
+            "unknown": 0
+          },
+          "strict": {
+            "clear": 43,
+            "metal": 0,
+            "conflict": 87,
+            "unknown": 0
+          },
+          "new_strict_clear": 0
+        },
+        "spokes": {
+          "evaluated_rays": 3346,
+          "direct": {
+            "clear": 3,
+            "metal": 2598,
+            "conflict": 0,
+            "unknown": 745
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 3309,
+            "conflict": 0,
+            "unknown": 37
+          },
+          "new_strict_clear": 0
+        }
+      }
+    },
+    "rim_fit_from_training": {
+      "padding_px": 3,
+      "directions": 57,
+      "residual_p75_px": 0.4290177910935995
+    }
+  },
+  "new-sector": {
+    "evaluation": {
+      "frame_0023.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          },
+          "metal_edge": {
+            "pixels": 598,
+            "background": 0
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          },
+          "metal_edge": {
+            "pixels": 598,
+            "background": 0
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          },
+          "metal_edge": {
+            "pixels": 598,
+            "background": 0
+          }
+        }
+      },
+      "frame_0025.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          },
+          "metal_edge": {
+            "pixels": 623,
+            "background": 0
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          },
+          "metal_edge": {
+            "pixels": 623,
+            "background": 0
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          },
+          "metal_edge": {
+            "pixels": 623,
+            "background": 0
+          }
+        }
+      },
+      "frame_0028.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          },
+          "metal_edge": {
+            "pixels": 684,
+            "background": 0
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          },
+          "metal_edge": {
+            "pixels": 684,
+            "background": 0
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          },
+          "metal_edge": {
+            "pixels": 684,
+            "background": 0
+          }
+        }
+      }
+    },
+    "totals": {
+      "bria": {
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        },
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "metal_edge": {
+          "pixels": 1905,
+          "background": 0
+        }
+      },
+      "openmvs": {
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        },
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "metal_edge": {
+          "pixels": 1905,
+          "background": 0
+        }
+      },
+      "rim": {
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        },
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "metal_edge": {
+          "pixels": 1905,
+          "background": 0
+        }
+      }
+    },
+    "symmetry": {
+      "rgb": {
+        "bridge": {
+          "evaluated_rays": 300,
+          "direct": {
+            "clear": 5,
+            "metal": 208,
+            "conflict": 0,
+            "unknown": 87
+          },
+          "strict": {
+            "clear": 1,
+            "metal": 202,
+            "conflict": 12,
+            "unknown": 85
+          },
+          "new_strict_clear": 1
+        },
+        "spokes": {
+          "evaluated_rays": 1456,
+          "direct": {
+            "clear": 0,
+            "metal": 930,
+            "conflict": 0,
+            "unknown": 526
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "bria": {
+        "bridge": {
+          "evaluated_rays": 300,
+          "direct": {
+            "clear": 90,
+            "metal": 54,
+            "conflict": 154,
+            "unknown": 2
+          },
+          "strict": {
+            "clear": 86,
+            "metal": 3,
+            "conflict": 211,
+            "unknown": 0
+          },
+          "new_strict_clear": 2
+        },
+        "spokes": {
+          "evaluated_rays": 1456,
+          "direct": {
+            "clear": 0,
+            "metal": 930,
+            "conflict": 0,
+            "unknown": 526
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "openmvs": {
+        "bridge": {
+          "evaluated_rays": 300,
+          "direct": {
+            "clear": 90,
+            "metal": 46,
+            "conflict": 162,
+            "unknown": 2
+          },
+          "strict": {
+            "clear": 86,
+            "metal": 1,
+            "conflict": 213,
+            "unknown": 0
+          },
+          "new_strict_clear": 2
+        },
+        "spokes": {
+          "evaluated_rays": 1456,
+          "direct": {
+            "clear": 0,
+            "metal": 930,
+            "conflict": 0,
+            "unknown": 526
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "rim": {
+        "bridge": {
+          "evaluated_rays": 300,
+          "direct": {
+            "clear": 90,
+            "metal": 54,
+            "conflict": 154,
+            "unknown": 2
+          },
+          "strict": {
+            "clear": 86,
+            "metal": 3,
+            "conflict": 211,
+            "unknown": 0
+          },
+          "new_strict_clear": 2
+        },
+        "spokes": {
+          "evaluated_rays": 1456,
+          "direct": {
+            "clear": 0,
+            "metal": 930,
+            "conflict": 0,
+            "unknown": 526
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1441,
+            "conflict": 0,
+            "unknown": 15
+          },
+          "new_strict_clear": 0
+        }
+      }
+    },
+    "rim_fit_from_training": {
+      "padding_px": 3,
+      "directions": 57,
+      "residual_p75_px": 0.4264538203148618
+    }
+  },
+  "replay-100": {
+    "evaluation": {
+      "frame_0023.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 827,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 633,
+            "background": 633
+          }
+        }
+      },
+      "frame_0025.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1118,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1364,
+            "background": 968
+          }
+        }
+      },
+      "frame_0028.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1553,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 1689,
+            "background": 1689
+          }
+        }
+      }
+    },
+    "totals": {
+      "bria": {
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        }
+      },
+      "openmvs": {
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        }
+      },
+      "rim": {
+        "opening": {
+          "pixels": 3686,
+          "background": 3290
+        },
+        "spoke": {
+          "pixels": 3498,
+          "background": 0
+        }
+      }
+    },
+    "symmetry": {
+      "rgb": {
+        "bridge": {
+          "evaluated_rays": 319,
+          "direct": {
+            "clear": 6,
+            "metal": 235,
+            "conflict": 1,
+            "unknown": 77
+          },
+          "strict": {
+            "clear": 3,
+            "metal": 261,
+            "conflict": 1,
+            "unknown": 54
+          },
+          "new_strict_clear": 3
+        },
+        "spokes": {
+          "evaluated_rays": 1404,
+          "direct": {
+            "clear": 0,
+            "metal": 834,
+            "conflict": 0,
+            "unknown": 570
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "bria": {
+        "bridge": {
+          "evaluated_rays": 319,
+          "direct": {
+            "clear": 75,
+            "metal": 59,
+            "conflict": 177,
+            "unknown": 8
+          },
+          "strict": {
+            "clear": 57,
+            "metal": 5,
+            "conflict": 257,
+            "unknown": 0
+          },
+          "new_strict_clear": 6
+        },
+        "spokes": {
+          "evaluated_rays": 1404,
+          "direct": {
+            "clear": 0,
+            "metal": 834,
+            "conflict": 0,
+            "unknown": 570
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "openmvs": {
+        "bridge": {
+          "evaluated_rays": 319,
+          "direct": {
+            "clear": 76,
+            "metal": 52,
+            "conflict": 184,
+            "unknown": 7
+          },
+          "strict": {
+            "clear": 57,
+            "metal": 2,
+            "conflict": 260,
+            "unknown": 0
+          },
+          "new_strict_clear": 6
+        },
+        "spokes": {
+          "evaluated_rays": 1404,
+          "direct": {
+            "clear": 0,
+            "metal": 834,
+            "conflict": 0,
+            "unknown": 570
+          },
+          "strict": {
+            "clear": 1,
+            "metal": 1376,
+            "conflict": 2,
+            "unknown": 25
+          },
+          "new_strict_clear": 1
+        }
+      },
+      "rim": {
+        "bridge": {
+          "evaluated_rays": 319,
+          "direct": {
+            "clear": 75,
+            "metal": 59,
+            "conflict": 177,
+            "unknown": 8
+          },
+          "strict": {
+            "clear": 57,
+            "metal": 5,
+            "conflict": 257,
+            "unknown": 0
+          },
+          "new_strict_clear": 6
+        },
+        "spokes": {
+          "evaluated_rays": 1404,
+          "direct": {
+            "clear": 0,
+            "metal": 834,
+            "conflict": 0,
+            "unknown": 570
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 1378,
+            "conflict": 0,
+            "unknown": 26
+          },
+          "new_strict_clear": 0
+        }
+      }
+    },
+    "rim_fit_from_training": {
+      "padding_px": 3,
+      "directions": 57,
+      "residual_p75_px": 0.4264538203148618
+    }
+  },
+  "300": {
+    "evaluation": {
+      "frame_0063.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1379,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 881,
+            "background": 679
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1379,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 881,
+            "background": 679
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1379,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 881,
+            "background": 679
+          }
+        }
+      },
+      "frame_0065.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1595,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 689,
+            "background": 554
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1595,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 689,
+            "background": 558
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1595,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 689,
+            "background": 554
+          }
+        }
+      },
+      "frame_0067.png": {
+        "bria": {
+          "spoke": {
+            "pixels": 1561,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 769,
+            "background": 546
+          }
+        },
+        "openmvs": {
+          "spoke": {
+            "pixels": 1561,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 769,
+            "background": 556
+          }
+        },
+        "rim": {
+          "spoke": {
+            "pixels": 1561,
+            "background": 0
+          },
+          "opening": {
+            "pixels": 769,
+            "background": 546
+          }
+        }
+      }
+    },
+    "totals": {
+      "bria": {
+        "opening": {
+          "pixels": 2339,
+          "background": 1779
+        },
+        "spoke": {
+          "pixels": 4535,
+          "background": 0
+        }
+      },
+      "openmvs": {
+        "opening": {
+          "pixels": 2339,
+          "background": 1793
+        },
+        "spoke": {
+          "pixels": 4535,
+          "background": 0
+        }
+      },
+      "rim": {
+        "opening": {
+          "pixels": 2339,
+          "background": 1779
+        },
+        "spoke": {
+          "pixels": 4535,
+          "background": 0
+        }
+      }
+    },
+    "symmetry": {
+      "rgb": {
+        "bridge": {
+          "evaluated_rays": 83,
+          "direct": {
+            "clear": 0,
+            "metal": 30,
+            "conflict": 0,
+            "unknown": 53
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 51,
+            "conflict": 0,
+            "unknown": 32
+          },
+          "new_strict_clear": 0
+        },
+        "spokes": {
+          "evaluated_rays": 4297,
+          "direct": {
+            "clear": 0,
+            "metal": 2975,
+            "conflict": 0,
+            "unknown": 1322
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 4089,
+            "conflict": 0,
+            "unknown": 208
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "bria": {
+        "bridge": {
+          "evaluated_rays": 83,
+          "direct": {
+            "clear": 35,
+            "metal": 2,
+            "conflict": 28,
+            "unknown": 18
+          },
+          "strict": {
+            "clear": 27,
+            "metal": 16,
+            "conflict": 35,
+            "unknown": 5
+          },
+          "new_strict_clear": 8
+        },
+        "spokes": {
+          "evaluated_rays": 4297,
+          "direct": {
+            "clear": 0,
+            "metal": 2975,
+            "conflict": 0,
+            "unknown": 1322
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 4085,
+            "conflict": 4,
+            "unknown": 208
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "openmvs": {
+        "bridge": {
+          "evaluated_rays": 83,
+          "direct": {
+            "clear": 35,
+            "metal": 2,
+            "conflict": 28,
+            "unknown": 18
+          },
+          "strict": {
+            "clear": 28,
+            "metal": 11,
+            "conflict": 40,
+            "unknown": 4
+          },
+          "new_strict_clear": 9
+        },
+        "spokes": {
+          "evaluated_rays": 4297,
+          "direct": {
+            "clear": 0,
+            "metal": 2974,
+            "conflict": 1,
+            "unknown": 1322
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 4080,
+            "conflict": 9,
+            "unknown": 208
+          },
+          "new_strict_clear": 0
+        }
+      },
+      "rim": {
+        "bridge": {
+          "evaluated_rays": 83,
+          "direct": {
+            "clear": 35,
+            "metal": 2,
+            "conflict": 28,
+            "unknown": 18
+          },
+          "strict": {
+            "clear": 27,
+            "metal": 16,
+            "conflict": 35,
+            "unknown": 5
+          },
+          "new_strict_clear": 8
+        },
+        "spokes": {
+          "evaluated_rays": 4297,
+          "direct": {
+            "clear": 0,
+            "metal": 2975,
+            "conflict": 0,
+            "unknown": 1322
+          },
+          "strict": {
+            "clear": 0,
+            "metal": 4085,
+            "conflict": 4,
+            "unknown": 208
+          },
+          "new_strict_clear": 0
+        }
+      }
+    },
+    "rim_fit_from_training": {
+      "padding_px": 3,
+      "directions": 57,
+      "residual_p75_px": 0.465517806291075
+    }
+  }
+}
