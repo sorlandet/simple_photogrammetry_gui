@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** OpenMVS остаётся контролем. На замороженных wide-triplet картах проверить, есть ли у ближнего слоя согласованная глубина в разнесённых секторах до усреднения TSDF. Отдельно измерить, помогает ли сохранить два слоя там, где они действительно подтверждены. Строгий допуск ячеек улучшил окна, но не вернул ближнюю поверхность на 25 лучах. Не выбирать новый порог по этим трекам.
+**Next:** Оставить OpenMVS в пайплайне. На текущем SSR сравнить следующий источник глубины с теми же позами, fusion и отложенными секторами. Для MVSAnywhere сначала проверить совместимость рантайма и сетку проекций. Двухслойный replay DA3 не переносить в меш без проверки на отдельной записи и полной оценки спиц и окон.
 
 **Type:** research
 
@@ -274,6 +274,44 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$suite/experiments/pose-condit
   "$project_dir" "$run_dir" "$run_dir/da3-wide-triplets.npz" "$run_dir/tsdf-wide-triplets" \
   "$suite/ssr-5-sector-300-annotations.json" "$suite/ssr-5-spoke-tracks.json" \
   "$run_dir/report-wide-triplets.json" --strict-mesh "$new_output_dir/da3-strict.ply"
+```
+
+### Confirm separate depth modes before TSDF averaging
+
+Scanned each held-out ray through the same fixed wheel bounds at quarter-voxel steps (0.001875 scene units). The intersections come from the **training** depth maps before fusion. For each source camera, bracketed a zero of sampled depth minus camera Z. The four pixels of each bilinear stencil must all be valid, with a depth span no larger than the existing TSDF half-band (0.06). The zero search does not cross a masked sample, a jump between stencils, or a multi-pixel step. Excluded stencils remain missing evidence, including at spoke edges or occlusions. This test can find consistent depth hypotheses, but cannot show that all hypotheses are real surfaces.
+
+A ray depth needs a pair of intersections within one integration voxel (0.0075 in held-out camera Z), from nonadjacent 30° sectors and different inference triplets. OpenMVS groups come from the checked DMap neighbors and DA3 groups from the saved alignment metadata. When confirming a raw minimum-depth witness, repeated the check on its **exact** subpixel ray, excluding all three frames from the selected point's own inference triplet. Also recorded the two-voxel sensitivity separately. Separate batches still share the same recording and camera model.
+
+For the two-layer replay, kept the original TSDF hit unless it belongs to a corroborated far interval and there is an earlier corroborated interval with a gap of at least two voxels. The near and far depths must have corroborating sector pairs from four distinct triplets. The rule uses no reference depth and leaves empty rays unchanged. After selection, scored the first depths against the reserved RGB-triangulated tracks. This is a local ray replay, not a new mesh or an opening-coverage score.
+
+Ran the fixed rule on both sectors. The 300–350° fold reuses its frozen wide maps. For the transfer check at 30–80°, ran the same fixed wide-triplet grouping with the same checkpoint and pose inputs. The latter used 18.85 s of measured CPU inference and 2.82 GiB peak process RSS (`torch 2.13.0`). OpenMVS meshes remained byte-identical to the previous controls in both folds. [Runner](../experiments/pose-conditioned-depth/depth_ray_layers.py) · [30–80° replay](../experiments/pose-conditioned-depth/depth-ray-layers-30-results.json) · [300–350° replay](../experiments/pose-conditioned-depth/depth-ray-layers-300-results.json)
+
+| Sector and estimator | Exact raw witnesses confirmed without the source triplet (1 voxel / 2 voxels) | Replay overrides on annotated spoke rays | Paired mesh depth P90 before → after |
+| --- | ---: | ---: | ---: |
+| 30–80°, OpenMVS | 0 / 0 of 11 | 0 / 11 | 0.18204 → 0.18204 |
+| 30–80°, DA3 wide | 0 / 0 of 11 | 0 / 11 | 0.07489 → 0.07489 |
+| 300–350°, OpenMVS | 0 / 1 of 25 | 2 / 25 | 0.05939 → 0.05939 |
+| 300–350°, DA3 wide | 6 / 15 of 25 | 8 / 25 | 0.24871 → 0.17592 |
+
+In 300–350°, all eight DA3 changes reduced error, but the median remained 0.12063 and OpenMVS still had the lower P90. Only one DA3 raw witness depth had independent support on the **annotation** ray at the one-voxel tolerance, versus six on their exact witness rays. The override tests the nearer corroborated interval. It does not assume that interval coincides with the original minimum-depth point. In 30–80°, the wide DA3 mesh beats the local OpenMVS P90 but still trails the previously tested 18-view DA3 batch (0.03502), and the two-layer replay changes neither mesh's first depths.
+
+Neither wide DA3 mesh leaves any original labeled opening pixel without a first hit. Already before TSDF, distinct DA3 depth modes appear on **16 of 37** representative DA3-only opening rays and **19 of 37** nearest shared-hit controls. The replay did not move any of those sampled hits. It cannot open the full windows, and the mere presence of two separated modes does not identify a spoke or a false bridge. Keep this a diagnostic and keep OpenMVS in the app. The two sectors share a recording, and the probe depths are triangulated in the saved calibration, not physical ground truth.
+
+```sh
+# Starting with the prepared split and its original 18-view DA3 and OpenMVS maps:
+suite=.scratch/turntable-dense-accuracy
+scripts="$suite/experiments/pose-conditioned-depth"
+PYTHONPATH="$da3_dependencies:$da3_source/src" OPENBLAS_NUM_THREADS=1 \
+  python3 "$scripts/da3_view_context.py" "$run_dir" "$da3_weights" "$run_dir/da3-wide-triplets.npz" --spread
+export PYTHONPATH=python OPENBLAS_NUM_THREADS=1
+python3 "$scripts/heldout_pose_depth.py" audit "$project_dir" "$run_dir" "$fold_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$run_dir/tsdf-wide-triplets" --da3-maps "$run_dir/da3-wide-triplets.npz" \
+  > "$run_dir/report-wide-triplets.json"
+python3 "$scripts/tsdf_ray_trace.py" "$project_dir" "$run_dir" "$run_dir/da3-wide-triplets.npz" \
+  "$run_dir/tsdf-wide-triplets" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" \
+  "$run_dir/report-wide-triplets.json" > "$run_dir/report-tsdf-ray-trace.json"
+python3 "$scripts/depth_ray_layers.py" "$project_dir" "$run_dir" "$run_dir/da3-wide-triplets.npz" \
+  "$run_dir/report-tsdf-ray-trace.json" "$fold_annotations"
 ```
 
 **MVSAnywhere candidate.** The authors supply `mvsanywhere_hero` with the metadata-conditioned cost volume and `mvsanywhere_dot` as its simpler counterpart. Their custom COLMAP runner accepts sparse models, and the small demo exposes a direct reference/source image interface with poses and intrinsics, one refinement and 640 × 480 input. Start by verifying pose inversion and the resulting pixel grid against the same probe score. The demo selects CUDA. The paper uses RGB-D-derived reference meshes and a 5 cm threshold for its meshing F-score, which gives a different measure from the local spoke and opening probes. [Upstream runner and checkpoints](https://github.com/nianticlabs/mvsanywhere#-custom-data) · [Demo](https://github.com/nianticlabs/mvsanywhere/blob/main/simple_demo.py) · [Paper, §4.3](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf#page=7)

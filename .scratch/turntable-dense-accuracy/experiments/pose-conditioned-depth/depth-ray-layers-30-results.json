@@ -1,0 +1,6145 @@
+{
+  "step": 0.001875,
+  "depth_agreement": 0.0075,
+  "stencil_max_depth_span": 0.06,
+  "held_out": [
+    "frame_0007.png",
+    "frame_0008.png",
+    "frame_0009.png",
+    "frame_0010.png",
+    "frame_0011.png",
+    "frame_0012.png",
+    "frame_0013.png",
+    "frame_0014.png",
+    "frame_0015.png",
+    "frame_0016.png",
+    "frame_0017.png"
+  ],
+  "inference_groups": {
+    "openmvs": [
+      [
+        "frame_0022.png",
+        "frame_0023.png",
+        "frame_0024.png"
+      ],
+      [
+        "frame_0032.png",
+        "frame_0033.png",
+        "frame_0034.png"
+      ],
+      [
+        "frame_0042.png",
+        "frame_0043.png",
+        "frame_0044.png"
+      ],
+      [
+        "frame_0052.png",
+        "frame_0053.png",
+        "frame_0054.png"
+      ],
+      [
+        "frame_0062.png",
+        "frame_0063.png",
+        "frame_0064.png"
+      ],
+      [
+        "frame_0072.png",
+        "frame_0001.png",
+        "frame_0002.png"
+      ]
+    ],
+    "da3": [
+      [
+        "frame_0022.png",
+        "frame_0042.png",
+        "frame_0062.png"
+      ],
+      [
+        "frame_0001.png",
+        "frame_0032.png",
+        "frame_0052.png"
+      ],
+      [
+        "frame_0023.png",
+        "frame_0043.png",
+        "frame_0063.png"
+      ],
+      [
+        "frame_0002.png",
+        "frame_0033.png",
+        "frame_0053.png"
+      ],
+      [
+        "frame_0024.png",
+        "frame_0044.png",
+        "frame_0064.png"
+      ],
+      [
+        "frame_0034.png",
+        "frame_0054.png",
+        "frame_0072.png"
+      ]
+    ]
+  },
+  "methods": {
+    "openmvs": {
+      "central_summary": {
+        "rays": 11,
+        "mesh_depth_supported": 1,
+        "mode_count_histogram": {
+          "0": 1,
+          "1": 1,
+          "2": 6,
+          "3": 3
+        },
+        "rays_with_separate_modes": 6,
+        "overrides": 0,
+        "sampling": {
+          "projected_samples": 161695,
+          "invalid_stencils": 52316,
+          "jump_stencils": 13754,
+          "unlinked_valid_steps": 0
+        },
+        "raw_sector_views": 0,
+        "raw_views": 0,
+        "raw_other_batch_views": 0,
+        "raw_other_batch_views_2_voxels": 0,
+        "mesh_error_median_p90": [
+          0.023669101596994757,
+          0.18204313314636433
+        ],
+        "replay_error_median_p90": [
+          0.023669101596994757,
+          0.18204313314636433
+        ],
+        "improved": 0,
+        "worsened": 0
+      },
+      "witness_summary": {
+        "rays": 11,
+        "mesh_depth_supported": 0,
+        "mode_count_histogram": {
+          "0": 1,
+          "1": 3,
+          "2": 4,
+          "3": 2,
+          "5": 1
+        },
+        "rays_with_separate_modes": 6,
+        "overrides": 0,
+        "sampling": {
+          "projected_samples": 161671,
+          "invalid_stencils": 52482,
+          "jump_stencils": 14005,
+          "unlinked_valid_steps": 0
+        },
+        "raw_sector_views": 0,
+        "raw_views": 0,
+        "raw_other_batch_views": 0,
+        "raw_other_batch_views_2_voxels": 0
+      },
+      "opening_summary": {
+        "da3_only": {
+          "rays": 8,
+          "mesh_depth_supported": 0,
+          "mode_count_histogram": {
+            "0": 8
+          },
+          "rays_with_separate_modes": 0,
+          "overrides": 0,
+          "sampling": {
+            "projected_samples": 113519,
+            "invalid_stencils": 39397,
+            "jump_stencils": 9066,
+            "unlinked_valid_steps": 0
+          }
+        },
+        "nearest_shared": {
+          "rays": 8,
+          "mesh_depth_supported": 0,
+          "mode_count_histogram": {
+            "0": 8
+          },
+          "rays_with_separate_modes": 0,
+          "overrides": 0,
+          "sampling": {
+            "projected_samples": 113562,
+            "invalid_stencils": 39380,
+            "jump_stencils": 9284,
+            "unlinked_valid_steps": 0
+          }
+        }
+      },
+      "central": [
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            222.0,
+            188.0
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0001.png": [
+              3.4093133964581996
+            ],
+            "frame_0002.png": [
+              3.4098028977448402
+            ],
+            "frame_0022.png": [
+              3.429756461086589
+            ],
+            "frame_0023.png": [
+              3.421832946708003
+            ],
+            "frame_0024.png": [
+              3.4251957479757293
+            ],
+            "frame_0032.png": [
+              3.3648895848676315
+            ],
+            "frame_0033.png": [
+              3.365704186340527
+            ],
+            "frame_0034.png": [
+              3.366769807205516
+            ],
+            "frame_0042.png": [
+              3.30280571499252,
+              3.3277844305658957
+            ],
+            "frame_0043.png": [
+              3.3333499016418093
+            ],
+            "frame_0044.png": [
+              3.3361479967547045
+            ],
+            "frame_0052.png": [
+              3.372792371516664,
+              3.378643225693675,
+              3.3806545891055846
+            ],
+            "frame_0053.png": [
+              3.3841911786286776
+            ],
+            "frame_0054.png": [
+              3.3751251697094466
+            ],
+            "frame_0072.png": [
+              3.4112317729391615
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.369375,
+              "start": 3.365625,
+              "end": 3.373125,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0052.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.41625,
+              "start": 3.4143749999999997,
+              "end": 3.418125,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14870,
+            "invalid_stencils": 4596,
+            "jump_stencils": 1303,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3800407715295915,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3288430818811756,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.383653822011104
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            215.0,
+            193.0
+          ],
+          "source": "frame_0044.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3851965378800144
+            ],
+            "frame_0002.png": [
+              3.3855768000619744
+            ],
+            "frame_0022.png": [
+              3.4175679675677624
+            ],
+            "frame_0023.png": [
+              3.3963868065536413
+            ],
+            "frame_0024.png": [
+              3.398769043518861
+            ],
+            "frame_0032.png": [
+              3.3328650310119827
+            ],
+            "frame_0033.png": [
+              3.3319504771114534
+            ],
+            "frame_0034.png": [
+              3.3344047813249453
+            ],
+            "frame_0044.png": [
+              3.2964973576665484
+            ],
+            "frame_0052.png": [
+              3.3559964874378436
+            ],
+            "frame_0053.png": [
+              3.35725493041706
+            ],
+            "frame_0054.png": [
+              3.356185217335596
+            ],
+            "frame_0062.png": [
+              3.3790604962964137,
+              3.4821128412189015
+            ],
+            "frame_0063.png": [
+              3.377798826427012,
+              3.4821418909812376
+            ],
+            "frame_0064.png": [
+              3.376545201697465
+            ],
+            "frame_0072.png": [
+              3.382754763411816
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3825,
+              "start": 3.3787499999999997,
+              "end": 3.38625,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0062.png",
+                "frame_0063.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3899999999999997,
+              "start": 3.3899999999999997,
+              "end": 3.3918749999999998,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14791,
+            "invalid_stencils": 4768,
+            "jump_stencils": 1202,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.353430286984687,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2882284815739373,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.363380617268185
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            207.0,
+            196.0
+          ],
+          "source": "frame_0044.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3660742301897795
+            ],
+            "frame_0002.png": [
+              3.3676721926594575
+            ],
+            "frame_0022.png": [
+              3.366145810935089
+            ],
+            "frame_0023.png": [
+              3.3703976497996333
+            ],
+            "frame_0024.png": [
+              3.372995521790911
+            ],
+            "frame_0032.png": [
+              3.3073647950902636
+            ],
+            "frame_0033.png": [
+              3.3000733704487852
+            ],
+            "frame_0034.png": [
+              3.3099449476073386
+            ],
+            "frame_0042.png": [
+              3.289175252790247
+            ],
+            "frame_0052.png": [
+              3.2845320312340256,
+              3.2857751515848497,
+              3.341847058347118,
+              4.03550308206451
+            ],
+            "frame_0053.png": [
+              3.3487377219068337
+            ],
+            "frame_0054.png": [
+              3.3433661781833814
+            ],
+            "frame_0062.png": [
+              3.361305217862507,
+              3.3666537076831684,
+              3.413134431107464,
+              3.475395256306312
+            ],
+            "frame_0063.png": [
+              3.4159484553347745,
+              3.448784493658057,
+              3.4674571036751516
+            ],
+            "frame_0064.png": [
+              3.4149661660549633
+            ],
+            "frame_0072.png": [
+              3.366368290711698,
+              3.5108980391223508
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.2868749999999998,
+              "start": 3.283125,
+              "end": 3.2925,
+              "views": [
+                "frame_0042.png",
+                "frame_0052.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3543749999999997,
+              "start": 3.3543749999999997,
+              "end": 3.3543749999999997,
+              "views": [
+                "frame_0053.png",
+                "frame_0062.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.365625,
+              "start": 3.36,
+              "end": 3.375,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0023.png",
+                "frame_0024.png",
+                "frame_0062.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14736,
+            "invalid_stencils": 4921,
+            "jump_stencils": 1078,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3314730449480443,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.0964090995429925,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.34378627395321
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            194.0,
+            200.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3458319782043286
+            ],
+            "frame_0002.png": [
+              3.344249774331741
+            ],
+            "frame_0022.png": [
+              3.3102587139274635
+            ],
+            "frame_0023.png": [
+              3.310631185715455
+            ],
+            "frame_0024.png": [
+              3.3115563910517682
+            ],
+            "frame_0032.png": [
+              3.1323038894118076,
+              3.292151627330282
+            ],
+            "frame_0033.png": [
+              3.138303623082593,
+              3.160042904313131,
+              3.1787316819839195,
+              3.289339916654605
+            ],
+            "frame_0034.png": [
+              3.1628562405819443,
+              3.179809669936052,
+              3.1800272383234534,
+              3.212662880995201,
+              3.2228574606210363,
+              3.287688478333099
+            ],
+            "frame_0043.png": [
+              3.245647629640957,
+              3.2813565957655504
+            ],
+            "frame_0052.png": [
+              3.370311065281512,
+              3.4646664853030322
+            ],
+            "frame_0053.png": [
+              3.3750240361301116
+            ],
+            "frame_0054.png": [
+              3.333224354938818,
+              3.4576131734388547
+            ],
+            "frame_0072.png": [
+              3.34742480606404
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.2849999999999997,
+              "start": 3.28125,
+              "end": 3.28875,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3375,
+              "start": 3.3375,
+              "end": 3.339375,
+              "views": [
+                "frame_0002.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14596,
+            "invalid_stencils": 4906,
+            "jump_stencils": 1091,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.141503701189287,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.115533497825559,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.323546834335651
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.0,
+            201.0
+          ],
+          "source": "frame_0043.png",
+          "roots": {
+            "frame_0001.png": [
+              3.332059608813096
+            ],
+            "frame_0002.png": [
+              3.3328685895758547
+            ],
+            "frame_0022.png": [
+              3.347714663823731
+            ],
+            "frame_0023.png": [
+              3.3458481695143143
+            ],
+            "frame_0024.png": [
+              3.3504812028258373
+            ],
+            "frame_0032.png": [
+              3.2879788283804547
+            ],
+            "frame_0033.png": [
+              3.288332933962459
+            ],
+            "frame_0034.png": [
+              3.2923542082829784
+            ],
+            "frame_0042.png": [
+              3.2442072135529623
+            ],
+            "frame_0052.png": [
+              3.325077021798566
+            ],
+            "frame_0053.png": [
+              3.2749964077647133,
+              3.3296809270725394
+            ],
+            "frame_0054.png": [
+              3.264994805541192,
+              3.3184070686142273
+            ],
+            "frame_0062.png": [
+              3.3313591386668713,
+              3.3482809335743577,
+              3.4389148241652263,
+              3.4632121219226324
+            ],
+            "frame_0063.png": [
+              3.3392380577893204,
+              3.3470507107446936,
+              3.4363144571348134,
+              3.464591056069563
+            ],
+            "frame_0064.png": [
+              3.3349881298494646,
+              3.4358226633026643,
+              3.4646561035111887
+            ],
+            "frame_0072.png": [
+              3.3304798421325987
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.28125,
+              "start": 3.28125,
+              "end": 3.28125,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.33,
+              "start": 3.324375,
+              "end": 3.3543749999999997,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0052.png",
+                "frame_0053.png",
+                "frame_0062.png",
+                "frame_0064.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14647,
+            "invalid_stencils": 4940,
+            "jump_stencils": 1101,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.254369890888561,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.064500568149149,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3371451390553615
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            218.0,
+            188.0
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0001.png": [
+              3.408063523604569
+            ],
+            "frame_0002.png": [
+              3.4087822450850283
+            ],
+            "frame_0022.png": [
+              3.4210907633680008
+            ],
+            "frame_0023.png": [
+              3.409253797195911
+            ],
+            "frame_0024.png": [
+              3.4237581459191637
+            ],
+            "frame_0032.png": [
+              3.3621235592336594
+            ],
+            "frame_0033.png": [
+              3.3605932229161044
+            ],
+            "frame_0034.png": [
+              3.3612762937800413
+            ],
+            "frame_0042.png": [
+              3.307438589224434
+            ],
+            "frame_0043.png": [
+              3.327003503149925
+            ],
+            "frame_0044.png": [
+              3.323617576567606
+            ],
+            "frame_0052.png": [
+              3.380621271046368,
+              3.3849913882057865,
+              3.390984710433968
+            ],
+            "frame_0053.png": [
+              3.3928680670783415
+            ],
+            "frame_0054.png": [
+              3.3808458112646242
+            ],
+            "frame_0062.png": [
+              3.4678248404769265,
+              3.4778009925458915
+            ],
+            "frame_0063.png": [
+              3.453816064657867
+            ],
+            "frame_0072.png": [
+              3.4044259317583934
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3975,
+              "start": 3.3975,
+              "end": 3.399375,
+              "views": [
+                "frame_0052.png",
+                "frame_0053.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.40875,
+              "start": 3.4031249999999997,
+              "end": 3.41625,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14856,
+            "invalid_stencils": 4705,
+            "jump_stencils": 1217,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.380046594724514,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.288672744456179,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.374929547224328
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            185.0,
+            208.0
+          ],
+          "source": "frame_0043.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3087790202221905
+            ],
+            "frame_0002.png": [
+              3.304911306352078
+            ],
+            "frame_0022.png": [
+              3.297506683591066
+            ],
+            "frame_0023.png": [
+              3.2870678899159587
+            ],
+            "frame_0024.png": [
+              3.29513081960377
+            ],
+            "frame_0032.png": [
+              3.232357018139861,
+              3.26730833596855
+            ],
+            "frame_0033.png": [
+              3.242757775139835,
+              3.264697416411984
+            ],
+            "frame_0043.png": [
+              3.51554322420634
+            ],
+            "frame_0053.png": [
+              4.364891662157667
+            ],
+            "frame_0062.png": [
+              3.3227271093326447
+            ],
+            "frame_0063.png": [
+              3.3229468363489363
+            ],
+            "frame_0064.png": [
+              3.3244585337074373
+            ],
+            "frame_0072.png": [
+              3.307929370447767
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3,
+              "start": 3.2981249999999998,
+              "end": 3.30375,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0024.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14418,
+            "invalid_stencils": 4541,
+            "jump_stencils": 1189,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.0995657951047852,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.083305115554162,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.299462355730543
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.0,
+            197.0
+          ],
+          "source": "frame_0054.png",
+          "roots": {
+            "frame_0001.png": [
+              3.359548849902072
+            ],
+            "frame_0002.png": [
+              3.362297160630912
+            ],
+            "frame_0022.png": [
+              3.3389290213755767
+            ],
+            "frame_0023.png": [
+              3.336944154076826
+            ],
+            "frame_0024.png": [
+              3.3430803394128707
+            ],
+            "frame_0032.png": [
+              3.293710728717505
+            ],
+            "frame_0033.png": [
+              3.2931405620381065
+            ],
+            "frame_0034.png": [
+              3.298422711521976
+            ],
+            "frame_0042.png": [
+              3.285076635053136
+            ],
+            "frame_0044.png": [
+              3.277327521694222
+            ],
+            "frame_0052.png": [
+              3.344265816325437
+            ],
+            "frame_0053.png": [
+              3.3527522553503033
+            ],
+            "frame_0054.png": [
+              3.350295775920995
+            ],
+            "frame_0062.png": [
+              3.431199827773942,
+              3.4559482456031283
+            ],
+            "frame_0063.png": [
+              3.4324094870634854,
+              3.4645503154692525
+            ],
+            "frame_0064.png": [
+              3.4295258320381325,
+              3.4609935783996284
+            ],
+            "frame_0072.png": [
+              3.3583591662703336,
+              3.49535777712195
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3431249999999997,
+              "start": 3.3375,
+              "end": 3.34875,
+              "views": [
+                "frame_0022.png",
+                "frame_0023.png",
+                "frame_0024.png",
+                "frame_0052.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3562499999999997,
+              "start": 3.3525,
+              "end": 3.36,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0053.png",
+                "frame_0054.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14704,
+            "invalid_stencils": 5027,
+            "jump_stencils": 1250,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.322846330600555,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2546381825457553,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3369561194089647
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            198.0,
+            202.0
+          ],
+          "source": "frame_0034.png",
+          "roots": {
+            "frame_0001.png": [
+              3.325322792060941
+            ],
+            "frame_0002.png": [
+              3.32463793753845
+            ],
+            "frame_0022.png": [
+              3.3378288939898018
+            ],
+            "frame_0023.png": [
+              3.33449003943971
+            ],
+            "frame_0024.png": [
+              3.3354612306942295
+            ],
+            "frame_0032.png": [
+              3.285502777956172
+            ],
+            "frame_0033.png": [
+              3.2860341150071317
+            ],
+            "frame_0034.png": [
+              3.2868839657326787
+            ],
+            "frame_0042.png": [
+              3.2379263055793053,
+              4.214529205950123
+            ],
+            "frame_0043.png": [
+              4.221958054403511,
+              4.23761710616208
+            ],
+            "frame_0052.png": [
+              3.322111725072036,
+              3.449131441481136
+            ],
+            "frame_0053.png": [
+              3.329089308577236,
+              3.3319802552752047
+            ],
+            "frame_0054.png": [
+              3.2563469131979486,
+              3.3268430347597313,
+              3.4147523124858337
+            ],
+            "frame_0062.png": [
+              3.3361018824369175,
+              3.344216386096068,
+              3.4256776266670346,
+              3.4504101724387484
+            ],
+            "frame_0063.png": [
+              3.340393256338913,
+              3.341645714328567,
+              3.4234858877406427,
+              3.449699973828361
+            ],
+            "frame_0064.png": [
+              3.3396931794892115,
+              3.343575769905424,
+              3.4256072968215245,
+              3.448901438967515
+            ],
+            "frame_0072.png": [
+              3.325044173569855
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.33,
+              "start": 3.31875,
+              "end": 3.3449999999999998,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0024.png",
+                "frame_0053.png",
+                "frame_0054.png",
+                "frame_0062.png",
+                "frame_0072.png"
+              ],
+              "batches": 4
+            },
+            {
+              "depth": 3.418125,
+              "start": 3.41625,
+              "end": 3.421875,
+              "views": [
+                "frame_0054.png",
+                "frame_0063.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4481249999999997,
+              "start": 3.4425,
+              "end": 3.455625,
+              "views": [
+                "frame_0052.png",
+                "frame_0062.png",
+                "frame_0063.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14616,
+            "invalid_stencils": 4928,
+            "jump_stencils": 1146,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3018370882678822,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2130135728119975,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.325506189864877
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            227.0,
+            181.0
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0002.png": [
+              3.471848014263585
+            ],
+            "frame_0022.png": [
+              3.442328602717651
+            ],
+            "frame_0032.png": [
+              3.410277758272204
+            ],
+            "frame_0033.png": [
+              3.4111872412434137
+            ],
+            "frame_0034.png": [
+              3.410769848973026
+            ],
+            "frame_0042.png": [
+              3.313451892206904,
+              3.3156965214812835,
+              3.3660781099607724
+            ],
+            "frame_0043.png": [
+              3.3653655785184116
+            ],
+            "frame_0044.png": [
+              3.3674241280705446
+            ],
+            "frame_0052.png": [
+              3.4779484389367856
+            ],
+            "frame_0053.png": [
+              3.4278737330378957
+            ],
+            "frame_0054.png": [
+              3.4220902467418575,
+              3.436634843795214,
+              3.450225229225234
+            ],
+            "frame_0072.png": [
+              3.4821955680513574
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.41625,
+              "start": 3.41625,
+              "end": 3.418125,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.440625,
+              "start": 3.435,
+              "end": 3.4481249999999997,
+              "views": [
+                "frame_0022.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.47625,
+              "start": 3.470625,
+              "end": 3.4837499999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0052.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14953,
+            "invalid_stencils": 4177,
+            "jump_stencils": 1387,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.476851257238944,
+          "mesh_depth_views": [
+            "frame_0002.png",
+            "frame_0052.png",
+            "frame_0072.png"
+          ],
+          "override_z": null,
+          "raw_z": 3.3124690390163303,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3954066503629954
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            357.0,
+            210.0
+          ],
+          "source": "frame_0063.png",
+          "roots": {
+            "frame_0001.png": [
+              3.4378433045264987,
+              3.503764482873789
+            ],
+            "frame_0002.png": [
+              3.440610353478955,
+              3.5138879320717074
+            ],
+            "frame_0022.png": [
+              3.28068677141989,
+              3.2957909205109472,
+              3.311023062406889,
+              3.3307146835674564,
+              3.336743143002109
+            ],
+            "frame_0023.png": [
+              3.2692416501241195,
+              3.30677800358039,
+              3.3091194933665924
+            ],
+            "frame_0024.png": [
+              3.279062920075234,
+              3.30053189726446,
+              3.3109595018400744,
+              3.3374501900253657,
+              3.3418412158396564
+            ],
+            "frame_0032.png": [
+              3.9227740882854705,
+              4.206124734712319
+            ],
+            "frame_0033.png": [
+              4.229282830861475
+            ],
+            "frame_0063.png": [
+              3.092487382073589,
+              3.122958529525778,
+              3.1431782308232847
+            ],
+            "frame_0064.png": [
+              3.1723231342826725
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14508,
+            "invalid_stencils": 4807,
+            "jump_stencils": 1790,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.2445091409122244,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.086275103098179,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3054969664276257
+        }
+      ],
+      "witnesses": [
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            223.3919760298144,
+            187.84858822354903
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0001.png": [
+              3.407310216178516
+            ],
+            "frame_0002.png": [
+              3.4079614966202088
+            ],
+            "frame_0022.png": [
+              3.428196997072939
+            ],
+            "frame_0023.png": [
+              3.422153917845891
+            ],
+            "frame_0024.png": [
+              3.432364711427005
+            ],
+            "frame_0032.png": [
+              3.366010847371268
+            ],
+            "frame_0033.png": [
+              3.368451661136291
+            ],
+            "frame_0034.png": [
+              3.3683830514263464
+            ],
+            "frame_0042.png": [
+              3.304402319685263,
+              3.3289242821507905
+            ],
+            "frame_0043.png": [
+              3.3367512681053535
+            ],
+            "frame_0044.png": [
+              3.3378081503695247
+            ],
+            "frame_0052.png": [
+              3.373486488473534
+            ],
+            "frame_0053.png": [
+              3.3802235550059483
+            ],
+            "frame_0054.png": [
+              3.3759606143361958
+            ],
+            "frame_0072.png": [
+              3.4064110568333046
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.37125,
+              "start": 3.3674999999999997,
+              "end": 3.375,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0052.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14872,
+            "invalid_stencils": 4651,
+            "jump_stencils": 1243,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3824856133090693,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3288430818811756,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            213.8945462898876,
+            192.45781618290172
+          ],
+          "source": "frame_0044.png",
+          "roots": {
+            "frame_0001.png": [
+              3.385063944863885
+            ],
+            "frame_0002.png": [
+              3.384353645306296
+            ],
+            "frame_0022.png": [
+              3.416210304242889
+            ],
+            "frame_0023.png": [
+              3.3932658419573256
+            ],
+            "frame_0024.png": [
+              3.3964130807352775
+            ],
+            "frame_0032.png": [
+              3.337160722688352
+            ],
+            "frame_0033.png": [
+              3.3356347910383075
+            ],
+            "frame_0034.png": [
+              3.335747021157299
+            ],
+            "frame_0042.png": [
+              3.291298834804261
+            ],
+            "frame_0043.png": [
+              3.298019281246882
+            ],
+            "frame_0052.png": [
+              3.3583119113090762
+            ],
+            "frame_0053.png": [
+              3.3620161417668255
+            ],
+            "frame_0054.png": [
+              3.360082251338972
+            ],
+            "frame_0062.png": [
+              3.3823275346491104,
+              3.4784820617905248
+            ],
+            "frame_0063.png": [
+              3.382429617663119,
+              3.383248130145358,
+              3.387155683148909,
+              3.477819318575116
+            ],
+            "frame_0064.png": [
+              3.383758436697407,
+              3.477761922739358
+            ],
+            "frame_0072.png": [
+              3.383998741353364
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.388125,
+              "start": 3.376875,
+              "end": 3.39375,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0062.png",
+                "frame_0063.png",
+                "frame_0064.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14800,
+            "invalid_stencils": 4772,
+            "jump_stencils": 1217,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3542678060559323,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2882284815739373,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            207.9633465922862,
+            195.34880981155186
+          ],
+          "source": "frame_0044.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3702079727807077
+            ],
+            "frame_0002.png": [
+              3.369323802733707
+            ],
+            "frame_0022.png": [
+              3.3712314727031845
+            ],
+            "frame_0023.png": [
+              3.3704555485942214
+            ],
+            "frame_0024.png": [
+              3.3796885420644895
+            ],
+            "frame_0032.png": [
+              3.3108468682808128
+            ],
+            "frame_0033.png": [
+              3.3116850172075316
+            ],
+            "frame_0034.png": [
+              3.3155819905487394
+            ],
+            "frame_0042.png": [
+              3.294356724786359
+            ],
+            "frame_0052.png": [
+              3.3437183937548642,
+              4.025790360607138
+            ],
+            "frame_0053.png": [
+              3.3513202410548253
+            ],
+            "frame_0054.png": [
+              3.344314826325892
+            ],
+            "frame_0062.png": [
+              3.4085672742258617
+            ],
+            "frame_0063.png": [
+              3.411060621011536,
+              3.473755268031068
+            ],
+            "frame_0064.png": [
+              3.4110679784164386
+            ],
+            "frame_0072.png": [
+              3.3711301618449885,
+              3.5101546085816935
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.369375,
+              "start": 3.36375,
+              "end": 3.376875,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0023.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14753,
+            "invalid_stencils": 4903,
+            "jump_stencils": 1125,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.33515291348148,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.0964090995429925,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            194.51602997401758,
+            200.9767682796345
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3363047976356355
+            ],
+            "frame_0002.png": [
+              3.3337534668538438
+            ],
+            "frame_0022.png": [
+              3.3161191364976275
+            ],
+            "frame_0023.png": [
+              3.3119484684518268
+            ],
+            "frame_0024.png": [
+              3.3258790065897004
+            ],
+            "frame_0032.png": [
+              3.1308952930820966,
+              3.2868425073647805
+            ],
+            "frame_0033.png": [
+              3.131266425623975,
+              3.162036366829332,
+              3.1772346931201794,
+              3.285267571785805
+            ],
+            "frame_0034.png": [
+              3.15338299895167,
+              3.1643019915449018,
+              3.165893950886693,
+              3.2089459848923108,
+              3.2265376400976344,
+              3.284590170773594
+            ],
+            "frame_0043.png": [
+              3.243654031716676,
+              3.280635875515949
+            ],
+            "frame_0052.png": [
+              3.371309639946897,
+              3.4625238716431594
+            ],
+            "frame_0053.png": [
+              3.3938198559058845
+            ],
+            "frame_0054.png": [
+              3.3321723036676456,
+              3.455563351461159
+            ],
+            "frame_0062.png": [
+              3.4223361585348147,
+              3.428112175818603
+            ],
+            "frame_0064.png": [
+              3.417170943753214,
+              3.431454117620295
+            ],
+            "frame_0072.png": [
+              3.3370022526051937
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.28125,
+              "start": 3.2775,
+              "end": 3.2868749999999998,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.33,
+              "start": 3.32625,
+              "end": 3.339375,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0024.png",
+                "frame_0054.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14594,
+            "invalid_stencils": 4905,
+            "jump_stencils": 1147,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.109900798489138,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.115533497825559,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.33130803635262,
+            200.48477946862204
+          ],
+          "source": "frame_0043.png",
+          "roots": {
+            "frame_0001.png": [
+              3.334972924184843
+            ],
+            "frame_0002.png": [
+              3.3341599180602
+            ],
+            "frame_0022.png": [
+              3.3473083712089333
+            ],
+            "frame_0023.png": [
+              3.345375741004037
+            ],
+            "frame_0024.png": [
+              3.3492444654924216
+            ],
+            "frame_0032.png": [
+              3.2883658695882643
+            ],
+            "frame_0033.png": [
+              3.2893949708522694
+            ],
+            "frame_0034.png": [
+              3.293541326929314
+            ],
+            "frame_0052.png": [
+              3.326791398485427
+            ],
+            "frame_0053.png": [
+              3.2752792422913783,
+              3.3309849028416467
+            ],
+            "frame_0054.png": [
+              3.2655828363128037,
+              3.319645268591313
+            ],
+            "frame_0062.png": [
+              3.3351479079191813,
+              3.350569859061504,
+              3.4367022541516072,
+              3.462872313443763
+            ],
+            "frame_0063.png": [
+              3.34097518926984,
+              3.348419419255437,
+              3.43702550937379,
+              3.4638400831476552
+            ],
+            "frame_0064.png": [
+              3.339442615169642,
+              3.435045029284645,
+              3.4666168994696567
+            ],
+            "frame_0072.png": [
+              3.3335386267211162
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.28125,
+              "start": 3.28125,
+              "end": 3.28125,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3337499999999998,
+              "start": 3.32625,
+              "end": 3.3562499999999997,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0052.png",
+                "frame_0053.png",
+                "frame_0062.png",
+                "frame_0063.png",
+                "frame_0064.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14664,
+            "invalid_stencils": 4941,
+            "jump_stencils": 1156,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.254040394129533,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.064500568149149,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            218.55076394536684,
+            188.23889227403123
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0001.png": [
+              3.4075528232773173
+            ],
+            "frame_0002.png": [
+              3.407656644179447
+            ],
+            "frame_0022.png": [
+              3.426713540641811
+            ],
+            "frame_0023.png": [
+              3.4118544931303627
+            ],
+            "frame_0024.png": [
+              3.423632234955742
+            ],
+            "frame_0032.png": [
+              3.361532662348284
+            ],
+            "frame_0033.png": [
+              3.36031887296792
+            ],
+            "frame_0034.png": [
+              3.3621681105307726
+            ],
+            "frame_0042.png": [
+              3.307517063630295
+            ],
+            "frame_0043.png": [
+              3.326670957713854
+            ],
+            "frame_0044.png": [
+              3.325399556172932
+            ],
+            "frame_0052.png": [
+              3.3783966778962267,
+              3.9579035266616223
+            ],
+            "frame_0053.png": [
+              3.3875044045083844
+            ],
+            "frame_0054.png": [
+              3.376419118723914
+            ],
+            "frame_0062.png": [
+              3.4692795882222316,
+              3.4783716803819993
+            ],
+            "frame_0063.png": [
+              3.4553330550198487
+            ],
+            "frame_0072.png": [
+              3.4049049896893933
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.369375,
+              "start": 3.369375,
+              "end": 3.369375,
+              "views": [
+                "frame_0034.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.40875,
+              "start": 3.405,
+              "end": 3.4143749999999997,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0023.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14843,
+            "invalid_stencils": 4706,
+            "jump_stencils": 1296,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.378326329022255,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.288672744456179,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            183.97480459079208,
+            207.24634323585437
+          ],
+          "source": "frame_0043.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3111240216704863
+            ],
+            "frame_0002.png": [
+              3.309395389549172
+            ],
+            "frame_0022.png": [
+              3.296390856317353
+            ],
+            "frame_0023.png": [
+              3.2920385319313747
+            ],
+            "frame_0024.png": [
+              3.29406021054892
+            ],
+            "frame_0032.png": [
+              3.1141691746027087,
+              3.237809784535266,
+              3.260808724461467
+            ],
+            "frame_0033.png": [
+              3.2414274035246007,
+              3.2612056580427695
+            ],
+            "frame_0044.png": [
+              3.0766310190205983
+            ],
+            "frame_0053.png": [
+              4.355913923108365
+            ],
+            "frame_0062.png": [
+              3.324269984170443,
+              3.35047057648787,
+              3.3548217435501484
+            ],
+            "frame_0063.png": [
+              3.325706166382558
+            ],
+            "frame_0064.png": [
+              3.328630582911558
+            ],
+            "frame_0072.png": [
+              3.3083714939563333
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.301875,
+              "start": 3.301875,
+              "end": 3.30375,
+              "views": [
+                "frame_0022.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.316875,
+              "start": 3.316875,
+              "end": 3.316875,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0062.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14417,
+            "invalid_stencils": 4555,
+            "jump_stencils": 1206,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.0787396073676723,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.083305115554162,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            200.76633254891163,
+            197.14383681612873
+          ],
+          "source": "frame_0054.png",
+          "roots": {
+            "frame_0001.png": [
+              3.3574887868283123
+            ],
+            "frame_0002.png": [
+              3.361913797870622
+            ],
+            "frame_0022.png": [
+              3.3324714372704665
+            ],
+            "frame_0023.png": [
+              3.3292685909193325
+            ],
+            "frame_0024.png": [
+              3.334159793567726
+            ],
+            "frame_0032.png": [
+              3.2955140561517444
+            ],
+            "frame_0033.png": [
+              3.2947048927773173
+            ],
+            "frame_0034.png": [
+              3.2970814636289876
+            ],
+            "frame_0042.png": [
+              3.2834557880979522,
+              4.235438107004001
+            ],
+            "frame_0044.png": [
+              3.2781754795365465
+            ],
+            "frame_0052.png": [
+              3.343484010873622
+            ],
+            "frame_0053.png": [
+              3.351775850481128
+            ],
+            "frame_0054.png": [
+              3.3461250103317117,
+              3.428800203462129
+            ],
+            "frame_0062.png": [
+              3.4323744011764346,
+              3.451407650193457
+            ],
+            "frame_0063.png": [
+              3.436351968992137,
+              3.4576392228067006
+            ],
+            "frame_0064.png": [
+              3.4393869381575124,
+              3.4561720919067818
+            ],
+            "frame_0072.png": [
+              3.3570406380607505,
+              3.4910047382841713
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.339375,
+              "start": 3.3375,
+              "end": 3.34125,
+              "views": [
+                "frame_0022.png",
+                "frame_0024.png",
+                "frame_0052.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3543749999999997,
+              "start": 3.350625,
+              "end": 3.358125,
+              "views": [
+                "frame_0001.png",
+                "frame_0053.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.429375,
+              "start": 3.4256249999999997,
+              "end": 3.435,
+              "views": [
+                "frame_0054.png",
+                "frame_0062.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14699,
+            "invalid_stencils": 5015,
+            "jump_stencils": 1223,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.321454248415107,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2546381825457553,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            196.5082470784949,
+            201.98506001681048
+          ],
+          "source": "frame_0034.png",
+          "roots": {
+            "frame_0001.png": [
+              3.327573334781888
+            ],
+            "frame_0002.png": [
+              3.331069894016576
+            ],
+            "frame_0022.png": [
+              3.328849053388109
+            ],
+            "frame_0023.png": [
+              3.3295810045623586
+            ],
+            "frame_0024.png": [
+              3.3355463390711977
+            ],
+            "frame_0032.png": [
+              3.2818149952988342
+            ],
+            "frame_0033.png": [
+              3.285405328932539
+            ],
+            "frame_0034.png": [
+              3.2095396725951133,
+              3.2124560929327295,
+              3.285866983710713
+            ],
+            "frame_0042.png": [
+              3.2355029276653617,
+              4.192690599475577
+            ],
+            "frame_0043.png": [
+              3.286339005970099,
+              4.237149375372375
+            ],
+            "frame_0052.png": [
+              3.3232388197020115,
+              3.461126011458714
+            ],
+            "frame_0053.png": [
+              3.2509527561020244,
+              3.253125006946316,
+              3.3983927583845865,
+              3.436982153048438
+            ],
+            "frame_0054.png": [
+              3.2518749786648518,
+              3.3257318256124493,
+              3.4342239058298465
+            ],
+            "frame_0062.png": [
+              3.422011378507122,
+              3.444448819535611
+            ],
+            "frame_0063.png": [
+              3.4207044775290676,
+              3.4467818193283573
+            ],
+            "frame_0064.png": [
+              3.4202587092078383,
+              3.441498481224031
+            ],
+            "frame_0072.png": [
+              3.328444321873876
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.2849999999999997,
+              "start": 3.279375,
+              "end": 3.2925,
+              "views": [
+                "frame_0032.png",
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.32625,
+              "start": 3.3206249999999997,
+              "end": 3.3375,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0023.png",
+                "frame_0052.png",
+                "frame_0054.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            },
+            {
+              "depth": 3.4274999999999998,
+              "start": 3.4274999999999998,
+              "end": 3.429375,
+              "views": [
+                "frame_0054.png",
+                "frame_0062.png",
+                "frame_0063.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4387499999999998,
+              "start": 3.435,
+              "end": 3.444375,
+              "views": [
+                "frame_0053.png",
+                "frame_0054.png",
+                "frame_0062.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.45375,
+              "start": 3.45375,
+              "end": 3.45375,
+              "views": [
+                "frame_0052.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14605,
+            "invalid_stencils": 4950,
+            "jump_stencils": 1162,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3008335149636516,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2130135728119975,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            227.8059087191367,
+            182.10961100796231
+          ],
+          "source": "frame_0042.png",
+          "roots": {
+            "frame_0001.png": [
+              3.450222170327649
+            ],
+            "frame_0002.png": [
+              3.454068435097342
+            ],
+            "frame_0032.png": [
+              3.4066360454610916
+            ],
+            "frame_0033.png": [
+              3.4102504758738323
+            ],
+            "frame_0034.png": [
+              3.40848215681066
+            ],
+            "frame_0042.png": [
+              3.36392062985176
+            ],
+            "frame_0043.png": [
+              3.363479698084658
+            ],
+            "frame_0044.png": [
+              3.364814353648409
+            ],
+            "frame_0052.png": [
+              3.453672385806428
+            ],
+            "frame_0053.png": [
+              3.4259726094151026
+            ],
+            "frame_0054.png": [
+              3.419625700501734
+            ],
+            "frame_0064.png": [
+              3.495955705794011
+            ],
+            "frame_0072.png": [
+              3.4335121382794362
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4143749999999997,
+              "start": 3.4125,
+              "end": 3.41625,
+              "views": [
+                "frame_0033.png",
+                "frame_0034.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.429375,
+              "start": 3.4274999999999998,
+              "end": 3.433125,
+              "views": [
+                "frame_0053.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.451875,
+              "start": 3.44625,
+              "end": 3.459375,
+              "views": [
+                "frame_0001.png",
+                "frame_0002.png",
+                "frame_0052.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14934,
+            "invalid_stencils": 4280,
+            "jump_stencils": 1439,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.4682103322270432,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3124690390163303,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            356.84583412618434,
+            209.8993425442842
+          ],
+          "source": "frame_0063.png",
+          "roots": {
+            "frame_0001.png": [
+              3.438257858985151,
+              3.5034955107322086
+            ],
+            "frame_0002.png": [
+              3.440937826692283,
+              3.5144057348170943
+            ],
+            "frame_0022.png": [
+              3.2771493792556403,
+              3.2992580192646637,
+              3.3097487775194288,
+              3.332996436130641,
+              3.3380376101988496
+            ],
+            "frame_0023.png": [
+              3.2677565426598423,
+              3.3070652541261882,
+              3.308890668528449
+            ],
+            "frame_0024.png": [
+              3.2744154644456103,
+              3.3022158870723812,
+              3.3117261451313507,
+              3.337493900996028,
+              3.342016191211256
+            ],
+            "frame_0032.png": [
+              3.922732577247433,
+              4.2078637667528165
+            ],
+            "frame_0033.png": [
+              4.231515136280167
+            ],
+            "frame_0063.png": [
+              3.0902468216612657,
+              3.122962687417928,
+              3.1426724416496654
+            ],
+            "frame_0064.png": [
+              3.1722536057764845
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14490,
+            "invalid_stencils": 4804,
+            "jump_stencils": 1791,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.246246885519198,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.086275103098179,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        }
+      ],
+      "openings": [
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            189,
+            180
+          ],
+          "kind": "da3_only",
+          "roots": {},
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14692,
+            "invalid_stencils": 5158,
+            "jump_stencils": 1446,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            193,
+            185
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0043.png": [
+              3.2246065838449574
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14703,
+            "invalid_stencils": 5018,
+            "jump_stencils": 1295,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            272,
+            232
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0042.png": [
+              2.9453022791199155
+            ],
+            "frame_0053.png": [
+              3.3450131711340303
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14094,
+            "invalid_stencils": 5176,
+            "jump_stencils": 1021,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            275,
+            235
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0052.png": [
+              3.342838612797676
+            ],
+            "frame_0054.png": [
+              3.0283760672319877
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14040,
+            "invalid_stencils": 5137,
+            "jump_stencils": 956,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            279,
+            228
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0042.png": [
+              3.244750803990923
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14166,
+            "invalid_stencils": 4873,
+            "jump_stencils": 1079,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            280,
+            231
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0042.png": [
+              3.2365285818332006
+            ],
+            "frame_0043.png": [
+              3.2340016852604547
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14112,
+            "invalid_stencils": 4949,
+            "jump_stencils": 1119,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            290,
+            234
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0043.png": [
+              3.22897249003018
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 4657,
+            "jump_stencils": 1012,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            190,
+            180
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0052.png": [
+              3.6928814583439404
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14708,
+            "invalid_stencils": 5153,
+            "jump_stencils": 1472,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.674279626678934,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            194,
+            185
+          ],
+          "kind": "nearest_shared",
+          "roots": {},
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14714,
+            "invalid_stencils": 4972,
+            "jump_stencils": 1324,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.392745750705885,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            273,
+            232
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0042.png": [
+              2.946403312230936
+            ],
+            "frame_0054.png": [
+              3.032942615795283
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14094,
+            "invalid_stencils": 5168,
+            "jump_stencils": 1038,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.245802587557794,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            275,
+            234
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0054.png": [
+              3.028331960224299
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 5148,
+            "jump_stencils": 980,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.0307530638655233,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            279,
+            231
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0042.png": [
+              3.237087707100763
+            ],
+            "frame_0054.png": [
+              3.0348785007693273
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14112,
+            "invalid_stencils": 4970,
+            "jump_stencils": 1121,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.0280281699138625,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            280,
+            228
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0042.png": [
+              3.2442335857288938
+            ],
+            "frame_0043.png": [
+              3.238243337950091
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14166,
+            "invalid_stencils": 4872,
+            "jump_stencils": 1144,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.2386884230910113,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            289,
+            234
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0043.png": [
+              3.2294802979328168
+            ],
+            "frame_0054.png": [
+              3.0495059649265475,
+              3.054452142736056
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 4667,
+            "jump_stencils": 1041,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.0509119300667176,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0014.png",
+          "xy": [
+            242,
+            255
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0043.png": [
+              2.985366351094793
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 13654,
+            "invalid_stencils": 4429,
+            "jump_stencils": 1138,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": null,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0014.png",
+          "xy": [
+            241,
+            255
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0043.png": [
+              2.986058692983523
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 13652,
+            "invalid_stencils": 4430,
+            "jump_stencils": 1164,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.1145824527848234,
+          "mesh_depth_views": [],
+          "override_z": null
+        }
+      ]
+    },
+    "da3": {
+      "central_summary": {
+        "rays": 11,
+        "mesh_depth_supported": 1,
+        "mode_count_histogram": {
+          "0": 2,
+          "1": 4,
+          "2": 2,
+          "3": 2,
+          "4": 1
+        },
+        "rays_with_separate_modes": 5,
+        "overrides": 0,
+        "sampling": {
+          "projected_samples": 161695,
+          "invalid_stencils": 48285,
+          "jump_stencils": 5502,
+          "unlinked_valid_steps": 0
+        },
+        "raw_sector_views": 0,
+        "raw_views": 0,
+        "raw_other_batch_views": 0,
+        "raw_other_batch_views_2_voxels": 0,
+        "mesh_error_median_p90": [
+          0.026615015564682043,
+          0.07488832048167371
+        ],
+        "replay_error_median_p90": [
+          0.026615015564682043,
+          0.07488832048167371
+        ],
+        "improved": 0,
+        "worsened": 0
+      },
+      "witness_summary": {
+        "rays": 11,
+        "mesh_depth_supported": 0,
+        "mode_count_histogram": {
+          "1": 3,
+          "2": 6,
+          "3": 1,
+          "4": 1
+        },
+        "rays_with_separate_modes": 7,
+        "overrides": 0,
+        "sampling": {
+          "projected_samples": 161696,
+          "invalid_stencils": 48344,
+          "jump_stencils": 5635,
+          "unlinked_valid_steps": 0
+        },
+        "raw_sector_views": 0,
+        "raw_views": 0,
+        "raw_other_batch_views": 0,
+        "raw_other_batch_views_2_voxels": 0
+      },
+      "opening_summary": {
+        "da3_only": {
+          "rays": 8,
+          "mesh_depth_supported": 0,
+          "mode_count_histogram": {
+            "0": 1,
+            "1": 2,
+            "3": 1,
+            "4": 3,
+            "6": 1
+          },
+          "rays_with_separate_modes": 5,
+          "overrides": 0,
+          "sampling": {
+            "projected_samples": 113519,
+            "invalid_stencils": 38009,
+            "jump_stencils": 3576,
+            "unlinked_valid_steps": 0
+          }
+        },
+        "nearest_shared": {
+          "rays": 8,
+          "mesh_depth_supported": 0,
+          "mode_count_histogram": {
+            "0": 1,
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 4
+          },
+          "rays_with_separate_modes": 6,
+          "overrides": 0,
+          "sampling": {
+            "projected_samples": 113562,
+            "invalid_stencils": 37982,
+            "jump_stencils": 3607,
+            "unlinked_valid_steps": 0
+          }
+        }
+      },
+      "central": [
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            222.0,
+            188.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0002.png": [
+              3.523209443893547,
+              3.565456882836739
+            ],
+            "frame_0022.png": [
+              3.529150694924386
+            ],
+            "frame_0023.png": [
+              3.556053918672213
+            ],
+            "frame_0024.png": [
+              3.5385131193478823
+            ],
+            "frame_0032.png": [
+              3.3654578898233445
+            ],
+            "frame_0033.png": [
+              3.327644771252792
+            ],
+            "frame_0034.png": [
+              3.6837143867647044
+            ],
+            "frame_0042.png": [
+              3.635561528069741
+            ],
+            "frame_0043.png": [
+              3.6357933984981763
+            ],
+            "frame_0044.png": [
+              3.4340809878821483,
+              3.4860382148062254,
+              3.574302970767734
+            ],
+            "frame_0052.png": [
+              3.3865454226119733
+            ],
+            "frame_0053.png": [
+              3.375946957832932
+            ],
+            "frame_0054.png": [
+              3.774967282065012
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.369375,
+              "start": 3.369375,
+              "end": 3.37125,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.526875,
+              "start": 3.523125,
+              "end": 3.5306249999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.560625,
+              "start": 3.55875,
+              "end": 3.5625,
+              "views": [
+                "frame_0002.png",
+                "frame_0023.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.57,
+              "start": 3.5681249999999998,
+              "end": 3.571875,
+              "views": [
+                "frame_0002.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14870,
+            "invalid_stencils": 4188,
+            "jump_stencils": 463,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.379777821574018,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3218365494331277,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.383653822011104
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            215.0,
+            193.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0002.png": [
+              3.5025277011280176,
+              3.5419127020081422
+            ],
+            "frame_0022.png": [
+              3.5083878602951395
+            ],
+            "frame_0023.png": [
+              3.5142649093762452
+            ],
+            "frame_0024.png": [
+              3.5048109126801608
+            ],
+            "frame_0032.png": [
+              3.348411200769701
+            ],
+            "frame_0033.png": [
+              3.299616748745857
+            ],
+            "frame_0034.png": [
+              3.480706479377325,
+              3.5131721386327013,
+              3.6571948588412715
+            ],
+            "frame_0042.png": [
+              3.459303386492971
+            ],
+            "frame_0043.png": [
+              3.5012684707392467
+            ],
+            "frame_0044.png": [
+              3.3978431528412982
+            ],
+            "frame_0052.png": [
+              3.366724577269461
+            ],
+            "frame_0053.png": [
+              3.3594841929403096,
+              3.4411653156756654
+            ],
+            "frame_0054.png": [
+              3.759808414291974
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3525,
+              "start": 3.3525,
+              "end": 3.3543749999999997,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.5081249999999997,
+              "start": 3.4968749999999997,
+              "end": 3.5193749999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0023.png",
+                "frame_0024.png",
+                "frame_0034.png",
+                "frame_0043.png"
+              ],
+              "batches": 5
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14791,
+            "invalid_stencils": 4348,
+            "jump_stencils": 662,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.34779445680578,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2984546247355775,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.363380617268185
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            207.0,
+            196.0
+          ],
+          "source": "frame_0032.png",
+          "roots": {
+            "frame_0022.png": [
+              3.4917462290568295
+            ],
+            "frame_0023.png": [
+              3.488576931142505
+            ],
+            "frame_0024.png": [
+              3.477712607862495
+            ],
+            "frame_0032.png": [
+              3.3382513025565137
+            ],
+            "frame_0033.png": [
+              3.2932287572626238
+            ],
+            "frame_0034.png": [
+              3.461723789040062,
+              3.582250841756913,
+              3.618935783670333
+            ],
+            "frame_0042.png": [
+              3.4148354245143597
+            ],
+            "frame_0043.png": [
+              4.263049669770731
+            ],
+            "frame_0044.png": [
+              3.3819785583779374
+            ],
+            "frame_0052.png": [
+              3.359924079912763,
+              3.957523224662422,
+              4.1151566140151115
+            ],
+            "frame_0053.png": [
+              3.3528717466681646,
+              3.4101629414827412
+            ],
+            "frame_0054.png": [
+              3.759309889466068
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4125,
+              "start": 3.40875,
+              "end": 3.41625,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14736,
+            "invalid_stencils": 4544,
+            "jump_stencils": 514,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.370401289517892,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.33457437401863,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.34378627395321
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            194.0,
+            200.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.4701717371205123
+            ],
+            "frame_0023.png": [
+              3.4676959322575955
+            ],
+            "frame_0024.png": [
+              3.4542338903254226
+            ],
+            "frame_0032.png": [
+              3.328118783455731
+            ],
+            "frame_0033.png": [
+              3.2961183207100615
+            ],
+            "frame_0034.png": [
+              3.446109257436571
+            ],
+            "frame_0042.png": [
+              3.397304006152126,
+              3.471665566243847
+            ],
+            "frame_0043.png": [
+              4.230947144143388
+            ],
+            "frame_0044.png": [
+              3.3622148892841452
+            ],
+            "frame_0052.png": [
+              4.418275756274756
+            ],
+            "frame_0053.png": [
+              3.346223235896507,
+              3.386045105673824
+            ],
+            "frame_0054.png": [
+              3.7587035039524834
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3899999999999997,
+              "start": 3.3899999999999997,
+              "end": 3.3918749999999998,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4499999999999997,
+              "start": 3.4481249999999997,
+              "end": 3.451875,
+              "views": [
+                "frame_0024.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.46875,
+              "start": 3.465,
+              "end": 3.4743749999999998,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14596,
+            "invalid_stencils": 4541,
+            "jump_stencils": 492,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.4470553442188905,
+          "mesh_depth_views": [
+            "frame_0024.png",
+            "frame_0034.png"
+          ],
+          "override_z": null,
+          "raw_z": 3.2956936188070034,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.323546834335651
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.0,
+            201.0
+          ],
+          "source": "frame_0032.png",
+          "roots": {
+            "frame_0022.png": [
+              3.471783909696648
+            ],
+            "frame_0023.png": [
+              3.4627519501897845
+            ],
+            "frame_0024.png": [
+              3.4518122215349836
+            ],
+            "frame_0032.png": [
+              3.3194467418423526
+            ],
+            "frame_0033.png": [
+              3.2763937715836664
+            ],
+            "frame_0034.png": [
+              3.4294827948368236
+            ],
+            "frame_0042.png": [
+              3.38240144262444
+            ],
+            "frame_0043.png": [
+              4.251678203776456
+            ],
+            "frame_0044.png": [
+              3.363345758529332
+            ],
+            "frame_0052.png": [
+              3.348537035289833,
+              3.411967498439026
+            ],
+            "frame_0053.png": [
+              3.3350179563742475,
+              3.4031042797602895
+            ],
+            "frame_0054.png": [
+              3.742881157877125
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14647,
+            "invalid_stencils": 4624,
+            "jump_stencils": 485,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3503283965589077,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3163034514233543,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3371451390553615
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            218.0,
+            188.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.5271436430703775
+            ],
+            "frame_0023.png": [
+              3.544603781406277
+            ],
+            "frame_0024.png": [
+              3.530326929023406
+            ],
+            "frame_0032.png": [
+              3.3669871523725377
+            ],
+            "frame_0033.png": [
+              3.321304880416237
+            ],
+            "frame_0034.png": [
+              3.6827879510136614
+            ],
+            "frame_0042.png": [
+              3.496281945942941
+            ],
+            "frame_0043.png": [
+              3.6219946603045643
+            ],
+            "frame_0044.png": [
+              3.4210933482226973
+            ],
+            "frame_0052.png": [
+              3.3871538207281526,
+              3.4766507942472544,
+              3.621987708686793
+            ],
+            "frame_0053.png": [
+              3.3783690155533836,
+              3.462949970219411
+            ],
+            "frame_0054.png": [
+              3.7800428080626447
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.37125,
+              "start": 3.37125,
+              "end": 3.373125,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14856,
+            "invalid_stencils": 4260,
+            "jump_stencils": 491,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3670712157321288,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3152629589068128,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.374929547224328
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            185.0,
+            208.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.445689968932516
+            ],
+            "frame_0023.png": [
+              3.4378383960803225
+            ],
+            "frame_0024.png": [
+              3.4248244208236014
+            ],
+            "frame_0032.png": [
+              3.3018699851547044
+            ],
+            "frame_0033.png": [
+              3.2788038310221506
+            ],
+            "frame_0034.png": [
+              3.380004407161796
+            ],
+            "frame_0042.png": [
+              3.3392215512959846
+            ],
+            "frame_0044.png": [
+              3.329377380812966
+            ],
+            "frame_0052.png": [
+              4.361574278166227
+            ],
+            "frame_0053.png": [
+              3.3390149411212415,
+              3.370895547330285
+            ],
+            "frame_0054.png": [
+              3.7624941126693128
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3375,
+              "start": 3.3318749999999997,
+              "end": 3.3449999999999998,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.375,
+              "start": 3.373125,
+              "end": 3.376875,
+              "views": [
+                "frame_0034.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14418,
+            "invalid_stencils": 4459,
+            "jump_stencils": 437,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3287434908564038,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2739481658791787,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.299462355730543
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.0,
+            197.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.483911494609174
+            ],
+            "frame_0023.png": [
+              3.4833726069812037
+            ],
+            "frame_0024.png": [
+              3.4665268088289682
+            ],
+            "frame_0032.png": [
+              3.333708532727891
+            ],
+            "frame_0033.png": [
+              3.2963432134744948
+            ],
+            "frame_0034.png": [
+              3.4610697084728788
+            ],
+            "frame_0042.png": [
+              3.4072204379365405,
+              3.4948491636596017
+            ],
+            "frame_0043.png": [
+              4.251640534131742
+            ],
+            "frame_0044.png": [
+              3.375711865652546
+            ],
+            "frame_0052.png": [
+              3.3656086576279947,
+              3.407855852252265,
+              4.019956455356247,
+              4.082830895685579
+            ],
+            "frame_0053.png": [
+              3.3505161018369445,
+              3.3983325232365074
+            ],
+            "frame_0054.png": [
+              3.762299007603689
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4031249999999997,
+              "start": 3.4012499999999997,
+              "end": 3.4143749999999997,
+              "views": [
+                "frame_0042.png",
+                "frame_0052.png",
+                "frame_0053.png"
+              ],
+              "batches": 3
+            },
+            {
+              "depth": 3.463125,
+              "start": 3.459375,
+              "end": 3.466875,
+              "views": [
+                "frame_0024.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4875,
+              "start": 3.4875,
+              "end": 3.489375,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14704,
+            "invalid_stencils": 4647,
+            "jump_stencils": 460,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.366642865355008,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.292228794448544,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3369561194089647
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            198.0,
+            202.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.467016308431627
+            ],
+            "frame_0023.png": [
+              3.457467527136038
+            ],
+            "frame_0024.png": [
+              3.4483994179824355
+            ],
+            "frame_0032.png": [
+              3.3169911836588892
+            ],
+            "frame_0033.png": [
+              3.2783655367453126
+            ],
+            "frame_0034.png": [
+              3.4226648129605004
+            ],
+            "frame_0042.png": [
+              3.3770969278508436,
+              3.498459963148283
+            ],
+            "frame_0043.png": [
+              4.244081569003913
+            ],
+            "frame_0044.png": [
+              3.356708232330543
+            ],
+            "frame_0052.png": [
+              3.349852849076755,
+              3.39228799203025
+            ],
+            "frame_0053.png": [
+              3.3344647341066103,
+              3.3961229630463885
+            ],
+            "frame_0054.png": [
+              3.74484628238214
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 14616,
+            "invalid_stencils": 4592,
+            "jump_stencils": 493,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3459153448587573,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2857732600593894,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.325506189864877
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            227.0,
+            181.0
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.55707155868917
+            ],
+            "frame_0023.png": [
+              3.6079696953429576
+            ],
+            "frame_0024.png": [
+              3.5734068085783
+            ],
+            "frame_0032.png": [
+              3.3964952315562753,
+              3.483511764766007,
+              3.657492443190786
+            ],
+            "frame_0033.png": [
+              3.369939755197624,
+              3.495537989942654,
+              3.6536467542581845
+            ],
+            "frame_0034.png": [
+              3.7208338591772594
+            ],
+            "frame_0042.png": [
+              3.687634921000498
+            ],
+            "frame_0043.png": [
+              3.6774859404646043
+            ],
+            "frame_0044.png": [
+              3.6315773748401483,
+              3.847479196268191
+            ],
+            "frame_0052.png": [
+              3.433429206492145,
+              3.539043285345582,
+              3.6072990616915717
+            ],
+            "frame_0053.png": [
+              3.4134664316461443
+            ],
+            "frame_0054.png": [
+              3.799173212337507
+            ],
+            "frame_0062.png": [
+              3.8801001546933884
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.6075,
+              "start": 3.6018749999999997,
+              "end": 3.6131249999999997,
+              "views": [
+                "frame_0023.png",
+                "frame_0052.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14953,
+            "invalid_stencils": 3872,
+            "jump_stencils": 437,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.4473461491463966,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.363666322944192,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3954066503629954
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            357.0,
+            210.0
+          ],
+          "source": "frame_0053.png",
+          "roots": {
+            "frame_0001.png": [
+              3.46863966570598
+            ],
+            "frame_0002.png": [
+              3.4817118137012644
+            ],
+            "frame_0023.png": [
+              4.176612787182952
+            ],
+            "frame_0024.png": [
+              4.0978355332471095
+            ],
+            "frame_0034.png": [
+              3.6629605830239242
+            ],
+            "frame_0042.png": [
+              3.656956268324156,
+              3.7348341743942832
+            ],
+            "frame_0043.png": [
+              3.6571410963964244,
+              3.682316615262057
+            ],
+            "frame_0053.png": [
+              3.202413005999974,
+              3.3440474190399057,
+              3.431076838599124
+            ],
+            "frame_0054.png": [
+              3.6510439999020687
+            ],
+            "frame_0062.png": [
+              3.4035530764717254
+            ],
+            "frame_0063.png": [
+              3.4035617981659265
+            ],
+            "frame_0064.png": [
+              3.382411319772516
+            ],
+            "frame_0072.png": [
+              3.5705112312324085
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.65625,
+              "start": 3.650625,
+              "end": 3.66375,
+              "views": [
+                "frame_0034.png",
+                "frame_0042.png",
+                "frame_0043.png",
+                "frame_0054.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14508,
+            "invalid_stencils": 4210,
+            "jump_stencils": 568,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.230608645945952,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.183641946974944,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": [],
+          "reference_z": 3.3054969664276257
+        }
+      ],
+      "witnesses": [
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            221.14525910765036,
+            188.90948315918544
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0002.png": [
+              3.520056684234406,
+              3.5653710984840257
+            ],
+            "frame_0022.png": [
+              3.526061524516999
+            ],
+            "frame_0023.png": [
+              3.5461824546937937
+            ],
+            "frame_0024.png": [
+              3.52888246218773
+            ],
+            "frame_0032.png": [
+              3.362295410677963
+            ],
+            "frame_0033.png": [
+              3.321883991487523
+            ],
+            "frame_0034.png": [
+              3.6798178523567078
+            ],
+            "frame_0042.png": [
+              3.503499724864003,
+              3.5070928115177833,
+              3.5179999625162317,
+              3.519842890965276,
+              3.622475937488623
+            ],
+            "frame_0043.png": [
+              3.630543127467713
+            ],
+            "frame_0044.png": [
+              3.4217542183063725,
+              3.502540606645905,
+              3.5522473880619367
+            ],
+            "frame_0052.png": [
+              3.3822906465283644
+            ],
+            "frame_0053.png": [
+              3.3726520385581464
+            ],
+            "frame_0054.png": [
+              3.770626150615568
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3674999999999997,
+              "start": 3.365625,
+              "end": 3.369375,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.525,
+              "start": 3.51375,
+              "end": 3.526875,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0024.png",
+                "frame_0042.png"
+              ],
+              "batches": 3
+            },
+            {
+              "depth": 3.549375,
+              "start": 3.545625,
+              "end": 3.553125,
+              "views": [
+                "frame_0023.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.55875,
+              "start": 3.55875,
+              "end": 3.55875,
+              "views": [
+                "frame_0002.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14859,
+            "invalid_stencils": 4226,
+            "jump_stencils": 481,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.377333912295366,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3218365494331277,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            215.13625211234518,
+            193.31124436421916
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0002.png": [
+              3.498479841670912,
+              3.546117799223516
+            ],
+            "frame_0022.png": [
+              3.5079937283542195
+            ],
+            "frame_0023.png": [
+              3.512411518766409
+            ],
+            "frame_0024.png": [
+              3.5030564652554697
+            ],
+            "frame_0032.png": [
+              3.347149502363297
+            ],
+            "frame_0033.png": [
+              3.2985115653936656
+            ],
+            "frame_0034.png": [
+              3.4782793313877938,
+              3.512816793638541,
+              3.656242422811213
+            ],
+            "frame_0042.png": [
+              3.4579031707601278
+            ],
+            "frame_0043.png": [
+              3.499355586204702
+            ],
+            "frame_0044.png": [
+              3.3967872642563712
+            ],
+            "frame_0052.png": [
+              3.36555775962353,
+              3.622003361845807
+            ],
+            "frame_0053.png": [
+              3.358284759378072,
+              3.442502028469343
+            ],
+            "frame_0054.png": [
+              3.7579416708260585
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3525,
+              "start": 3.3525,
+              "end": 3.3543749999999997,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.504375,
+              "start": 3.493125,
+              "end": 3.5193749999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0024.png",
+                "frame_0043.png"
+              ],
+              "batches": 4
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14794,
+            "invalid_stencils": 4363,
+            "jump_stencils": 667,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3471583000333185,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2984546247355775,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            207.52410958980784,
+            196.99390082880083
+          ],
+          "source": "frame_0032.png",
+          "roots": {
+            "frame_0002.png": [
+              3.4965482897331217,
+              3.499351889509189
+            ],
+            "frame_0022.png": [
+              3.4897913676070953
+            ],
+            "frame_0023.png": [
+              3.482918000030002
+            ],
+            "frame_0024.png": [
+              3.4732965446693704
+            ],
+            "frame_0032.png": [
+              3.3345054110144523
+            ],
+            "frame_0033.png": [
+              3.288205948314267
+            ],
+            "frame_0034.png": [
+              3.453372631655917,
+              3.578810749400906,
+              3.6164503562078467
+            ],
+            "frame_0042.png": [
+              3.4074077481743137
+            ],
+            "frame_0043.png": [
+              4.264377703069529
+            ],
+            "frame_0044.png": [
+              3.3790891680135773
+            ],
+            "frame_0052.png": [
+              3.356232736525805,
+              3.958316017114613,
+              4.116915462990121
+            ],
+            "frame_0053.png": [
+              3.3489457989094538,
+              3.4123253629516492
+            ],
+            "frame_0054.png": [
+              3.753468026104591
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.40875,
+              "start": 3.405,
+              "end": 3.4143749999999997,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.489375,
+              "start": 3.489375,
+              "end": 3.4968749999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png",
+                "frame_0023.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14727,
+            "invalid_stencils": 4569,
+            "jump_stencils": 480,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.365741105731819,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.33457437401863,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            193.27384112351524,
+            200.37962309047197
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.4689553395423616
+            ],
+            "frame_0023.png": [
+              3.465891873895347
+            ],
+            "frame_0024.png": [
+              3.453189891368535
+            ],
+            "frame_0032.png": [
+              3.327315846837322
+            ],
+            "frame_0033.png": [
+              3.2956822305146076
+            ],
+            "frame_0034.png": [
+              3.442762124927524
+            ],
+            "frame_0042.png": [
+              3.395561788637111,
+              3.47006618544463
+            ],
+            "frame_0043.png": [
+              4.228325087354286
+            ],
+            "frame_0044.png": [
+              3.3607948524270967
+            ],
+            "frame_0053.png": [
+              3.3466028192042723,
+              3.385071469321178
+            ],
+            "frame_0054.png": [
+              3.7587699983733844
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3899999999999997,
+              "start": 3.388125,
+              "end": 3.3918749999999998,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4481249999999997,
+              "start": 3.44625,
+              "end": 3.4499999999999997,
+              "views": [
+                "frame_0024.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.466875,
+              "start": 3.463125,
+              "end": 3.4724999999999997,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14592,
+            "invalid_stencils": 4522,
+            "jump_stencils": 526,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.445095638734698,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2956936188070034,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            202.19358207563837,
+            201.80853664348837
+          ],
+          "source": "frame_0032.png",
+          "roots": {
+            "frame_0002.png": [
+              3.4796436405570916,
+              3.480416860802913
+            ],
+            "frame_0022.png": [
+              3.4706496733944525
+            ],
+            "frame_0023.png": [
+              3.4588908775983827
+            ],
+            "frame_0024.png": [
+              3.4495253268653334
+            ],
+            "frame_0032.png": [
+              3.316287066743998
+            ],
+            "frame_0033.png": [
+              3.272377077337789
+            ],
+            "frame_0034.png": [
+              3.4229102425005746
+            ],
+            "frame_0042.png": [
+              3.3785013240308333
+            ],
+            "frame_0043.png": [
+              4.252171944373584
+            ],
+            "frame_0044.png": [
+              3.3610426381713676
+            ],
+            "frame_0052.png": [
+              3.3454020970514606,
+              3.413513013523875
+            ],
+            "frame_0053.png": [
+              3.3318628902980723,
+              3.4044425816681736
+            ],
+            "frame_0054.png": [
+              3.7397642648190903
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.418125,
+              "start": 3.41625,
+              "end": 3.42,
+              "views": [
+                "frame_0034.png",
+                "frame_0052.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4743749999999998,
+              "start": 3.4724999999999997,
+              "end": 3.478125,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14650,
+            "invalid_stencils": 4617,
+            "jump_stencils": 476,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.450857291568541,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3163034514233543,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            217.14971205576754,
+            189.03970881080159
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.5225996225863456
+            ],
+            "frame_0023.png": [
+              3.536475888796803
+            ],
+            "frame_0024.png": [
+              3.5233282559035692
+            ],
+            "frame_0032.png": [
+              3.3630255856405835
+            ],
+            "frame_0033.png": [
+              3.3153244743572476
+            ],
+            "frame_0034.png": [
+              3.6771912521866774
+            ],
+            "frame_0042.png": [
+              3.48984395463126
+            ],
+            "frame_0043.png": [
+              3.6078145581855137
+            ],
+            "frame_0044.png": [
+              3.415604458377083
+            ],
+            "frame_0052.png": [
+              3.3823667045735593,
+              3.471916488058532,
+              3.622059529525615
+            ],
+            "frame_0053.png": [
+              3.3741727388729212,
+              3.4543907151919147
+            ],
+            "frame_0054.png": [
+              3.775851168212519
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3674999999999997,
+              "start": 3.3674999999999997,
+              "end": 3.369375,
+              "views": [
+                "frame_0032.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14845,
+            "invalid_stencils": 4238,
+            "jump_stencils": 552,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3803839161927782,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.3152629589068128,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            186.00386296115568,
+            208.82285668162868
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.4443525558151658
+            ],
+            "frame_0023.png": [
+              3.434960256585789
+            ],
+            "frame_0024.png": [
+              3.423025521253211
+            ],
+            "frame_0032.png": [
+              3.2966916157978745
+            ],
+            "frame_0033.png": [
+              3.273931909646989
+            ],
+            "frame_0034.png": [
+              3.3750144104512643
+            ],
+            "frame_0042.png": [
+              3.335253957326642
+            ],
+            "frame_0044.png": [
+              3.3267602443266675
+            ],
+            "frame_0052.png": [
+              4.373183045693481
+            ],
+            "frame_0053.png": [
+              3.3324699260527444,
+              3.374943258048451
+            ],
+            "frame_0054.png": [
+              3.7602049355857963
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3337499999999998,
+              "start": 3.328125,
+              "end": 3.339375,
+              "views": [
+                "frame_0042.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.375,
+              "start": 3.369375,
+              "end": 3.3806249999999998,
+              "views": [
+                "frame_0034.png",
+                "frame_0053.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14436,
+            "invalid_stencils": 4431,
+            "jump_stencils": 489,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3262453564708454,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2739481658791787,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            201.64932924878335,
+            198.10511388547775
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.480028203074827
+            ],
+            "frame_0023.png": [
+              3.4774262306934727
+            ],
+            "frame_0024.png": [
+              3.4617120322216435
+            ],
+            "frame_0032.png": [
+              3.3297650230669222
+            ],
+            "frame_0033.png": [
+              3.2922120679356626
+            ],
+            "frame_0034.png": [
+              3.4528636833298383
+            ],
+            "frame_0042.png": [
+              3.3983692890991692,
+              3.4986772860205444
+            ],
+            "frame_0043.png": [
+              4.251227470994929
+            ],
+            "frame_0044.png": [
+              3.3720244068661103
+            ],
+            "frame_0052.png": [
+              3.3605376453038636,
+              3.4075950935290384,
+              4.0392578169311175,
+              4.0659390940971845
+            ],
+            "frame_0053.png": [
+              3.346285780166973,
+              3.3990458196415565
+            ],
+            "frame_0054.png": [
+              3.757010877978781
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4031249999999997,
+              "start": 3.3918749999999998,
+              "end": 3.405,
+              "views": [
+                "frame_0042.png",
+                "frame_0052.png",
+                "frame_0053.png"
+              ],
+              "batches": 3
+            },
+            {
+              "depth": 3.4575,
+              "start": 3.455625,
+              "end": 3.459375,
+              "views": [
+                "frame_0024.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14696,
+            "invalid_stencils": 4643,
+            "jump_stencils": 464,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3621634922196626,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.292228794448544,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            198.39261367299778,
+            200.59780964445542
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0022.png": [
+              3.4706187313962777
+            ],
+            "frame_0023.png": [
+              3.4652335235023073
+            ],
+            "frame_0024.png": [
+              3.4521144244764064
+            ],
+            "frame_0032.png": [
+              3.322143608098358
+            ],
+            "frame_0033.png": [
+              3.2857359740685625
+            ],
+            "frame_0034.png": [
+              3.4334177577199245
+            ],
+            "frame_0042.png": [
+              3.385643238937289,
+              3.4958397523151503
+            ],
+            "frame_0043.png": [
+              4.245163358596663
+            ],
+            "frame_0044.png": [
+              3.3615009289625544
+            ],
+            "frame_0052.png": [
+              3.355462183035438,
+              3.392129643120652
+            ],
+            "frame_0053.png": [
+              3.339137956098666,
+              3.3952738390186346
+            ],
+            "frame_0054.png": [
+              3.7487584915477234
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3899999999999997,
+              "start": 3.38625,
+              "end": 3.3918749999999998,
+              "views": [
+                "frame_0042.png",
+                "frame_0052.png",
+                "frame_0053.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14660,
+            "invalid_stencils": 4634,
+            "jump_stencils": 470,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3517176584145383,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.2857732600593894,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            227.45783748239919,
+            181.72698950076435
+          ],
+          "source": "frame_0033.png",
+          "roots": {
+            "frame_0002.png": [
+              3.5477278665535446,
+              3.5671336041102
+            ],
+            "frame_0022.png": [
+              3.5545273795744015
+            ],
+            "frame_0023.png": [
+              3.6043984149534665
+            ],
+            "frame_0024.png": [
+              3.5713184872182957
+            ],
+            "frame_0032.png": [
+              3.391864003182509,
+              3.4828860018416115,
+              3.653539915079909
+            ],
+            "frame_0033.png": [
+              3.363694621338638,
+              3.4918337439481673,
+              3.6516790672069215
+            ],
+            "frame_0034.png": [
+              3.715503783478275
+            ],
+            "frame_0042.png": [
+              3.6888122780104395
+            ],
+            "frame_0043.png": [
+              3.676687548661578,
+              4.510698617588496
+            ],
+            "frame_0044.png": [
+              3.6305453662477456,
+              3.848230652892334
+            ],
+            "frame_0052.png": [
+              3.428005909305625
+            ],
+            "frame_0053.png": [
+              3.409289847671598
+            ],
+            "frame_0054.png": [
+              3.795416061116092
+            ],
+            "frame_0062.png": [
+              3.531395603107902,
+              3.5601166502130153,
+              3.878936183559879
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.55125,
+              "start": 3.5475,
+              "end": 3.5549999999999997,
+              "views": [
+                "frame_0002.png",
+                "frame_0022.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.564375,
+              "start": 3.560625,
+              "end": 3.57375,
+              "views": [
+                "frame_0002.png",
+                "frame_0024.png",
+                "frame_0062.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14947,
+            "invalid_stencils": 3923,
+            "jump_stencils": 435,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.436154478742412,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.363666322944192,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        },
+        {
+          "frame": "frame_0012.png",
+          "xy": [
+            356.6596123948533,
+            210.70323074493217
+          ],
+          "source": "frame_0053.png",
+          "roots": {
+            "frame_0001.png": [
+              3.4694225416246973
+            ],
+            "frame_0002.png": [
+              3.4827478261427767
+            ],
+            "frame_0023.png": [
+              4.179484890849268
+            ],
+            "frame_0024.png": [
+              4.100289832305887
+            ],
+            "frame_0034.png": [
+              3.6627446683196303
+            ],
+            "frame_0042.png": [
+              3.6562529388646574,
+              3.736633337091569
+            ],
+            "frame_0043.png": [
+              3.654600958959821,
+              3.6871046084439048
+            ],
+            "frame_0053.png": [
+              3.183686810232957,
+              3.345930692815606,
+              3.4285789433977976
+            ],
+            "frame_0054.png": [
+              3.6505437133207295
+            ],
+            "frame_0062.png": [
+              3.401749890921912
+            ],
+            "frame_0063.png": [
+              3.4013110385283367
+            ],
+            "frame_0064.png": [
+              3.378774387651886
+            ],
+            "frame_0072.png": [
+              3.56902060675648
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.65625,
+              "start": 3.650625,
+              "end": 3.6618749999999998,
+              "views": [
+                "frame_0034.png",
+                "frame_0042.png",
+                "frame_0043.png",
+                "frame_0054.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14490,
+            "invalid_stencils": 4178,
+            "jump_stencils": 595,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.2230740352595877,
+          "mesh_depth_views": [],
+          "override_z": null,
+          "raw_z": 3.183641946974944,
+          "raw_sector_views": [],
+          "raw_views": [],
+          "raw_other_batch_views": [],
+          "raw_other_batch_views_2_voxels": []
+        }
+      ],
+      "openings": [
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            189,
+            180
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0034.png": [
+              3.6228811784392674
+            ],
+            "frame_0042.png": [
+              3.684206209239653,
+              4.069948030317615
+            ],
+            "frame_0043.png": [
+              3.6910460840377093
+            ],
+            "frame_0044.png": [
+              3.622031749400141,
+              3.8020456093172355
+            ],
+            "frame_0052.png": [
+              4.312024726421569
+            ],
+            "frame_0053.png": [
+              3.656815399553556,
+              4.346086991836048
+            ],
+            "frame_0054.png": [
+              3.8742731495359473
+            ],
+            "frame_0062.png": [
+              3.950783079066173
+            ],
+            "frame_0064.png": [
+              4.001721756656574
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.6225,
+              "start": 3.616875,
+              "end": 3.628125,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14692,
+            "invalid_stencils": 4822,
+            "jump_stencils": 627,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.6822780164717273,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            193,
+            185
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0022.png": [
+              3.672836484415863
+            ],
+            "frame_0042.png": [
+              3.6599443511228476,
+              4.410404980597397
+            ],
+            "frame_0043.png": [
+              3.680207229145902,
+              4.353538139402264
+            ],
+            "frame_0044.png": [
+              3.6047804067924027
+            ],
+            "frame_0052.png": [
+              3.6970000361566875,
+              3.855597191259594,
+              4.369088534147577
+            ],
+            "frame_0053.png": [
+              3.64243244856504
+            ],
+            "frame_0054.png": [
+              3.8384057052019394
+            ],
+            "frame_0062.png": [
+              3.944107845090379
+            ],
+            "frame_0064.png": [
+              3.945985870858431,
+              3.9747897384204944,
+              4.01106445561895
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.675,
+              "start": 3.6731249999999998,
+              "end": 3.67875,
+              "views": [
+                "frame_0022.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14703,
+            "invalid_stencils": 4738,
+            "jump_stencils": 590,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.6079729236052835,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            272,
+            232
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0001.png": [
+              3.4441027298251496
+            ],
+            "frame_0002.png": [
+              3.4686580140037973
+            ],
+            "frame_0024.png": [
+              3.4903759261059566
+            ],
+            "frame_0032.png": [
+              3.3889482441286343
+            ],
+            "frame_0034.png": [
+              3.399291456412908
+            ],
+            "frame_0042.png": [
+              3.4260854142468458,
+              3.4773030734332067
+            ],
+            "frame_0043.png": [
+              3.485612621028892
+            ],
+            "frame_0044.png": [
+              3.4057323783459976,
+              3.4481437690582593
+            ],
+            "frame_0054.png": [
+              3.6274199739234803
+            ],
+            "frame_0062.png": [
+              3.3557204008748798
+            ],
+            "frame_0064.png": [
+              3.367376022013929
+            ],
+            "frame_0072.png": [
+              3.4888211798569726
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4012499999999997,
+              "start": 3.399375,
+              "end": 3.405,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.44625,
+              "start": 3.4425,
+              "end": 3.4499999999999997,
+              "views": [
+                "frame_0001.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4724999999999997,
+              "start": 3.470625,
+              "end": 3.4743749999999998,
+              "views": [
+                "frame_0002.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4837499999999997,
+              "start": 3.481875,
+              "end": 3.4949999999999997,
+              "views": [
+                "frame_0024.png",
+                "frame_0042.png",
+                "frame_0043.png",
+                "frame_0072.png"
+              ],
+              "batches": 4
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14094,
+            "invalid_stencils": 5091,
+            "jump_stencils": 372,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.340563461544714,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            275,
+            235
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0024.png": [
+              3.504917874981968
+            ],
+            "frame_0032.png": [
+              3.378609262945427,
+              3.398019916278877,
+              3.4548011604904647
+            ],
+            "frame_0034.png": [
+              3.3909914826755294
+            ],
+            "frame_0043.png": [
+              3.477050786221166
+            ],
+            "frame_0054.png": [
+              3.389783949741534,
+              3.3983352116081034,
+              3.6165287880926087
+            ],
+            "frame_0062.png": [
+              3.355869548058909
+            ],
+            "frame_0064.png": [
+              3.3703548449544387
+            ],
+            "frame_0072.png": [
+              3.492644902985292
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.373125,
+              "start": 3.37125,
+              "end": 3.376875,
+              "views": [
+                "frame_0032.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3825,
+              "start": 3.3825,
+              "end": 3.384375,
+              "views": [
+                "frame_0032.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.3975,
+              "start": 3.3918749999999998,
+              "end": 3.405,
+              "views": [
+                "frame_0032.png",
+                "frame_0054.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.49875,
+              "start": 3.49875,
+              "end": 3.49875,
+              "views": [
+                "frame_0024.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14040,
+            "invalid_stencils": 5049,
+            "jump_stencils": 383,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.338423524899195,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            279,
+            228
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0023.png": [
+              3.491402021866141
+            ],
+            "frame_0024.png": [
+              3.5188311708491646
+            ],
+            "frame_0032.png": [
+              3.4542553620367227
+            ],
+            "frame_0034.png": [
+              3.409975637522679
+            ],
+            "frame_0042.png": [
+              3.3932990722948806,
+              3.5017091208015536
+            ],
+            "frame_0043.png": [
+              3.493331056471279,
+              3.589350044327499
+            ],
+            "frame_0044.png": [
+              3.392130852684662,
+              3.4615907228822445
+            ],
+            "frame_0054.png": [
+              3.681288442196305
+            ],
+            "frame_0062.png": [
+              3.385412758877428
+            ],
+            "frame_0063.png": [
+              3.4214925993802807
+            ],
+            "frame_0064.png": [
+              3.3914432591661647
+            ],
+            "frame_0072.png": [
+              3.511124256893719
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3918749999999998,
+              "start": 3.38625,
+              "end": 3.3975,
+              "views": [
+                "frame_0042.png",
+                "frame_0044.png",
+                "frame_0062.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4143749999999997,
+              "start": 3.4143749999999997,
+              "end": 3.41625,
+              "views": [
+                "frame_0034.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4575,
+              "start": 3.455625,
+              "end": 3.4612499999999997,
+              "views": [
+                "frame_0032.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4968749999999997,
+              "start": 3.4949999999999997,
+              "end": 3.49875,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.50625,
+              "start": 3.504375,
+              "end": 3.5081249999999997,
+              "views": [
+                "frame_0042.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.51375,
+              "start": 3.511875,
+              "end": 3.5175,
+              "views": [
+                "frame_0024.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14166,
+            "invalid_stencils": 4763,
+            "jump_stencils": 399,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.351859717281873,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            280,
+            231
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0023.png": [
+              3.483323118957294
+            ],
+            "frame_0024.png": [
+              3.5104025376822037
+            ],
+            "frame_0032.png": [
+              3.4670369268516033
+            ],
+            "frame_0034.png": [
+              3.4089344703905495
+            ],
+            "frame_0042.png": [
+              3.4120582660400562,
+              3.4914547853492426
+            ],
+            "frame_0043.png": [
+              3.487152049413231
+            ],
+            "frame_0044.png": [
+              3.401048951121698,
+              3.447651661461136
+            ],
+            "frame_0054.png": [
+              3.6685675937392412
+            ],
+            "frame_0062.png": [
+              3.379237737479104
+            ],
+            "frame_0064.png": [
+              3.3834645619168064
+            ],
+            "frame_0072.png": [
+              3.507636303812401
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.405,
+              "start": 3.4031249999999997,
+              "end": 3.406875,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4875,
+              "start": 3.4856249999999998,
+              "end": 3.489375,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.5081249999999997,
+              "start": 3.504375,
+              "end": 3.51375,
+              "views": [
+                "frame_0024.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14112,
+            "invalid_stencils": 4868,
+            "jump_stencils": 380,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.344286464525053,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            290,
+            234
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0022.png": [
+              3.479531966274954
+            ],
+            "frame_0023.png": [
+              3.461920502571843
+            ],
+            "frame_0024.png": [
+              3.512588782022063
+            ],
+            "frame_0033.png": [
+              3.3245572088795714
+            ],
+            "frame_0034.png": [
+              3.460255567616427
+            ],
+            "frame_0042.png": [
+              3.344634707139722,
+              3.4282458663532416,
+              3.481915542277948
+            ],
+            "frame_0043.png": [
+              3.4831056488467986
+            ],
+            "frame_0044.png": [
+              3.338908003542683
+            ],
+            "frame_0053.png": [
+              3.1676279501436224,
+              3.2172586590061627
+            ],
+            "frame_0054.png": [
+              3.686604714763287
+            ],
+            "frame_0062.png": [
+              3.3886416572618994
+            ],
+            "frame_0063.png": [
+              3.43324907330603
+            ],
+            "frame_0064.png": [
+              3.397913109343571
+            ],
+            "frame_0072.png": [
+              3.5441890510622764
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3318749999999997,
+              "start": 3.3318749999999997,
+              "end": 3.3318749999999997,
+              "views": [
+                "frame_0033.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.43125,
+              "start": 3.4274999999999998,
+              "end": 3.435,
+              "views": [
+                "frame_0042.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4612499999999997,
+              "start": 3.455625,
+              "end": 3.466875,
+              "views": [
+                "frame_0023.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.48,
+              "start": 3.47625,
+              "end": 3.4856249999999998,
+              "views": [
+                "frame_0022.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 4607,
+            "jump_stencils": 413,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.167821595276522,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            190,
+            180
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0034.png": [
+              3.6219597749767223
+            ],
+            "frame_0042.png": [
+              3.6878104091144097
+            ],
+            "frame_0043.png": [
+              3.6938698329508703
+            ],
+            "frame_0044.png": [
+              3.62659608418591,
+              3.8026832104182824
+            ],
+            "frame_0052.png": [
+              3.8060568624641795,
+              3.81436155281872,
+              4.320756836892358
+            ],
+            "frame_0053.png": [
+              3.655529910472295,
+              4.006962712426378,
+              4.354877590724376
+            ],
+            "frame_0054.png": [
+              3.8710334096701455
+            ],
+            "frame_0062.png": [
+              3.9542117895747344
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.6243749999999997,
+              "start": 3.620625,
+              "end": 3.628125,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14708,
+            "invalid_stencils": 4805,
+            "jump_stencils": 627,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.668128821810787,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            194,
+            185
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0022.png": [
+              3.6669027704478223
+            ],
+            "frame_0023.png": [
+              3.5943843615742885
+            ],
+            "frame_0042.png": [
+              3.6605956053541835,
+              4.414316964467058
+            ],
+            "frame_0043.png": [
+              3.6803582745791994,
+              4.357452247025828
+            ],
+            "frame_0044.png": [
+              3.603452671620691
+            ],
+            "frame_0052.png": [
+              3.687359298095469,
+              3.855895003394672,
+              4.3755049544462095
+            ],
+            "frame_0053.png": [
+              3.6409342749293283
+            ],
+            "frame_0054.png": [
+              3.8364889387205228
+            ],
+            "frame_0062.png": [
+              3.945706811304309
+            ],
+            "frame_0064.png": [
+              3.9443529927686583,
+              4.0148592643255485
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.598125,
+              "start": 3.59625,
+              "end": 3.6018749999999997,
+              "views": [
+                "frame_0023.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.6731249999999998,
+              "start": 3.6731249999999998,
+              "end": 3.6731249999999998,
+              "views": [
+                "frame_0022.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14714,
+            "invalid_stencils": 4706,
+            "jump_stencils": 632,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.603904930713922,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            273,
+            232
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0001.png": [
+              3.4489027734885833
+            ],
+            "frame_0002.png": [
+              3.4732541429758146
+            ],
+            "frame_0024.png": [
+              3.4968262678243693
+            ],
+            "frame_0032.png": [
+              3.3886680569126755,
+              3.4256118767312445,
+              3.4342886201894647
+            ],
+            "frame_0034.png": [
+              3.3993423351130354
+            ],
+            "frame_0042.png": [
+              3.4244236500855942,
+              3.478232181177317
+            ],
+            "frame_0043.png": [
+              3.485777495514492
+            ],
+            "frame_0044.png": [
+              3.40469514378152,
+              3.448385375987603
+            ],
+            "frame_0054.png": [
+              3.6320657339709097
+            ],
+            "frame_0062.png": [
+              3.3579489243373
+            ],
+            "frame_0064.png": [
+              3.368749321078126
+            ],
+            "frame_0072.png": [
+              3.4910961644160152
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4012499999999997,
+              "start": 3.3975,
+              "end": 3.405,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4481249999999997,
+              "start": 3.4425,
+              "end": 3.455625,
+              "views": [
+                "frame_0001.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.48,
+              "start": 3.4724999999999997,
+              "end": 3.48,
+              "views": [
+                "frame_0002.png",
+                "frame_0042.png",
+                "frame_0043.png"
+              ],
+              "batches": 3
+            },
+            {
+              "depth": 3.489375,
+              "start": 3.4837499999999997,
+              "end": 3.4968749999999997,
+              "views": [
+                "frame_0024.png",
+                "frame_0043.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14094,
+            "invalid_stencils": 5061,
+            "jump_stencils": 378,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3480940427173973,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            275,
+            234
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0023.png": [
+              3.4963264562077554
+            ],
+            "frame_0024.png": [
+              3.504523261738039
+            ],
+            "frame_0032.png": [
+              3.3825740056050058,
+              3.3954386282952838,
+              3.4523170251674418
+            ],
+            "frame_0034.png": [
+              3.394713788911922
+            ],
+            "frame_0042.png": [
+              3.45329244298385,
+              3.468477611437288
+            ],
+            "frame_0043.png": [
+              3.4799162494270677
+            ],
+            "frame_0044.png": [
+              3.4132146169312825,
+              3.434640307554027
+            ],
+            "frame_0054.png": [
+              3.6254706470770612
+            ],
+            "frame_0062.png": [
+              3.358127500580028
+            ],
+            "frame_0064.png": [
+              3.370821128807294
+            ],
+            "frame_0072.png": [
+              3.492647845871785
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.376875,
+              "start": 3.376875,
+              "end": 3.376875,
+              "views": [
+                "frame_0032.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4856249999999998,
+              "start": 3.4856249999999998,
+              "end": 3.4856249999999998,
+              "views": [
+                "frame_0043.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.49875,
+              "start": 3.489375,
+              "end": 3.49875,
+              "views": [
+                "frame_0023.png",
+                "frame_0024.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 5067,
+            "jump_stencils": 370,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.33786948131211,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            279,
+            231
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0023.png": [
+              3.485789356696467
+            ],
+            "frame_0024.png": [
+              3.509634222286516
+            ],
+            "frame_0032.png": [
+              3.462777382536436
+            ],
+            "frame_0034.png": [
+              3.4071654306566286
+            ],
+            "frame_0042.png": [
+              3.4125639990119163,
+              3.4878105222669027
+            ],
+            "frame_0043.png": [
+              3.487038839140704
+            ],
+            "frame_0044.png": [
+              3.400626221750976,
+              3.4492378512947863
+            ],
+            "frame_0054.png": [
+              3.664714648670681
+            ],
+            "frame_0062.png": [
+              3.3768349301259923
+            ],
+            "frame_0064.png": [
+              3.381556160738728
+            ],
+            "frame_0072.png": [
+              3.505316593916589
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.4031249999999997,
+              "start": 3.4012499999999997,
+              "end": 3.406875,
+              "views": [
+                "frame_0034.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.455625,
+              "start": 3.455625,
+              "end": 3.455625,
+              "views": [
+                "frame_0032.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.4875,
+              "start": 3.481875,
+              "end": 3.493125,
+              "views": [
+                "frame_0023.png",
+                "frame_0042.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.50625,
+              "start": 3.5025,
+              "end": 3.511875,
+              "views": [
+                "frame_0024.png",
+                "frame_0072.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14112,
+            "invalid_stencils": 4901,
+            "jump_stencils": 379,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.344185540849594,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            280,
+            228
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0023.png": [
+              3.48998648834281
+            ],
+            "frame_0024.png": [
+              3.520003595347467
+            ],
+            "frame_0032.png": [
+              3.457981480640429
+            ],
+            "frame_0034.png": [
+              3.4109515237230505
+            ],
+            "frame_0042.png": [
+              3.3510400906743434,
+              3.392965290449392,
+              3.5064562671039203
+            ],
+            "frame_0043.png": [
+              3.4933052501243282
+            ],
+            "frame_0044.png": [
+              3.392204764864075,
+              3.4607161234586497
+            ],
+            "frame_0054.png": [
+              3.6843734610958947
+            ],
+            "frame_0062.png": [
+              3.387726450173137
+            ],
+            "frame_0063.png": [
+              3.4242408887969082
+            ],
+            "frame_0064.png": [
+              3.389188332455586
+            ],
+            "frame_0072.png": [
+              3.512723539609981
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.3899999999999997,
+              "start": 3.38625,
+              "end": 3.395625,
+              "views": [
+                "frame_0042.png",
+                "frame_0044.png",
+                "frame_0062.png",
+                "frame_0064.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.418125,
+              "start": 3.418125,
+              "end": 3.418125,
+              "views": [
+                "frame_0034.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.459375,
+              "start": 3.45375,
+              "end": 3.465,
+              "views": [
+                "frame_0032.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.51375,
+              "start": 3.50625,
+              "end": 3.5193749999999997,
+              "views": [
+                "frame_0024.png",
+                "frame_0042.png",
+                "frame_0072.png"
+              ],
+              "batches": 3
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14166,
+            "invalid_stencils": 4745,
+            "jump_stencils": 392,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.3534240894896934,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0010.png",
+          "xy": [
+            289,
+            234
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0022.png": [
+              3.4802970447970267
+            ],
+            "frame_0023.png": [
+              3.4629345566143015
+            ],
+            "frame_0024.png": [
+              3.511358715586777
+            ],
+            "frame_0033.png": [
+              3.326147211561871
+            ],
+            "frame_0034.png": [
+              3.4563969082388653
+            ],
+            "frame_0042.png": [
+              3.3456723942710505,
+              3.431889154285191,
+              3.4819198302859093,
+              3.6200778169893337
+            ],
+            "frame_0043.png": [
+              3.483055649847555
+            ],
+            "frame_0044.png": [
+              3.336362033677294
+            ],
+            "frame_0053.png": [
+              3.168630599314394,
+              3.214873157859723
+            ],
+            "frame_0054.png": [
+              3.684829481344544
+            ],
+            "frame_0062.png": [
+              3.3881974710203657
+            ],
+            "frame_0063.png": [
+              3.4322167559151064
+            ],
+            "frame_0072.png": [
+              3.540369894332898
+            ]
+          },
+          "modes": [
+            {
+              "depth": 3.33,
+              "start": 3.33,
+              "end": 3.3318749999999997,
+              "views": [
+                "frame_0033.png",
+                "frame_0044.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.43125,
+              "start": 3.4256249999999997,
+              "end": 3.4387499999999998,
+              "views": [
+                "frame_0042.png",
+                "frame_0063.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.459375,
+              "start": 3.455625,
+              "end": 3.463125,
+              "views": [
+                "frame_0023.png",
+                "frame_0034.png"
+              ],
+              "batches": 2
+            },
+            {
+              "depth": 3.481875,
+              "start": 3.47625,
+              "end": 3.4875,
+              "views": [
+                "frame_0022.png",
+                "frame_0043.png"
+              ],
+              "batches": 2
+            }
+          ],
+          "sampling": {
+            "projected_samples": 14058,
+            "invalid_stencils": 4627,
+            "jump_stencils": 399,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 3.1682944108691844,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0014.png",
+          "xy": [
+            242,
+            255
+          ],
+          "kind": "da3_only",
+          "roots": {
+            "frame_0034.png": [
+              3.313643549470409
+            ],
+            "frame_0043.png": [
+              3.3472885958537755
+            ],
+            "frame_0052.png": [
+              2.9573607183489643,
+              3.078549671946812,
+              3.145722425909785
+            ],
+            "frame_0053.png": [
+              3.06794820963957,
+              3.1242819814171434,
+              3.292414350729832
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 13654,
+            "invalid_stencils": 4071,
+            "jump_stencils": 412,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 2.9521438818371277,
+          "mesh_depth_views": [],
+          "override_z": null
+        },
+        {
+          "frame": "frame_0014.png",
+          "xy": [
+            241,
+            255
+          ],
+          "kind": "nearest_shared",
+          "roots": {
+            "frame_0034.png": [
+              3.3159626929731005
+            ],
+            "frame_0043.png": [
+              3.3487554060223452
+            ],
+            "frame_0052.png": [
+              2.9582015736409186,
+              3.0772367908584903,
+              3.1464403015188482
+            ],
+            "frame_0053.png": [
+              3.0677502758508743,
+              3.124622707660534,
+              3.293008835226014
+            ],
+            "frame_0064.png": [
+              3.376542007290436
+            ]
+          },
+          "modes": [],
+          "sampling": {
+            "projected_samples": 13652,
+            "invalid_stencils": 4070,
+            "jump_stencils": 430,
+            "unlinked_valid_steps": 0
+          },
+          "mesh_z": 2.954362218607428,
+          "mesh_depth_views": [],
+          "override_z": null
+        }
+      ]
+    }
+  }
+}
