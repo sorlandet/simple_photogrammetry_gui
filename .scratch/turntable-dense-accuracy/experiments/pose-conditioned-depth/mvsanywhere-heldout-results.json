@@ -1,0 +1,3542 @@
+{
+  "folds": {
+    "30": {
+      "natural": {
+        "sector": [
+          30.0,
+          50.0
+        ],
+        "held_out": [
+          "frame_0007.png",
+          "frame_0008.png",
+          "frame_0009.png",
+          "frame_0010.png",
+          "frame_0011.png",
+          "frame_0012.png",
+          "frame_0013.png",
+          "frame_0014.png",
+          "frame_0015.png",
+          "frame_0016.png",
+          "frame_0017.png"
+        ],
+        "support": "each_estimators_valid_pixels",
+        "training_triplets": [
+          [
+            "frame_0022.png",
+            "frame_0023.png",
+            "frame_0024.png"
+          ],
+          [
+            "frame_0032.png",
+            "frame_0033.png",
+            "frame_0034.png"
+          ],
+          [
+            "frame_0042.png",
+            "frame_0043.png",
+            "frame_0044.png"
+          ],
+          [
+            "frame_0052.png",
+            "frame_0053.png",
+            "frame_0054.png"
+          ],
+          [
+            "frame_0062.png",
+            "frame_0063.png",
+            "frame_0064.png"
+          ],
+          [
+            "frame_0072.png",
+            "frame_0001.png",
+            "frame_0002.png"
+          ]
+        ],
+        "openmvs_neighbor_ids": {
+          "frame_0001.png": [
+            72,
+            2
+          ],
+          "frame_0002.png": [
+            1,
+            72
+          ],
+          "frame_0022.png": [
+            23,
+            24
+          ],
+          "frame_0023.png": [
+            22,
+            24
+          ],
+          "frame_0024.png": [
+            23,
+            22
+          ],
+          "frame_0032.png": [
+            33,
+            34
+          ],
+          "frame_0033.png": [
+            32,
+            34
+          ],
+          "frame_0034.png": [
+            33,
+            32
+          ],
+          "frame_0042.png": [
+            43,
+            44
+          ],
+          "frame_0043.png": [
+            42,
+            44
+          ],
+          "frame_0044.png": [
+            43,
+            42
+          ],
+          "frame_0052.png": [
+            53,
+            54
+          ],
+          "frame_0053.png": [
+            52,
+            54
+          ],
+          "frame_0054.png": [
+            53,
+            52
+          ],
+          "frame_0062.png": [
+            63,
+            64
+          ],
+          "frame_0063.png": [
+            62,
+            64
+          ],
+          "frame_0064.png": [
+            63,
+            62
+          ],
+          "frame_0072.png": [
+            1,
+            2
+          ]
+        },
+        "mvsanywhere": {
+          "inference_seconds": 32.300864290911704,
+          "peak_rss_bytes": 2235809792,
+          "device": "cpu",
+          "torch_version": "2.13.0",
+          "estimator_metadata": {
+            "estimator": "mvsanywhere_hero",
+            "mvsanywhere_revision": "5bd49bba0992aa56060e1aa3bb40b2150b04726f",
+            "dinov2_revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+            "training_prediction_scale": 0.875,
+            "inference_prediction_scale": 1.0,
+            "sha256": "00878bab903b1d384cd6bb9ea092e247a9036d429cb8bcc3d6dcbb81f67e556d",
+            "input_grid": [
+              448,
+              252
+            ],
+            "padding_top_bottom_left_right": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "refinement_steps": 1,
+            "cost_volume": "ViewAgnosticFeatureVolumeManager",
+            "views": [
+              {
+                "reference": "frame_0001.png",
+                "sources": [
+                  "frame_0002.png",
+                  "frame_0072.png"
+                ],
+                "heuristic_min_max": [
+                  0.2678242623806,
+                  26.827573776245117
+                ],
+                "refined_min_max": [
+                  2.250159502029419,
+                  9.239081382751465
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6952,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0002.png",
+                "sources": [
+                  "frame_0001.png",
+                  "frame_0072.png"
+                ],
+                "heuristic_min_max": [
+                  0.26782432198524475,
+                  53.56222152709961
+                ],
+                "refined_min_max": [
+                  2.3561179637908936,
+                  9.925615310668945
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6270,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0022.png",
+                "sources": [
+                  "frame_0023.png",
+                  "frame_0024.png"
+                ],
+                "heuristic_min_max": [
+                  0.3224274218082428,
+                  56.90953826904297
+                ],
+                "refined_min_max": [
+                  2.3254470825195312,
+                  9.675270080566406
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6129,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0023.png",
+                "sources": [
+                  "frame_0022.png",
+                  "frame_0024.png"
+                ],
+                "heuristic_min_max": [
+                  0.2472313642501831,
+                  32.24274444580078
+                ],
+                "refined_min_max": [
+                  2.3066487312316895,
+                  10.604183197021484
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6945,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0024.png",
+                "sources": [
+                  "frame_0022.png",
+                  "frame_0023.png"
+                ],
+                "heuristic_min_max": [
+                  0.2472313493490219,
+                  56.9095458984375
+                ],
+                "refined_min_max": [
+                  2.323364496231079,
+                  9.68364143371582
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6315,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0032.png",
+                "sources": [
+                  "frame_0033.png",
+                  "frame_0034.png"
+                ],
+                "heuristic_min_max": [
+                  0.2520405948162079,
+                  59.30333709716797
+                ],
+                "refined_min_max": [
+                  2.2352020740509033,
+                  11.305196762084961
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6240,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0033.png",
+                "sources": [
+                  "frame_0032.png",
+                  "frame_0034.png"
+                ],
+                "heuristic_min_max": [
+                  0.25204065442085266,
+                  34.16270065307617
+                ],
+                "refined_min_max": [
+                  2.263934850692749,
+                  8.898085594177246
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6957,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0034.png",
+                "sources": [
+                  "frame_0032.png",
+                  "frame_0033.png"
+                ],
+                "heuristic_min_max": [
+                  0.3416270911693573,
+                  59.30333709716797
+                ],
+                "refined_min_max": [
+                  2.401434898376465,
+                  9.149407386779785
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6160,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0042.png",
+                "sources": [
+                  "frame_0043.png",
+                  "frame_0044.png"
+                ],
+                "heuristic_min_max": [
+                  0.34393054246902466,
+                  59.53941345214844
+                ],
+                "refined_min_max": [
+                  2.2519378662109375,
+                  9.912972450256348
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6086,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0043.png",
+                "sources": [
+                  "frame_0042.png",
+                  "frame_0044.png"
+                ],
+                "heuristic_min_max": [
+                  0.2521046996116638,
+                  34.3930549621582
+                ],
+                "refined_min_max": [
+                  2.2580840587615967,
+                  10.807379722595215
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6947,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0044.png",
+                "sources": [
+                  "frame_0042.png",
+                  "frame_0043.png"
+                ],
+                "heuristic_min_max": [
+                  0.25210466980934143,
+                  59.539405822753906
+                ],
+                "refined_min_max": [
+                  2.241706132888794,
+                  9.48939323425293
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6312,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0052.png",
+                "sources": [
+                  "frame_0053.png",
+                  "frame_0054.png"
+                ],
+                "heuristic_min_max": [
+                  0.32435497641563416,
+                  58.14222717285156
+                ],
+                "refined_min_max": [
+                  2.213597536087036,
+                  9.624801635742188
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6130,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0053.png",
+                "sources": [
+                  "frame_0052.png",
+                  "frame_0054.png"
+                ],
+                "heuristic_min_max": [
+                  0.2576707899570465,
+                  32.43549346923828
+                ],
+                "refined_min_max": [
+                  2.2725577354431152,
+                  10.270975112915039
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6948,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0054.png",
+                "sources": [
+                  "frame_0052.png",
+                  "frame_0053.png"
+                ],
+                "heuristic_min_max": [
+                  0.2576708495616913,
+                  58.14223098754883
+                ],
+                "refined_min_max": [
+                  2.3231425285339355,
+                  9.175467491149902
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6309,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0062.png",
+                "sources": [
+                  "frame_0063.png",
+                  "frame_0064.png"
+                ],
+                "heuristic_min_max": [
+                  0.26551106572151184,
+                  53.960205078125
+                ],
+                "refined_min_max": [
+                  2.1831398010253906,
+                  9.945657730102539
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6231,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0063.png",
+                "sources": [
+                  "frame_0062.png",
+                  "frame_0064.png"
+                ],
+                "heuristic_min_max": [
+                  0.26551109552383423,
+                  27.45793914794922
+                ],
+                "refined_min_max": [
+                  2.219913959503174,
+                  8.872614860534668
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6955,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0064.png",
+                "sources": [
+                  "frame_0062.png",
+                  "frame_0063.png"
+                ],
+                "heuristic_min_max": [
+                  0.27457940578460693,
+                  53.960201263427734
+                ],
+                "refined_min_max": [
+                  2.2999026775360107,
+                  9.344422340393066
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6271,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0072.png",
+                "sources": [
+                  "frame_0001.png",
+                  "frame_0002.png"
+                ],
+                "heuristic_min_max": [
+                  0.2682757079601288,
+                  53.56221389770508
+                ],
+                "refined_min_max": [
+                  2.197755813598633,
+                  12.350000381469727
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6187,
+                "matching_grid_pixels": 7168
+              }
+            ]
+          }
+        },
+        "grid": [
+          448,
+          252
+        ],
+        "volume": [
+          [
+            -1.1,
+            -1.1,
+            -0.65
+          ],
+          [
+            1.1,
+            1.1,
+            0.45
+          ]
+        ],
+        "per_view_depth_coverage": {
+          "frame_0001.png": {
+            "foreground_pixels": 37597,
+            "openmvs": {
+              "native_valid": 99119,
+              "foreground_valid": 37526,
+              "within_volume": 36229
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37597,
+              "within_volume": 37292
+            }
+          },
+          "frame_0002.png": {
+            "foreground_pixels": 37600,
+            "openmvs": {
+              "native_valid": 97242,
+              "foreground_valid": 37471,
+              "within_volume": 35980
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37600,
+              "within_volume": 37247
+            }
+          },
+          "frame_0022.png": {
+            "foreground_pixels": 37367,
+            "openmvs": {
+              "native_valid": 97868,
+              "foreground_valid": 37167,
+              "within_volume": 35721
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37367,
+              "within_volume": 37150
+            }
+          },
+          "frame_0023.png": {
+            "foreground_pixels": 41550,
+            "openmvs": {
+              "native_valid": 99935,
+              "foreground_valid": 41024,
+              "within_volume": 39858
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 41550,
+              "within_volume": 41247
+            }
+          },
+          "frame_0024.png": {
+            "foreground_pixels": 37374,
+            "openmvs": {
+              "native_valid": 98419,
+              "foreground_valid": 37242,
+              "within_volume": 36007
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37374,
+              "within_volume": 37183
+            }
+          },
+          "frame_0032.png": {
+            "foreground_pixels": 39002,
+            "openmvs": {
+              "native_valid": 98268,
+              "foreground_valid": 38727,
+              "within_volume": 36109
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 39002,
+              "within_volume": 37097
+            }
+          },
+          "frame_0033.png": {
+            "foreground_pixels": 35952,
+            "openmvs": {
+              "native_valid": 99672,
+              "foreground_valid": 35862,
+              "within_volume": 34293
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 35952,
+              "within_volume": 35839
+            }
+          },
+          "frame_0034.png": {
+            "foreground_pixels": 38726,
+            "openmvs": {
+              "native_valid": 97774,
+              "foreground_valid": 38510,
+              "within_volume": 36273
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38726,
+              "within_volume": 38392
+            }
+          },
+          "frame_0042.png": {
+            "foreground_pixels": 45122,
+            "openmvs": {
+              "native_valid": 97442,
+              "foreground_valid": 44196,
+              "within_volume": 42035
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45122,
+              "within_volume": 44671
+            }
+          },
+          "frame_0043.png": {
+            "foreground_pixels": 45252,
+            "openmvs": {
+              "native_valid": 99862,
+              "foreground_valid": 44577,
+              "within_volume": 43368
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45252,
+              "within_volume": 43758
+            }
+          },
+          "frame_0044.png": {
+            "foreground_pixels": 37136,
+            "openmvs": {
+              "native_valid": 98131,
+              "foreground_valid": 37029,
+              "within_volume": 35712
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37136,
+              "within_volume": 36719
+            }
+          },
+          "frame_0052.png": {
+            "foreground_pixels": 44141,
+            "openmvs": {
+              "native_valid": 97051,
+              "foreground_valid": 43234,
+              "within_volume": 41002
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 44141,
+              "within_volume": 43832
+            }
+          },
+          "frame_0053.png": {
+            "foreground_pixels": 43432,
+            "openmvs": {
+              "native_valid": 99482,
+              "foreground_valid": 42541,
+              "within_volume": 41125
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43432,
+              "within_volume": 42848
+            }
+          },
+          "frame_0054.png": {
+            "foreground_pixels": 38975,
+            "openmvs": {
+              "native_valid": 97167,
+              "foreground_valid": 38600,
+              "within_volume": 37013
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38975,
+              "within_volume": 38720
+            }
+          },
+          "frame_0062.png": {
+            "foreground_pixels": 38046,
+            "openmvs": {
+              "native_valid": 97790,
+              "foreground_valid": 37863,
+              "within_volume": 36521
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38046,
+              "within_volume": 36748
+            }
+          },
+          "frame_0063.png": {
+            "foreground_pixels": 41518,
+            "openmvs": {
+              "native_valid": 99861,
+              "foreground_valid": 40929,
+              "within_volume": 39505
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 41518,
+              "within_volume": 40103
+            }
+          },
+          "frame_0064.png": {
+            "foreground_pixels": 37919,
+            "openmvs": {
+              "native_valid": 97444,
+              "foreground_valid": 37731,
+              "within_volume": 36282
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37919,
+              "within_volume": 37434
+            }
+          },
+          "frame_0072.png": {
+            "foreground_pixels": 37858,
+            "openmvs": {
+              "native_valid": 96977,
+              "foreground_valid": 37643,
+              "within_volume": 36050
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37858,
+              "within_volume": 37075
+            }
+          }
+        },
+        "unfused": {
+          "openmvs": {
+            "unfused_points": 679083,
+            "frames": {
+              "frame_0010.png": {
+                "spoke": {
+                  "pixels": 1201,
+                  "occupied": 1201,
+                  "occupied_p90_px": 0.31516520654112273
+                },
+                "opening": {
+                  "pixels": 551,
+                  "occupied": 548,
+                  "occupied_p90_px": 0.7892239127690485
+                }
+              },
+              "frame_0012.png": {
+                "spoke": {
+                  "pixels": 1143,
+                  "occupied": 1143,
+                  "occupied_p90_px": 0.3307114396399092
+                },
+                "opening": {
+                  "pixels": 540,
+                  "occupied": 540,
+                  "occupied_p90_px": 0.6175777016068914
+                }
+              },
+              "frame_0014.png": {
+                "spoke": {
+                  "pixels": 1300,
+                  "occupied": 1300,
+                  "occupied_p90_px": 0.31405567137936197
+                },
+                "opening": {
+                  "pixels": 477,
+                  "occupied": 477,
+                  "occupied_p90_px": 0.6655123846578154
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 1565,
+                "pixels": 1568
+              },
+              "spoke": {
+                "occupied": 3644,
+                "pixels": 3644
+              }
+            }
+          },
+          "mvsanywhere": {
+            "unfused_points": 703355,
+            "frames": {
+              "frame_0010.png": {
+                "spoke": {
+                  "pixels": 1201,
+                  "occupied": 1201,
+                  "occupied_p90_px": 0.25722372482998435
+                },
+                "opening": {
+                  "pixels": 551,
+                  "occupied": 551,
+                  "occupied_p90_px": 0.633646167154677
+                }
+              },
+              "frame_0012.png": {
+                "spoke": {
+                  "pixels": 1143,
+                  "occupied": 1143,
+                  "occupied_p90_px": 0.25480948450086494
+                },
+                "opening": {
+                  "pixels": 540,
+                  "occupied": 540,
+                  "occupied_p90_px": 0.4652073695324353
+                }
+              },
+              "frame_0014.png": {
+                "spoke": {
+                  "pixels": 1300,
+                  "occupied": 1300,
+                  "occupied_p90_px": 0.24570865285247767
+                },
+                "opening": {
+                  "pixels": 477,
+                  "occupied": 476,
+                  "occupied_p90_px": 0.6303816915302736
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 1567,
+                "pixels": 1568
+              },
+              "spoke": {
+                "occupied": 3644,
+                "pixels": 3644
+              }
+            }
+          }
+        },
+        "unfused_paired_depth": {
+          "frontmost": {
+            "probes": 11,
+            "shared": 11,
+            "openmvs": {
+              "valid": 11,
+              "median": 0.1124926170528795,
+              "p90": 0.24737717441021756,
+              "signed_median": -0.1124926170528795
+            },
+            "mvsanywhere": {
+              "valid": 11,
+              "median": 0.27742366149855524,
+              "p90": 0.3379331684622451,
+              "signed_median": -0.27742366149855524
+            }
+          },
+          "nearest": {
+            "probes": 11,
+            "shared": 11,
+            "openmvs": {
+              "valid": 11,
+              "median": 0.019472533123545688,
+              "p90": 0.05527967570645709,
+              "signed_median": 0.019472533123545688
+            },
+            "mvsanywhere": {
+              "valid": 11,
+              "median": 0.09872376604863264,
+              "p90": 0.9447361223146187,
+              "signed_median": 0.09872376604863264
+            }
+          }
+        },
+        "common_seed_points": 172530,
+        "fusion": {
+          "openmvs": {
+            "views": 18,
+            "grid": [
+              311,
+              312,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8612040,
+            "observed": 977717,
+            "vertices": 922207,
+            "faces": 1598921,
+            "boundary_mode": "observed"
+          },
+          "mvsanywhere": {
+            "views": 18,
+            "grid": [
+              311,
+              312,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8612040,
+            "observed": 1120137,
+            "vertices": 793723,
+            "faces": 1440476,
+            "boundary_mode": "observed"
+          }
+        },
+        "heldout_mesh": {
+          "sector_start_degrees": 30.0,
+          "sector_width_degrees": 50.0,
+          "training_views": 18,
+          "held_out": [
+            "frame_0007.png",
+            "frame_0008.png",
+            "frame_0009.png",
+            "frame_0010.png",
+            "frame_0011.png",
+            "frame_0012.png",
+            "frame_0013.png",
+            "frame_0014.png",
+            "frame_0015.png",
+            "frame_0016.png",
+            "frame_0017.png"
+          ],
+          "annotated_frames": [
+            "frame_0010.png",
+            "frame_0012.png",
+            "frame_0014.png"
+          ],
+          "paired_probes": 11,
+          "available_probes": 11,
+          "variants": {
+            "openmvs": {
+              "triangles": 1598921,
+              "coverage": {
+                "opening": {
+                  "occupied": 1546,
+                  "pixels": 1568
+                },
+                "spoke": {
+                  "occupied": 3623,
+                  "pixels": 3644
+                }
+              },
+              "frames": {
+                "frame_0010.png": {
+                  "spoke": {
+                    "pixels": 1201,
+                    "occupied": 1201
+                  },
+                  "opening": {
+                    "pixels": 551,
+                    "occupied": 530
+                  }
+                },
+                "frame_0012.png": {
+                  "spoke": {
+                    "pixels": 1143,
+                    "occupied": 1125
+                  },
+                  "opening": {
+                    "pixels": 540,
+                    "occupied": 540
+                  }
+                },
+                "frame_0014.png": {
+                  "spoke": {
+                    "pixels": 1300,
+                    "occupied": 1297
+                  },
+                  "opening": {
+                    "pixels": 477,
+                    "occupied": 476
+                  }
+                }
+              },
+              "depth": {
+                "matched": 11,
+                "median": 0.0236691015969952,
+                "p90": 0.18204313314636478
+              }
+            },
+            "mvsanywhere": {
+              "triangles": 1440476,
+              "coverage": {
+                "opening": {
+                  "occupied": 1483,
+                  "pixels": 1568
+                },
+                "spoke": {
+                  "occupied": 3644,
+                  "pixels": 3644
+                }
+              },
+              "frames": {
+                "frame_0010.png": {
+                  "spoke": {
+                    "pixels": 1201,
+                    "occupied": 1201
+                  },
+                  "opening": {
+                    "pixels": 551,
+                    "occupied": 551
+                  }
+                },
+                "frame_0012.png": {
+                  "spoke": {
+                    "pixels": 1143,
+                    "occupied": 1143
+                  },
+                  "opening": {
+                    "pixels": 540,
+                    "occupied": 540
+                  }
+                },
+                "frame_0014.png": {
+                  "spoke": {
+                    "pixels": 1300,
+                    "occupied": 1300
+                  },
+                  "opening": {
+                    "pixels": 477,
+                    "occupied": 392
+                  }
+                }
+              },
+              "depth": {
+                "matched": 11,
+                "median": 0.25297934278971157,
+                "p90": 0.29367173415156245
+              }
+            }
+          }
+        },
+        "candidate_on_frozen_lattice": {
+          "points": 703355,
+          "within_grid": 703355,
+          "within_active_lattice": 701842
+        }
+      },
+      "shared": {
+        "sector": [
+          30.0,
+          50.0
+        ],
+        "held_out": [
+          "frame_0007.png",
+          "frame_0008.png",
+          "frame_0009.png",
+          "frame_0010.png",
+          "frame_0011.png",
+          "frame_0012.png",
+          "frame_0013.png",
+          "frame_0014.png",
+          "frame_0015.png",
+          "frame_0016.png",
+          "frame_0017.png"
+        ],
+        "support": "shared_pixels",
+        "training_triplets": [
+          [
+            "frame_0022.png",
+            "frame_0023.png",
+            "frame_0024.png"
+          ],
+          [
+            "frame_0032.png",
+            "frame_0033.png",
+            "frame_0034.png"
+          ],
+          [
+            "frame_0042.png",
+            "frame_0043.png",
+            "frame_0044.png"
+          ],
+          [
+            "frame_0052.png",
+            "frame_0053.png",
+            "frame_0054.png"
+          ],
+          [
+            "frame_0062.png",
+            "frame_0063.png",
+            "frame_0064.png"
+          ],
+          [
+            "frame_0072.png",
+            "frame_0001.png",
+            "frame_0002.png"
+          ]
+        ],
+        "openmvs_neighbor_ids": {
+          "frame_0001.png": [
+            72,
+            2
+          ],
+          "frame_0002.png": [
+            1,
+            72
+          ],
+          "frame_0022.png": [
+            23,
+            24
+          ],
+          "frame_0023.png": [
+            22,
+            24
+          ],
+          "frame_0024.png": [
+            23,
+            22
+          ],
+          "frame_0032.png": [
+            33,
+            34
+          ],
+          "frame_0033.png": [
+            32,
+            34
+          ],
+          "frame_0034.png": [
+            33,
+            32
+          ],
+          "frame_0042.png": [
+            43,
+            44
+          ],
+          "frame_0043.png": [
+            42,
+            44
+          ],
+          "frame_0044.png": [
+            43,
+            42
+          ],
+          "frame_0052.png": [
+            53,
+            54
+          ],
+          "frame_0053.png": [
+            52,
+            54
+          ],
+          "frame_0054.png": [
+            53,
+            52
+          ],
+          "frame_0062.png": [
+            63,
+            64
+          ],
+          "frame_0063.png": [
+            62,
+            64
+          ],
+          "frame_0064.png": [
+            63,
+            62
+          ],
+          "frame_0072.png": [
+            1,
+            2
+          ]
+        },
+        "mvsanywhere": {
+          "same_predictions_and_estimator_metadata_as": "natural"
+        },
+        "grid": [
+          448,
+          252
+        ],
+        "volume": [
+          [
+            -1.1,
+            -1.1,
+            -0.65
+          ],
+          [
+            1.1,
+            1.1,
+            0.45
+          ]
+        ],
+        "per_view_depth_coverage": {
+          "frame_0001.png": {
+            "foreground_pixels": 37597,
+            "openmvs": {
+              "native_valid": 99119,
+              "foreground_valid": 37526,
+              "within_volume": 36229
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37597,
+              "within_volume": 37292
+            },
+            "shared_valid_pixels": 35939
+          },
+          "frame_0002.png": {
+            "foreground_pixels": 37600,
+            "openmvs": {
+              "native_valid": 97242,
+              "foreground_valid": 37471,
+              "within_volume": 35980
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37600,
+              "within_volume": 37247
+            },
+            "shared_valid_pixels": 35758
+          },
+          "frame_0022.png": {
+            "foreground_pixels": 37367,
+            "openmvs": {
+              "native_valid": 97868,
+              "foreground_valid": 37167,
+              "within_volume": 35721
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37367,
+              "within_volume": 37150
+            },
+            "shared_valid_pixels": 35553
+          },
+          "frame_0023.png": {
+            "foreground_pixels": 41550,
+            "openmvs": {
+              "native_valid": 99935,
+              "foreground_valid": 41024,
+              "within_volume": 39858
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 41550,
+              "within_volume": 41247
+            },
+            "shared_valid_pixels": 39696
+          },
+          "frame_0024.png": {
+            "foreground_pixels": 37374,
+            "openmvs": {
+              "native_valid": 98419,
+              "foreground_valid": 37242,
+              "within_volume": 36007
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37374,
+              "within_volume": 37183
+            },
+            "shared_valid_pixels": 35843
+          },
+          "frame_0032.png": {
+            "foreground_pixels": 39002,
+            "openmvs": {
+              "native_valid": 98268,
+              "foreground_valid": 38727,
+              "within_volume": 36109
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 39002,
+              "within_volume": 37097
+            },
+            "shared_valid_pixels": 35241
+          },
+          "frame_0033.png": {
+            "foreground_pixels": 35952,
+            "openmvs": {
+              "native_valid": 99672,
+              "foreground_valid": 35862,
+              "within_volume": 34293
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 35952,
+              "within_volume": 35839
+            },
+            "shared_valid_pixels": 34185
+          },
+          "frame_0034.png": {
+            "foreground_pixels": 38726,
+            "openmvs": {
+              "native_valid": 97774,
+              "foreground_valid": 38510,
+              "within_volume": 36273
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38726,
+              "within_volume": 38392
+            },
+            "shared_valid_pixels": 36071
+          },
+          "frame_0042.png": {
+            "foreground_pixels": 45122,
+            "openmvs": {
+              "native_valid": 97442,
+              "foreground_valid": 44196,
+              "within_volume": 42035
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45122,
+              "within_volume": 44671
+            },
+            "shared_valid_pixels": 41723
+          },
+          "frame_0043.png": {
+            "foreground_pixels": 45252,
+            "openmvs": {
+              "native_valid": 99862,
+              "foreground_valid": 44577,
+              "within_volume": 43368
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45252,
+              "within_volume": 43758
+            },
+            "shared_valid_pixels": 42130
+          },
+          "frame_0044.png": {
+            "foreground_pixels": 37136,
+            "openmvs": {
+              "native_valid": 98131,
+              "foreground_valid": 37029,
+              "within_volume": 35712
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37136,
+              "within_volume": 36719
+            },
+            "shared_valid_pixels": 35348
+          },
+          "frame_0052.png": {
+            "foreground_pixels": 44141,
+            "openmvs": {
+              "native_valid": 97051,
+              "foreground_valid": 43234,
+              "within_volume": 41002
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 44141,
+              "within_volume": 43832
+            },
+            "shared_valid_pixels": 40851
+          },
+          "frame_0053.png": {
+            "foreground_pixels": 43432,
+            "openmvs": {
+              "native_valid": 99482,
+              "foreground_valid": 42541,
+              "within_volume": 41125
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43432,
+              "within_volume": 42848
+            },
+            "shared_valid_pixels": 40633
+          },
+          "frame_0054.png": {
+            "foreground_pixels": 38975,
+            "openmvs": {
+              "native_valid": 97167,
+              "foreground_valid": 38600,
+              "within_volume": 37013
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38975,
+              "within_volume": 38720
+            },
+            "shared_valid_pixels": 36780
+          },
+          "frame_0062.png": {
+            "foreground_pixels": 38046,
+            "openmvs": {
+              "native_valid": 97790,
+              "foreground_valid": 37863,
+              "within_volume": 36521
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38046,
+              "within_volume": 36748
+            },
+            "shared_valid_pixels": 35579
+          },
+          "frame_0063.png": {
+            "foreground_pixels": 41518,
+            "openmvs": {
+              "native_valid": 99861,
+              "foreground_valid": 40929,
+              "within_volume": 39505
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 41518,
+              "within_volume": 40103
+            },
+            "shared_valid_pixels": 38645
+          },
+          "frame_0064.png": {
+            "foreground_pixels": 37919,
+            "openmvs": {
+              "native_valid": 97444,
+              "foreground_valid": 37731,
+              "within_volume": 36282
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37919,
+              "within_volume": 37434
+            },
+            "shared_valid_pixels": 35940
+          },
+          "frame_0072.png": {
+            "foreground_pixels": 37858,
+            "openmvs": {
+              "native_valid": 96977,
+              "foreground_valid": 37643,
+              "within_volume": 36050
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37858,
+              "within_volume": 37075
+            },
+            "shared_valid_pixels": 35337
+          }
+        },
+        "unfused": {
+          "openmvs": {
+            "unfused_points": 671252,
+            "frames": {
+              "frame_0010.png": {
+                "spoke": {
+                  "pixels": 1201,
+                  "occupied": 1201,
+                  "occupied_p90_px": 0.318549652924126
+                },
+                "opening": {
+                  "pixels": 551,
+                  "occupied": 546,
+                  "occupied_p90_px": 0.7910006762469857
+                }
+              },
+              "frame_0012.png": {
+                "spoke": {
+                  "pixels": 1143,
+                  "occupied": 1143,
+                  "occupied_p90_px": 0.3312202732668344
+                },
+                "opening": {
+                  "pixels": 540,
+                  "occupied": 540,
+                  "occupied_p90_px": 0.6175777016068914
+                }
+              },
+              "frame_0014.png": {
+                "spoke": {
+                  "pixels": 1300,
+                  "occupied": 1300,
+                  "occupied_p90_px": 0.31405567137936197
+                },
+                "opening": {
+                  "pixels": 477,
+                  "occupied": 475,
+                  "occupied_p90_px": 0.7012912914573213
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 1561,
+                "pixels": 1568
+              },
+              "spoke": {
+                "occupied": 3644,
+                "pixels": 3644
+              }
+            }
+          },
+          "mvsanywhere": {
+            "unfused_points": 671252,
+            "frames": {
+              "frame_0010.png": {
+                "spoke": {
+                  "pixels": 1201,
+                  "occupied": 1201,
+                  "occupied_p90_px": 0.2604171157948395
+                },
+                "opening": {
+                  "pixels": 551,
+                  "occupied": 551,
+                  "occupied_p90_px": 0.7555988605216455
+                }
+              },
+              "frame_0012.png": {
+                "spoke": {
+                  "pixels": 1143,
+                  "occupied": 1143,
+                  "occupied_p90_px": 0.26363352382276434
+                },
+                "opening": {
+                  "pixels": 540,
+                  "occupied": 540,
+                  "occupied_p90_px": 0.4809632486496347
+                }
+              },
+              "frame_0014.png": {
+                "spoke": {
+                  "pixels": 1300,
+                  "occupied": 1300,
+                  "occupied_p90_px": 0.2593088822872743
+                },
+                "opening": {
+                  "pixels": 477,
+                  "occupied": 476,
+                  "occupied_p90_px": 0.7074087345989257
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 1567,
+                "pixels": 1568
+              },
+              "spoke": {
+                "occupied": 3644,
+                "pixels": 3644
+              }
+            }
+          }
+        },
+        "unfused_paired_depth": {
+          "frontmost": {
+            "probes": 11,
+            "shared": 11,
+            "openmvs": {
+              "valid": 11,
+              "median": 0.1124926170528795,
+              "p90": 0.24737717441021756,
+              "signed_median": -0.1124926170528795
+            },
+            "mvsanywhere": {
+              "valid": 11,
+              "median": 0.06816552281872701,
+              "p90": 0.23029012567738727,
+              "signed_median": -0.06816552281872701
+            }
+          },
+          "nearest": {
+            "probes": 11,
+            "shared": 11,
+            "openmvs": {
+              "valid": 11,
+              "median": 0.019472533123545688,
+              "p90": 0.05527967570645709,
+              "signed_median": 0.019472533123545688
+            },
+            "mvsanywhere": {
+              "valid": 11,
+              "median": 0.08777764301197877,
+              "p90": 0.8861762656174994,
+              "signed_median": 0.08777764301197877
+            }
+          }
+        },
+        "common_seed_points": 172530,
+        "fusion": {
+          "openmvs": {
+            "views": 18,
+            "grid": [
+              311,
+              312,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8612040,
+            "observed": 968872,
+            "vertices": 911416,
+            "faces": 1580788,
+            "boundary_mode": "observed"
+          },
+          "mvsanywhere": {
+            "views": 18,
+            "grid": [
+              311,
+              312,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8612040,
+            "observed": 1073869,
+            "vertices": 748259,
+            "faces": 1349516,
+            "boundary_mode": "observed"
+          }
+        },
+        "heldout_mesh": {
+          "sector_start_degrees": 30.0,
+          "sector_width_degrees": 50.0,
+          "training_views": 18,
+          "held_out": [
+            "frame_0007.png",
+            "frame_0008.png",
+            "frame_0009.png",
+            "frame_0010.png",
+            "frame_0011.png",
+            "frame_0012.png",
+            "frame_0013.png",
+            "frame_0014.png",
+            "frame_0015.png",
+            "frame_0016.png",
+            "frame_0017.png"
+          ],
+          "annotated_frames": [
+            "frame_0010.png",
+            "frame_0012.png",
+            "frame_0014.png"
+          ],
+          "paired_probes": 11,
+          "available_probes": 11,
+          "variants": {
+            "openmvs": {
+              "triangles": 1580788,
+              "coverage": {
+                "opening": {
+                  "occupied": 1545,
+                  "pixels": 1568
+                },
+                "spoke": {
+                  "occupied": 3623,
+                  "pixels": 3644
+                }
+              },
+              "frames": {
+                "frame_0010.png": {
+                  "spoke": {
+                    "pixels": 1201,
+                    "occupied": 1201
+                  },
+                  "opening": {
+                    "pixels": 551,
+                    "occupied": 530
+                  }
+                },
+                "frame_0012.png": {
+                  "spoke": {
+                    "pixels": 1143,
+                    "occupied": 1125
+                  },
+                  "opening": {
+                    "pixels": 540,
+                    "occupied": 540
+                  }
+                },
+                "frame_0014.png": {
+                  "spoke": {
+                    "pixels": 1300,
+                    "occupied": 1297
+                  },
+                  "opening": {
+                    "pixels": 477,
+                    "occupied": 475
+                  }
+                }
+              },
+              "depth": {
+                "matched": 11,
+                "median": 0.0236691015969952,
+                "p90": 0.18204313314636478
+              }
+            },
+            "mvsanywhere": {
+              "triangles": 1349516,
+              "coverage": {
+                "opening": {
+                  "occupied": 1470,
+                  "pixels": 1568
+                },
+                "spoke": {
+                  "occupied": 3644,
+                  "pixels": 3644
+                }
+              },
+              "frames": {
+                "frame_0010.png": {
+                  "spoke": {
+                    "pixels": 1201,
+                    "occupied": 1201
+                  },
+                  "opening": {
+                    "pixels": 551,
+                    "occupied": 551
+                  }
+                },
+                "frame_0012.png": {
+                  "spoke": {
+                    "pixels": 1143,
+                    "occupied": 1143
+                  },
+                  "opening": {
+                    "pixels": 540,
+                    "occupied": 540
+                  }
+                },
+                "frame_0014.png": {
+                  "spoke": {
+                    "pixels": 1300,
+                    "occupied": 1300
+                  },
+                  "opening": {
+                    "pixels": 477,
+                    "occupied": 379
+                  }
+                }
+              },
+              "depth": {
+                "matched": 11,
+                "median": 0.04973749753695067,
+                "p90": 0.2533962269039365
+              }
+            }
+          }
+        },
+        "candidate_on_frozen_lattice": {
+          "points": 703355,
+          "within_grid": 703355,
+          "within_active_lattice": 701842
+        }
+      }
+    },
+    "300": {
+      "natural": {
+        "sector": [
+          300.0,
+          50.0
+        ],
+        "held_out": [
+          "frame_0062.png",
+          "frame_0063.png",
+          "frame_0064.png",
+          "frame_0065.png",
+          "frame_0066.png",
+          "frame_0067.png",
+          "frame_0068.png",
+          "frame_0069.png",
+          "frame_0070.png"
+        ],
+        "support": "each_estimators_valid_pixels",
+        "training_triplets": [
+          [
+            "frame_0003.png",
+            "frame_0004.png",
+            "frame_0005.png"
+          ],
+          [
+            "frame_0013.png",
+            "frame_0014.png",
+            "frame_0015.png"
+          ],
+          [
+            "frame_0024.png",
+            "frame_0025.png",
+            "frame_0026.png"
+          ],
+          [
+            "frame_0034.png",
+            "frame_0035.png",
+            "frame_0036.png"
+          ],
+          [
+            "frame_0045.png",
+            "frame_0046.png",
+            "frame_0047.png"
+          ],
+          [
+            "frame_0055.png",
+            "frame_0056.png",
+            "frame_0057.png"
+          ]
+        ],
+        "openmvs_neighbor_ids": {
+          "frame_0003.png": [
+            4,
+            5
+          ],
+          "frame_0004.png": [
+            3,
+            5
+          ],
+          "frame_0005.png": [
+            4,
+            3
+          ],
+          "frame_0013.png": [
+            14,
+            15
+          ],
+          "frame_0014.png": [
+            13,
+            15
+          ],
+          "frame_0015.png": [
+            14,
+            13
+          ],
+          "frame_0024.png": [
+            25,
+            26
+          ],
+          "frame_0025.png": [
+            24,
+            26
+          ],
+          "frame_0026.png": [
+            25,
+            24
+          ],
+          "frame_0034.png": [
+            35,
+            36
+          ],
+          "frame_0035.png": [
+            34,
+            36
+          ],
+          "frame_0036.png": [
+            35,
+            34
+          ],
+          "frame_0045.png": [
+            46,
+            47
+          ],
+          "frame_0046.png": [
+            45,
+            47
+          ],
+          "frame_0047.png": [
+            46,
+            45
+          ],
+          "frame_0055.png": [
+            56,
+            57
+          ],
+          "frame_0056.png": [
+            55,
+            57
+          ],
+          "frame_0057.png": [
+            56,
+            55
+          ]
+        },
+        "mvsanywhere": {
+          "inference_seconds": 34.27741812518798,
+          "peak_rss_bytes": 2235809792,
+          "device": "cpu",
+          "torch_version": "2.13.0",
+          "estimator_metadata": {
+            "estimator": "mvsanywhere_hero",
+            "mvsanywhere_revision": "5bd49bba0992aa56060e1aa3bb40b2150b04726f",
+            "dinov2_revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+            "training_prediction_scale": 0.875,
+            "inference_prediction_scale": 1.0,
+            "sha256": "00878bab903b1d384cd6bb9ea092e247a9036d429cb8bcc3d6dcbb81f67e556d",
+            "input_grid": [
+              448,
+              252
+            ],
+            "padding_top_bottom_left_right": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "refinement_steps": 1,
+            "cost_volume": "ViewAgnosticFeatureVolumeManager",
+            "views": [
+              {
+                "reference": "frame_0003.png",
+                "sources": [
+                  "frame_0004.png",
+                  "frame_0005.png"
+                ],
+                "heuristic_min_max": [
+                  0.2768959701061249,
+                  54.44427490234375
+                ],
+                "refined_min_max": [
+                  2.2400715351104736,
+                  9.648774147033691
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6217,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0004.png",
+                "sources": [
+                  "frame_0003.png",
+                  "frame_0005.png"
+                ],
+                "heuristic_min_max": [
+                  0.26804864406585693,
+                  27.68960189819336
+                ],
+                "refined_min_max": [
+                  2.248430013656616,
+                  8.47503662109375
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6954,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0005.png",
+                "sources": [
+                  "frame_0003.png",
+                  "frame_0004.png"
+                ],
+                "heuristic_min_max": [
+                  0.2680486738681793,
+                  54.444297790527344
+                ],
+                "refined_min_max": [
+                  2.31960391998291,
+                  8.715021133422852
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6297,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0013.png",
+                "sources": [
+                  "frame_0014.png",
+                  "frame_0015.png"
+                ],
+                "heuristic_min_max": [
+                  0.26825299859046936,
+                  53.298221588134766
+                ],
+                "refined_min_max": [
+                  2.195664405822754,
+                  10.401540756225586
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6220,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0014.png",
+                "sources": [
+                  "frame_0013.png",
+                  "frame_0015.png"
+                ],
+                "heuristic_min_max": [
+                  0.2651998996734619,
+                  26.8253116607666
+                ],
+                "refined_min_max": [
+                  2.266686201095581,
+                  8.83581829071045
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6952,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0015.png",
+                "sources": [
+                  "frame_0013.png",
+                  "frame_0014.png"
+                ],
+                "heuristic_min_max": [
+                  0.26519981026649475,
+                  53.29819107055664
+                ],
+                "refined_min_max": [
+                  2.3205626010894775,
+                  8.886452674865723
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6296,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0024.png",
+                "sources": [
+                  "frame_0025.png",
+                  "frame_0026.png"
+                ],
+                "heuristic_min_max": [
+                  0.3373405635356903,
+                  58.78822326660156
+                ],
+                "refined_min_max": [
+                  2.321228265762329,
+                  9.789515495300293
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6101,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0025.png",
+                "sources": [
+                  "frame_0024.png",
+                  "frame_0026.png"
+                ],
+                "heuristic_min_max": [
+                  0.2511603832244873,
+                  33.73405838012695
+                ],
+                "refined_min_max": [
+                  2.258363723754883,
+                  10.394756317138672
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6945,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0026.png",
+                "sources": [
+                  "frame_0024.png",
+                  "frame_0025.png"
+                ],
+                "heuristic_min_max": [
+                  0.25116029381752014,
+                  58.788211822509766
+                ],
+                "refined_min_max": [
+                  2.301321029663086,
+                  8.83432388305664
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6326,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0034.png",
+                "sources": [
+                  "frame_0035.png",
+                  "frame_0036.png"
+                ],
+                "heuristic_min_max": [
+                  0.25083401799201965,
+                  50.325408935546875
+                ],
+                "refined_min_max": [
+                  2.2149441242218018,
+                  10.113415718078613
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6252,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0035.png",
+                "sources": [
+                  "frame_0034.png",
+                  "frame_0036.png"
+                ],
+                "heuristic_min_max": [
+                  0.25083398818969727,
+                  25.281631469726562
+                ],
+                "refined_min_max": [
+                  2.2586448192596436,
+                  9.523941040039062
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6949,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0036.png",
+                "sources": [
+                  "frame_0034.png",
+                  "frame_0035.png"
+                ],
+                "heuristic_min_max": [
+                  0.25281620025634766,
+                  50.325401306152344
+                ],
+                "refined_min_max": [
+                  2.3532304763793945,
+                  10.049227714538574
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6295,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0045.png",
+                "sources": [
+                  "frame_0046.png",
+                  "frame_0047.png"
+                ],
+                "heuristic_min_max": [
+                  0.32702046632766724,
+                  57.37654113769531
+                ],
+                "refined_min_max": [
+                  2.2029471397399902,
+                  9.913910865783691
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6116,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0046.png",
+                "sources": [
+                  "frame_0045.png",
+                  "frame_0047.png"
+                ],
+                "heuristic_min_max": [
+                  0.24732156097888947,
+                  32.70203399658203
+                ],
+                "refined_min_max": [
+                  2.232722759246826,
+                  10.356731414794922
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6947,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0047.png",
+                "sources": [
+                  "frame_0045.png",
+                  "frame_0046.png"
+                ],
+                "heuristic_min_max": [
+                  0.2473212629556656,
+                  57.376548767089844
+                ],
+                "refined_min_max": [
+                  2.2956085205078125,
+                  9.672442436218262
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6315,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0055.png",
+                "sources": [
+                  "frame_0056.png",
+                  "frame_0057.png"
+                ],
+                "heuristic_min_max": [
+                  0.33367130160331726,
+                  58.8737907409668
+                ],
+                "refined_min_max": [
+                  2.205528736114502,
+                  9.423622131347656
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6115,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0056.png",
+                "sources": [
+                  "frame_0055.png",
+                  "frame_0057.png"
+                ],
+                "heuristic_min_max": [
+                  0.25569045543670654,
+                  33.36713409423828
+                ],
+                "refined_min_max": [
+                  2.2488839626312256,
+                  9.835617065429688
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6948,
+                "matching_grid_pixels": 7168
+              },
+              {
+                "reference": "frame_0057.png",
+                "sources": [
+                  "frame_0055.png",
+                  "frame_0056.png"
+                ],
+                "heuristic_min_max": [
+                  0.25569048523902893,
+                  58.8737907409668
+                ],
+                "refined_min_max": [
+                  2.23348069190979,
+                  9.552635192871094
+                ],
+                "valid_depth_pixels": 112896,
+                "depth_near_range_min": 0,
+                "depth_near_range_max": 0,
+                "matching_grid_supported": 6304,
+                "matching_grid_pixels": 7168
+              }
+            ]
+          }
+        },
+        "grid": [
+          448,
+          252
+        ],
+        "volume": [
+          [
+            -1.1,
+            -1.1,
+            -0.65
+          ],
+          [
+            1.1,
+            1.1,
+            0.45
+          ]
+        ],
+        "per_view_depth_coverage": {
+          "frame_0003.png": {
+            "foreground_pixels": 36672,
+            "openmvs": {
+              "native_valid": 97091,
+              "foreground_valid": 36530,
+              "within_volume": 34887
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36672,
+              "within_volume": 35636
+            }
+          },
+          "frame_0004.png": {
+            "foreground_pixels": 36874,
+            "openmvs": {
+              "native_valid": 99737,
+              "foreground_valid": 36778,
+              "within_volume": 35365
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36874,
+              "within_volume": 35927
+            }
+          },
+          "frame_0005.png": {
+            "foreground_pixels": 37997,
+            "openmvs": {
+              "native_valid": 98024,
+              "foreground_valid": 37861,
+              "within_volume": 36010
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37997,
+              "within_volume": 37802
+            }
+          },
+          "frame_0013.png": {
+            "foreground_pixels": 45274,
+            "openmvs": {
+              "native_valid": 97629,
+              "foreground_valid": 44384,
+              "within_volume": 41014
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45274,
+              "within_volume": 43101
+            }
+          },
+          "frame_0014.png": {
+            "foreground_pixels": 42999,
+            "openmvs": {
+              "native_valid": 100054,
+              "foreground_valid": 42318,
+              "within_volume": 39770
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 42999,
+              "within_volume": 40937
+            }
+          },
+          "frame_0015.png": {
+            "foreground_pixels": 44618,
+            "openmvs": {
+              "native_valid": 98504,
+              "foreground_valid": 43832,
+              "within_volume": 40936
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 44618,
+              "within_volume": 42830
+            }
+          },
+          "frame_0024.png": {
+            "foreground_pixels": 37374,
+            "openmvs": {
+              "native_valid": 96527,
+              "foreground_valid": 37136,
+              "within_volume": 35311
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37374,
+              "within_volume": 37145
+            }
+          },
+          "frame_0025.png": {
+            "foreground_pixels": 37976,
+            "openmvs": {
+              "native_valid": 100400,
+              "foreground_valid": 37881,
+              "within_volume": 36730
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37976,
+              "within_volume": 37822
+            }
+          },
+          "frame_0026.png": {
+            "foreground_pixels": 37760,
+            "openmvs": {
+              "native_valid": 97704,
+              "foreground_valid": 37581,
+              "within_volume": 36204
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37760,
+              "within_volume": 37525
+            }
+          },
+          "frame_0034.png": {
+            "foreground_pixels": 38726,
+            "openmvs": {
+              "native_valid": 97920,
+              "foreground_valid": 38570,
+              "within_volume": 37063
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38726,
+              "within_volume": 38174
+            }
+          },
+          "frame_0035.png": {
+            "foreground_pixels": 40025,
+            "openmvs": {
+              "native_valid": 99348,
+              "foreground_valid": 39861,
+              "within_volume": 38804
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 40025,
+              "within_volume": 39378
+            }
+          },
+          "frame_0036.png": {
+            "foreground_pixels": 38394,
+            "openmvs": {
+              "native_valid": 97816,
+              "foreground_valid": 38161,
+              "within_volume": 37016
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38394,
+              "within_volume": 38123
+            }
+          },
+          "frame_0045.png": {
+            "foreground_pixels": 36974,
+            "openmvs": {
+              "native_valid": 97572,
+              "foreground_valid": 36732,
+              "within_volume": 35084
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36974,
+              "within_volume": 35925
+            }
+          },
+          "frame_0046.png": {
+            "foreground_pixels": 36493,
+            "openmvs": {
+              "native_valid": 99181,
+              "foreground_valid": 36424,
+              "within_volume": 35005
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36493,
+              "within_volume": 35304
+            }
+          },
+          "frame_0047.png": {
+            "foreground_pixels": 43098,
+            "openmvs": {
+              "native_valid": 97882,
+              "foreground_valid": 42451,
+              "within_volume": 39648
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43098,
+              "within_volume": 40527
+            }
+          },
+          "frame_0055.png": {
+            "foreground_pixels": 39280,
+            "openmvs": {
+              "native_valid": 96882,
+              "foreground_valid": 38860,
+              "within_volume": 37076
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 39280,
+              "within_volume": 38255
+            }
+          },
+          "frame_0056.png": {
+            "foreground_pixels": 40252,
+            "openmvs": {
+              "native_valid": 99608,
+              "foreground_valid": 39968,
+              "within_volume": 38886
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 40252,
+              "within_volume": 38351
+            }
+          },
+          "frame_0057.png": {
+            "foreground_pixels": 43187,
+            "openmvs": {
+              "native_valid": 97667,
+              "foreground_valid": 42578,
+              "within_volume": 41151
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43187,
+              "within_volume": 42628
+            }
+          }
+        },
+        "unfused": {
+          "openmvs": {
+            "unfused_points": 675960,
+            "frames": {
+              "frame_0063.png": {
+                "spoke": {
+                  "pixels": 1379,
+                  "occupied": 1379,
+                  "occupied_p90_px": 0.33858814785879404
+                },
+                "opening": {
+                  "pixels": 881,
+                  "occupied": 875,
+                  "occupied_p90_px": 0.647684073591891
+                }
+              },
+              "frame_0065.png": {
+                "spoke": {
+                  "pixels": 1595,
+                  "occupied": 1595,
+                  "occupied_p90_px": 0.3491787616392469
+                },
+                "opening": {
+                  "pixels": 689,
+                  "occupied": 688,
+                  "occupied_p90_px": 0.7305204122336023
+                }
+              },
+              "frame_0067.png": {
+                "spoke": {
+                  "pixels": 1561,
+                  "occupied": 1561,
+                  "occupied_p90_px": 0.3616877449889558
+                },
+                "opening": {
+                  "pixels": 769,
+                  "occupied": 768,
+                  "occupied_p90_px": 0.7295097941448242
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 2331,
+                "pixels": 2339
+              },
+              "spoke": {
+                "occupied": 4535,
+                "pixels": 4535
+              }
+            }
+          },
+          "mvsanywhere": {
+            "unfused_points": 695390,
+            "frames": {
+              "frame_0063.png": {
+                "spoke": {
+                  "pixels": 1379,
+                  "occupied": 1379,
+                  "occupied_p90_px": 0.24485619288059376
+                },
+                "opening": {
+                  "pixels": 881,
+                  "occupied": 881,
+                  "occupied_p90_px": 0.6192631066081318
+                }
+              },
+              "frame_0065.png": {
+                "spoke": {
+                  "pixels": 1595,
+                  "occupied": 1595,
+                  "occupied_p90_px": 0.2633709372784935
+                },
+                "opening": {
+                  "pixels": 689,
+                  "occupied": 689,
+                  "occupied_p90_px": 0.5391787322836851
+                }
+              },
+              "frame_0067.png": {
+                "spoke": {
+                  "pixels": 1561,
+                  "occupied": 1561,
+                  "occupied_p90_px": 0.25749412685014256
+                },
+                "opening": {
+                  "pixels": 769,
+                  "occupied": 768,
+                  "occupied_p90_px": 0.6421222280618141
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 2338,
+                "pixels": 2339
+              },
+              "spoke": {
+                "occupied": 4535,
+                "pixels": 4535
+              }
+            }
+          }
+        },
+        "unfused_paired_depth": {
+          "frontmost": {
+            "probes": 25,
+            "shared": 25,
+            "openmvs": {
+              "valid": 25,
+              "median": 0.0639879440241895,
+              "p90": 0.32854432314219334,
+              "signed_median": -0.0639879440241895
+            },
+            "mvsanywhere": {
+              "valid": 25,
+              "median": 0.28382857311845466,
+              "p90": 0.335947186501111,
+              "signed_median": -0.28382857311845466
+            }
+          },
+          "nearest": {
+            "probes": 25,
+            "shared": 25,
+            "openmvs": {
+              "valid": 25,
+              "median": 0.031975313652754966,
+              "p90": 0.10630584831621595,
+              "signed_median": -0.005980917351852799
+            },
+            "mvsanywhere": {
+              "valid": 25,
+              "median": 0.0471135199591326,
+              "p90": 0.4166811638968334,
+              "signed_median": 0.003084064775363604
+            }
+          }
+        },
+        "common_seed_points": 172299,
+        "fusion": {
+          "openmvs": {
+            "views": 18,
+            "grid": [
+              311,
+              311,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8161244,
+            "observed": 957578,
+            "vertices": 874874,
+            "faces": 1518361,
+            "boundary_mode": "observed"
+          },
+          "mvsanywhere": {
+            "views": 18,
+            "grid": [
+              311,
+              311,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8161244,
+            "observed": 1054802,
+            "vertices": 790005,
+            "faces": 1442971,
+            "boundary_mode": "observed"
+          }
+        },
+        "heldout_mesh": {
+          "sector_start_degrees": 300.0,
+          "sector_width_degrees": 50.0,
+          "training_views": 18,
+          "held_out": [
+            "frame_0062.png",
+            "frame_0063.png",
+            "frame_0064.png",
+            "frame_0065.png",
+            "frame_0066.png",
+            "frame_0067.png",
+            "frame_0068.png",
+            "frame_0069.png",
+            "frame_0070.png"
+          ],
+          "annotated_frames": [
+            "frame_0063.png",
+            "frame_0065.png",
+            "frame_0067.png"
+          ],
+          "paired_probes": 25,
+          "available_probes": 25,
+          "variants": {
+            "openmvs": {
+              "triangles": 1518361,
+              "coverage": {
+                "opening": {
+                  "occupied": 2171,
+                  "pixels": 2339
+                },
+                "spoke": {
+                  "occupied": 4532,
+                  "pixels": 4535
+                }
+              },
+              "frames": {
+                "frame_0063.png": {
+                  "spoke": {
+                    "pixels": 1379,
+                    "occupied": 1379
+                  },
+                  "opening": {
+                    "pixels": 881,
+                    "occupied": 827
+                  }
+                },
+                "frame_0065.png": {
+                  "spoke": {
+                    "pixels": 1595,
+                    "occupied": 1592
+                  },
+                  "opening": {
+                    "pixels": 689,
+                    "occupied": 639
+                  }
+                },
+                "frame_0067.png": {
+                  "spoke": {
+                    "pixels": 1561,
+                    "occupied": 1561
+                  },
+                  "opening": {
+                    "pixels": 769,
+                    "occupied": 705
+                  }
+                }
+              },
+              "depth": {
+                "matched": 25,
+                "median": 0.019985127627990096,
+                "p90": 0.059393055029082056
+              }
+            },
+            "mvsanywhere": {
+              "triangles": 1442971,
+              "coverage": {
+                "opening": {
+                  "occupied": 2290,
+                  "pixels": 2339
+                },
+                "spoke": {
+                  "occupied": 4535,
+                  "pixels": 4535
+                }
+              },
+              "frames": {
+                "frame_0063.png": {
+                  "spoke": {
+                    "pixels": 1379,
+                    "occupied": 1379
+                  },
+                  "opening": {
+                    "pixels": 881,
+                    "occupied": 874
+                  }
+                },
+                "frame_0065.png": {
+                  "spoke": {
+                    "pixels": 1595,
+                    "occupied": 1595
+                  },
+                  "opening": {
+                    "pixels": 689,
+                    "occupied": 668
+                  }
+                },
+                "frame_0067.png": {
+                  "spoke": {
+                    "pixels": 1561,
+                    "occupied": 1561
+                  },
+                  "opening": {
+                    "pixels": 769,
+                    "occupied": 748
+                  }
+                }
+              },
+              "depth": {
+                "matched": 25,
+                "median": 0.2790095670861823,
+                "p90": 0.33730908810915566
+              }
+            }
+          }
+        },
+        "candidate_on_frozen_lattice": {
+          "points": 695390,
+          "within_grid": 695390,
+          "within_active_lattice": 693593
+        }
+      },
+      "shared": {
+        "sector": [
+          300.0,
+          50.0
+        ],
+        "held_out": [
+          "frame_0062.png",
+          "frame_0063.png",
+          "frame_0064.png",
+          "frame_0065.png",
+          "frame_0066.png",
+          "frame_0067.png",
+          "frame_0068.png",
+          "frame_0069.png",
+          "frame_0070.png"
+        ],
+        "support": "shared_pixels",
+        "training_triplets": [
+          [
+            "frame_0003.png",
+            "frame_0004.png",
+            "frame_0005.png"
+          ],
+          [
+            "frame_0013.png",
+            "frame_0014.png",
+            "frame_0015.png"
+          ],
+          [
+            "frame_0024.png",
+            "frame_0025.png",
+            "frame_0026.png"
+          ],
+          [
+            "frame_0034.png",
+            "frame_0035.png",
+            "frame_0036.png"
+          ],
+          [
+            "frame_0045.png",
+            "frame_0046.png",
+            "frame_0047.png"
+          ],
+          [
+            "frame_0055.png",
+            "frame_0056.png",
+            "frame_0057.png"
+          ]
+        ],
+        "openmvs_neighbor_ids": {
+          "frame_0003.png": [
+            4,
+            5
+          ],
+          "frame_0004.png": [
+            3,
+            5
+          ],
+          "frame_0005.png": [
+            4,
+            3
+          ],
+          "frame_0013.png": [
+            14,
+            15
+          ],
+          "frame_0014.png": [
+            13,
+            15
+          ],
+          "frame_0015.png": [
+            14,
+            13
+          ],
+          "frame_0024.png": [
+            25,
+            26
+          ],
+          "frame_0025.png": [
+            24,
+            26
+          ],
+          "frame_0026.png": [
+            25,
+            24
+          ],
+          "frame_0034.png": [
+            35,
+            36
+          ],
+          "frame_0035.png": [
+            34,
+            36
+          ],
+          "frame_0036.png": [
+            35,
+            34
+          ],
+          "frame_0045.png": [
+            46,
+            47
+          ],
+          "frame_0046.png": [
+            45,
+            47
+          ],
+          "frame_0047.png": [
+            46,
+            45
+          ],
+          "frame_0055.png": [
+            56,
+            57
+          ],
+          "frame_0056.png": [
+            55,
+            57
+          ],
+          "frame_0057.png": [
+            56,
+            55
+          ]
+        },
+        "mvsanywhere": {
+          "same_predictions_and_estimator_metadata_as": "natural"
+        },
+        "grid": [
+          448,
+          252
+        ],
+        "volume": [
+          [
+            -1.1,
+            -1.1,
+            -0.65
+          ],
+          [
+            1.1,
+            1.1,
+            0.45
+          ]
+        ],
+        "per_view_depth_coverage": {
+          "frame_0003.png": {
+            "foreground_pixels": 36672,
+            "openmvs": {
+              "native_valid": 97091,
+              "foreground_valid": 36530,
+              "within_volume": 34887
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36672,
+              "within_volume": 35636
+            },
+            "shared_valid_pixels": 34116
+          },
+          "frame_0004.png": {
+            "foreground_pixels": 36874,
+            "openmvs": {
+              "native_valid": 99737,
+              "foreground_valid": 36778,
+              "within_volume": 35365
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36874,
+              "within_volume": 35927
+            },
+            "shared_valid_pixels": 34584
+          },
+          "frame_0005.png": {
+            "foreground_pixels": 37997,
+            "openmvs": {
+              "native_valid": 98024,
+              "foreground_valid": 37861,
+              "within_volume": 36010
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37997,
+              "within_volume": 37802
+            },
+            "shared_valid_pixels": 35832
+          },
+          "frame_0013.png": {
+            "foreground_pixels": 45274,
+            "openmvs": {
+              "native_valid": 97629,
+              "foreground_valid": 44384,
+              "within_volume": 41014
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 45274,
+              "within_volume": 43101
+            },
+            "shared_valid_pixels": 40255
+          },
+          "frame_0014.png": {
+            "foreground_pixels": 42999,
+            "openmvs": {
+              "native_valid": 100054,
+              "foreground_valid": 42318,
+              "within_volume": 39770
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 42999,
+              "within_volume": 40937
+            },
+            "shared_valid_pixels": 39053
+          },
+          "frame_0015.png": {
+            "foreground_pixels": 44618,
+            "openmvs": {
+              "native_valid": 98504,
+              "foreground_valid": 43832,
+              "within_volume": 40936
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 44618,
+              "within_volume": 42830
+            },
+            "shared_valid_pixels": 40262
+          },
+          "frame_0024.png": {
+            "foreground_pixels": 37374,
+            "openmvs": {
+              "native_valid": 96527,
+              "foreground_valid": 37136,
+              "within_volume": 35311
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37374,
+              "within_volume": 37145
+            },
+            "shared_valid_pixels": 35113
+          },
+          "frame_0025.png": {
+            "foreground_pixels": 37976,
+            "openmvs": {
+              "native_valid": 100400,
+              "foreground_valid": 37881,
+              "within_volume": 36730
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37976,
+              "within_volume": 37822
+            },
+            "shared_valid_pixels": 36583
+          },
+          "frame_0026.png": {
+            "foreground_pixels": 37760,
+            "openmvs": {
+              "native_valid": 97704,
+              "foreground_valid": 37581,
+              "within_volume": 36204
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 37760,
+              "within_volume": 37525
+            },
+            "shared_valid_pixels": 35999
+          },
+          "frame_0034.png": {
+            "foreground_pixels": 38726,
+            "openmvs": {
+              "native_valid": 97920,
+              "foreground_valid": 38570,
+              "within_volume": 37063
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38726,
+              "within_volume": 38174
+            },
+            "shared_valid_pixels": 36774
+          },
+          "frame_0035.png": {
+            "foreground_pixels": 40025,
+            "openmvs": {
+              "native_valid": 99348,
+              "foreground_valid": 39861,
+              "within_volume": 38804
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 40025,
+              "within_volume": 39378
+            },
+            "shared_valid_pixels": 38264
+          },
+          "frame_0036.png": {
+            "foreground_pixels": 38394,
+            "openmvs": {
+              "native_valid": 97816,
+              "foreground_valid": 38161,
+              "within_volume": 37016
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 38394,
+              "within_volume": 38123
+            },
+            "shared_valid_pixels": 36847
+          },
+          "frame_0045.png": {
+            "foreground_pixels": 36974,
+            "openmvs": {
+              "native_valid": 97572,
+              "foreground_valid": 36732,
+              "within_volume": 35084
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36974,
+              "within_volume": 35925
+            },
+            "shared_valid_pixels": 34500
+          },
+          "frame_0046.png": {
+            "foreground_pixels": 36493,
+            "openmvs": {
+              "native_valid": 99181,
+              "foreground_valid": 36424,
+              "within_volume": 35005
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 36493,
+              "within_volume": 35304
+            },
+            "shared_valid_pixels": 34117
+          },
+          "frame_0047.png": {
+            "foreground_pixels": 43098,
+            "openmvs": {
+              "native_valid": 97882,
+              "foreground_valid": 42451,
+              "within_volume": 39648
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43098,
+              "within_volume": 40527
+            },
+            "shared_valid_pixels": 38616
+          },
+          "frame_0055.png": {
+            "foreground_pixels": 39280,
+            "openmvs": {
+              "native_valid": 96882,
+              "foreground_valid": 38860,
+              "within_volume": 37076
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 39280,
+              "within_volume": 38255
+            },
+            "shared_valid_pixels": 36228
+          },
+          "frame_0056.png": {
+            "foreground_pixels": 40252,
+            "openmvs": {
+              "native_valid": 99608,
+              "foreground_valid": 39968,
+              "within_volume": 38886
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 40252,
+              "within_volume": 38351
+            },
+            "shared_valid_pixels": 37126
+          },
+          "frame_0057.png": {
+            "foreground_pixels": 43187,
+            "openmvs": {
+              "native_valid": 97667,
+              "foreground_valid": 42578,
+              "within_volume": 41151
+            },
+            "mvsanywhere": {
+              "native_valid": 112896,
+              "foreground_valid": 43187,
+              "within_volume": 42628
+            },
+            "shared_valid_pixels": 40668
+          }
+        },
+        "unfused": {
+          "openmvs": {
+            "unfused_points": 664937,
+            "frames": {
+              "frame_0063.png": {
+                "spoke": {
+                  "pixels": 1379,
+                  "occupied": 1379,
+                  "occupied_p90_px": 0.33858814785879404
+                },
+                "opening": {
+                  "pixels": 881,
+                  "occupied": 874,
+                  "occupied_p90_px": 0.6479311166857978
+                }
+              },
+              "frame_0065.png": {
+                "spoke": {
+                  "pixels": 1595,
+                  "occupied": 1595,
+                  "occupied_p90_px": 0.3491787616392469
+                },
+                "opening": {
+                  "pixels": 689,
+                  "occupied": 688,
+                  "occupied_p90_px": 0.7328858921208462
+                }
+              },
+              "frame_0067.png": {
+                "spoke": {
+                  "pixels": 1561,
+                  "occupied": 1561,
+                  "occupied_p90_px": 0.3616877449889558
+                },
+                "opening": {
+                  "pixels": 769,
+                  "occupied": 768,
+                  "occupied_p90_px": 0.7295097941448242
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 2330,
+                "pixels": 2339
+              },
+              "spoke": {
+                "occupied": 4535,
+                "pixels": 4535
+              }
+            }
+          },
+          "mvsanywhere": {
+            "unfused_points": 664937,
+            "frames": {
+              "frame_0063.png": {
+                "spoke": {
+                  "pixels": 1379,
+                  "occupied": 1379,
+                  "occupied_p90_px": 0.2516059967836481
+                },
+                "opening": {
+                  "pixels": 881,
+                  "occupied": 881,
+                  "occupied_p90_px": 0.6629744225930505
+                }
+              },
+              "frame_0065.png": {
+                "spoke": {
+                  "pixels": 1595,
+                  "occupied": 1595,
+                  "occupied_p90_px": 0.2684861473296898
+                },
+                "opening": {
+                  "pixels": 689,
+                  "occupied": 689,
+                  "occupied_p90_px": 0.5556883207059483
+                }
+              },
+              "frame_0067.png": {
+                "spoke": {
+                  "pixels": 1561,
+                  "occupied": 1561,
+                  "occupied_p90_px": 0.2676075524520926
+                },
+                "opening": {
+                  "pixels": 769,
+                  "occupied": 768,
+                  "occupied_p90_px": 0.6499096971581533
+                }
+              }
+            },
+            "regions": {
+              "opening": {
+                "occupied": 2338,
+                "pixels": 2339
+              },
+              "spoke": {
+                "occupied": 4535,
+                "pixels": 4535
+              }
+            }
+          }
+        },
+        "unfused_paired_depth": {
+          "frontmost": {
+            "probes": 25,
+            "shared": 25,
+            "openmvs": {
+              "valid": 25,
+              "median": 0.0639879440241895,
+              "p90": 0.32618082069675386,
+              "signed_median": -0.0639879440241895
+            },
+            "mvsanywhere": {
+              "valid": 25,
+              "median": 0.27513160556644367,
+              "p90": 0.33212392213892006,
+              "signed_median": -0.27513160556644367
+            }
+          },
+          "nearest": {
+            "probes": 25,
+            "shared": 25,
+            "openmvs": {
+              "valid": 25,
+              "median": 0.031975313652754966,
+              "p90": 0.10630584831621595,
+              "signed_median": -0.005980917351852799
+            },
+            "mvsanywhere": {
+              "valid": 25,
+              "median": 0.0471135199591326,
+              "p90": 0.4166811638968334,
+              "signed_median": 0.003084064775363604
+            }
+          }
+        },
+        "common_seed_points": 172299,
+        "fusion": {
+          "openmvs": {
+            "views": 18,
+            "grid": [
+              311,
+              311,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8161244,
+            "observed": 945195,
+            "vertices": 861204,
+            "faces": 1494469,
+            "boundary_mode": "observed"
+          },
+          "mvsanywhere": {
+            "views": 18,
+            "grid": [
+              311,
+              311,
+              166
+            ],
+            "voxel": 0.0075,
+            "band": 0.06,
+            "active": 8161244,
+            "observed": 1013999,
+            "vertices": 752554,
+            "faces": 1365372,
+            "boundary_mode": "observed"
+          }
+        },
+        "heldout_mesh": {
+          "sector_start_degrees": 300.0,
+          "sector_width_degrees": 50.0,
+          "training_views": 18,
+          "held_out": [
+            "frame_0062.png",
+            "frame_0063.png",
+            "frame_0064.png",
+            "frame_0065.png",
+            "frame_0066.png",
+            "frame_0067.png",
+            "frame_0068.png",
+            "frame_0069.png",
+            "frame_0070.png"
+          ],
+          "annotated_frames": [
+            "frame_0063.png",
+            "frame_0065.png",
+            "frame_0067.png"
+          ],
+          "paired_probes": 25,
+          "available_probes": 25,
+          "variants": {
+            "openmvs": {
+              "triangles": 1494469,
+              "coverage": {
+                "opening": {
+                  "occupied": 2163,
+                  "pixels": 2339
+                },
+                "spoke": {
+                  "occupied": 4532,
+                  "pixels": 4535
+                }
+              },
+              "frames": {
+                "frame_0063.png": {
+                  "spoke": {
+                    "pixels": 1379,
+                    "occupied": 1379
+                  },
+                  "opening": {
+                    "pixels": 881,
+                    "occupied": 826
+                  }
+                },
+                "frame_0065.png": {
+                  "spoke": {
+                    "pixels": 1595,
+                    "occupied": 1592
+                  },
+                  "opening": {
+                    "pixels": 689,
+                    "occupied": 638
+                  }
+                },
+                "frame_0067.png": {
+                  "spoke": {
+                    "pixels": 1561,
+                    "occupied": 1561
+                  },
+                  "opening": {
+                    "pixels": 769,
+                    "occupied": 699
+                  }
+                }
+              },
+              "depth": {
+                "matched": 25,
+                "median": 0.019985127627990096,
+                "p90": 0.059393055029082056
+              }
+            },
+            "mvsanywhere": {
+              "triangles": 1365372,
+              "coverage": {
+                "opening": {
+                  "occupied": 2235,
+                  "pixels": 2339
+                },
+                "spoke": {
+                  "occupied": 4535,
+                  "pixels": 4535
+                }
+              },
+              "frames": {
+                "frame_0063.png": {
+                  "spoke": {
+                    "pixels": 1379,
+                    "occupied": 1379
+                  },
+                  "opening": {
+                    "pixels": 881,
+                    "occupied": 813
+                  }
+                },
+                "frame_0065.png": {
+                  "spoke": {
+                    "pixels": 1595,
+                    "occupied": 1595
+                  },
+                  "opening": {
+                    "pixels": 689,
+                    "occupied": 673
+                  }
+                },
+                "frame_0067.png": {
+                  "spoke": {
+                    "pixels": 1561,
+                    "occupied": 1561
+                  },
+                  "opening": {
+                    "pixels": 769,
+                    "occupied": 749
+                  }
+                }
+              },
+              "depth": {
+                "matched": 25,
+                "median": 0.2010675912696911,
+                "p90": 0.29237306424833814
+              }
+            }
+          }
+        },
+        "candidate_on_frozen_lattice": {
+          "points": 695390,
+          "within_grid": 695390,
+          "within_active_lattice": 693593
+        }
+      }
+    }
+  }
+}

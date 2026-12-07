@@ -4,13 +4,13 @@
 
 **Status:** ready-for-agent
 
-**Next:** Оставить OpenMVS в пайплайне. На текущем SSR сравнить следующий источник глубины с теми же позами, fusion и отложенными секторами. Для MVSAnywhere сначала проверить совместимость рантайма и сетку проекций. Двухслойный replay DA3 не переносить в меш без проверки на отдельной записи и полной оценки спиц и окон.
+**Next:** Оставить OpenMVS в пайплайне. На тех же отложенных секторах проверить, помогает ли изменить угловой разброс его стереососедей при фиксированном числе входных кадров. Сравнивать P90, спицы и окна при тех же позах и TSDF. Не переносить DA3 или MVSAnywhere в приложение по текущим результатам.
 
 **Type:** research
 
 ## Question
 
-Does Depth Anything 3 with the saved turntable poses produce more accurate and complete depth on the wheel than the current OpenMVS configuration?
+Do Depth Anything 3 or MVSAnywhere, given the saved turntable poses, produce more accurate and complete depth on the wheel than the current OpenMVS configuration?
 
 Compare depth estimators first, then compare fused clouds using one shared fusion method. Use the same views, poses, evaluation regions, and coordinate system for both branches.
 
@@ -315,6 +315,37 @@ python3 "$scripts/depth_ray_layers.py" "$project_dir" "$run_dir" "$run_dir/da3-w
 ```
 
 **MVSAnywhere candidate.** The authors supply `mvsanywhere_hero` with the metadata-conditioned cost volume and `mvsanywhere_dot` as its simpler counterpart. Their custom COLMAP runner accepts sparse models, and the small demo exposes a direct reference/source image interface with poses and intrinsics, one refinement and 640 × 480 input. Start by verifying pose inversion and the resulting pixel grid against the same probe score. The demo selects CUDA. The paper uses RGB-D-derived reference meshes and a 5 cm threshold for its meshing F-score, which gives a different measure from the local spoke and opening probes. [Upstream runner and checkpoints](https://github.com/nianticlabs/mvsanywhere#-custom-data) · [Demo](https://github.com/nianticlabs/mvsanywhere/blob/main/simple_demo.py) · [Paper, §4.3](https://openaccess.thecvf.com/content/CVPR2025/papers/Izquierdo_MVSAnywhere_Zero-Shot_Multi-View_Stereo_CVPR_2025_paper.pdf#page=7)
+
+### Matched-neighbor MVSAnywhere Hero on Apple CPU
+
+Used the original 18 training images in each sector and the **two neighbors in each OpenMVS DMap header**, not the seven sources from the demo. The Hero feature volume combines the actual available sources and accepts two without duplication. Used the checkpoint's parameters with a strict state-dict load and set the decoder to 100% at inference as the upstream demo does. The checkpoint's saved training setting is 87.5%. Ran the original Hero forward on Apple arm64 CPU without its CUDA evaluation environment. The checkout and checkpoint are local research dependencies, outside the application. [Research license](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/LICENSE) · [Source aggregation](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/src/mvsanywhere/modules/view_agnostic_feature_volume.py#L366-L374)
+
+Kept the 448 × 252 RGB content and padded two rows above and below to 448 × 256 for the ViT/DPT. Inverted COLMAP's world-to-camera pose and added 0.5 to the integer-center principal point plus the padding offset. Reused upstream backprojection and projection at matching resolution on all 36 saved cameras. The largest disagreement with the benchmark projection was **0.00017 px**, and the maximum camera-Z round-trip error was **4.8 × 10⁻⁷** scene units. Cropped the output to the original pixel grid without resizing. Saved native camera Z, model interval before and after one refinement, and cost-volume support. Did not use target depths to fit scale or mask the final estimates by cost-volume support. [Camera input conventions](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/hubconf.py#L108-L144) · [Upstream projection](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/src/mvsanywhere/utils/geometry_utils.py#L24-L93) · [Local runner](../experiments/pose-conditioned-depth/mvsanywhere_depth.py)
+
+| Held-out sector and support | Mesh depth P90, OpenMVS → Hero | Mesh hits in labeled openings | Mesh hits on labeled spokes |
+| --- | ---: | ---: | ---: |
+| 30–80°, native per estimator | 0.18204 → 0.29367 | 1,546 → 1,483 / 1,568 | 3,623 → 3,644 / 3,644 |
+| 30–80°, same valid pixels | 0.18204 → 0.25340 | 1,545 → 1,470 / 1,568 | 3,623 → 3,644 / 3,644 |
+| 300–350°, native per estimator | 0.05939 → 0.33731 | 2,171 → 2,290 / 2,339 | 4,532 → 4,535 / 4,535 |
+| 300–350°, same valid pixels | 0.05939 → 0.29237 | 2,163 → 2,235 / 2,339 | 4,532 → 4,535 / 4,535 |
+
+All 11 and 25 spoke probes had paired mesh depths. Hero covers the labeled spokes in projection but has worse median and P90 depth errors in both folds, including with identical valid pixels. In 30–80° it frees 63 native-support opening pixels (75 with identical support); in 300–350° it adds 119 opening hits (72 with identical support). The nearest unfused sample P90 is also worse in both folds, 0.05528 → 0.94474 and 0.10631 → 0.41668 with native support. Over 99.7% of Hero points in the safety volume are within the frozen active lattices. None of the 36 cropped depth maps had values within 5% of either final per-frame depth bound. The run shows no obvious clipping at those bounds or large losses at the lattice boundary. The OpenMVS native-control meshes were byte-identical to the prior controls. [Per-view intervals, raw and fused depth, and aligned-pixel ablation](../experiments/pose-conditioned-depth/mvsanywhere-heldout-results.json)
+
+Apple arm64 CPU inference took 32.30 s and 34.28 s for the two 18-view folds, with a 2.08 GiB peak process RSS, excluding model loading from the timer. Used Python 3.11.11, PyTorch 2.13.0, torchvision 0.28.0, NumPy 2.4.3, Kornia 0.6.7, timm 1.0.31, Lightning 2.6.6, antialiased-cnns 0.3 and moviepy 1.0.3. The archive pins the upstream MVSAnywhere and DINOv2 revisions and the SHA-256 of the Hero checkpoint. No weights or upstream code are vendored. The negative result is for two local stereo sources and one recording, not for the authors' full seven-source setting.
+
+```sh
+# Use the pinned upstream source trees, the local Hero checkpoint,
+# and the existing prepared and scored folds at $run_30 and $run_300.
+suite=.scratch/turntable-dense-accuracy
+scripts="$suite/experiments/pose-conditioned-depth"
+PYTHONPATH="$mvs_deps:$mvs_source/src:$dinov2_source" OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg \
+  python3 "$scripts/mvsanywhere_depth.py" "$hero_checkpoint" "$run_30" "$run_300"
+# For each fold, use its existing annotations and a fresh output directory.
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$scripts/heldout_pose_depth.py" audit \
+  "$project_dir" "$run_dir" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" "$mesh_dir" \
+  --mvsanywhere-maps "$run_dir/mvsanywhere-hero.npz"
+# Repeat the audit with --shared-support and a different mesh directory.
+```
 
 ### Front flange profile from the saved Dense reconstruction
 

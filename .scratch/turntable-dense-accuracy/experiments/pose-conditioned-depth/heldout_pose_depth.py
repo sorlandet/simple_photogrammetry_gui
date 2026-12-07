@@ -22,7 +22,6 @@ from score_mesh import score as score_meshes
 
 BOUNDS = np.array([[-1.1, -1.1, -.65], [1.1, 1.1, .45]])
 VOXEL, BAND = .0075, .06
-METHODS = ('openmvs', 'da3')
 
 
 def select_training(split, groups=6):
@@ -93,7 +92,7 @@ def frozen_lattice_coverage(seeds, points, voxel=VOXEL, band=BAND):
     return {'points': len(points), 'within_grid': int(inside.sum()), 'within_active_lattice': int(np.isfinite(nearest).sum())}
 
 
-def load_da3(path, names, poses, ks):
+def load_depth_archive(path, names, poses, ks):
     with np.load(path) as archive:
         np.testing.assert_array_equal(archive['names'], names)
         np.testing.assert_allclose(archive['extrinsics'], poses[:, :3], atol=1e-6)
@@ -102,7 +101,12 @@ def load_da3(path, names, poses, ks):
         meta = {key: archive[key].item() for key in ('inference_seconds', 'peak_rss_bytes', 'device', 'torch_version')}
         if 'alignment' in archive:
             meta['alignment'] = json.loads(archive['alignment'].item())
+        if 'estimator_metadata' in archive:
+            meta['estimator_metadata'] = json.loads(archive['estimator_metadata'].item())
     return learned, meta
+
+
+load_da3 = load_depth_archive
 
 
 def load_aligned(run, split):
@@ -161,47 +165,69 @@ def mesh_availability(report, fusion):
             'available_meshes': list(report['variants'])}
 
 
-def audit(project, run, annotations, track_path, mesh_dir, shared_support=False, da3_maps=None):
+def validate_mvsanywhere_sources(metadata, neighbors):
+    rows = metadata.get('views', [])
+    offered = {row['reference']: row['sources'] for row in rows}
+    if (metadata.get('estimator') != 'mvsanywhere_hero' or len(rows) != len(neighbors)
+            or offered.keys() != neighbors.keys()):
+        raise ValueError('MVSAnywhere archive must contain one depth map for each offered reference')
+    names = {int(Path(name).stem.rsplit('_', 1)[1]): name for name in neighbors}
+    for reference, ids in neighbors.items():
+        sources = offered[reference]
+        if len(sources) != len(ids) or set(sources) != {names[index] for index in ids}:
+            raise ValueError(f'MVSAnywhere archive uses different neighbors for {reference}')
+
+
+def audit(project, run, annotations, track_path, mesh_dir, shared_support=False, da3_maps=None, mvsanywhere_maps=None):
     split = json.loads((run / 'split.json').read_text())
     held = set(split['held_out'])
     labels, tracks = (json.loads(p.read_text()) for p in (annotations, track_path))
     if not set(labels['frames']) <= held or labels['size'] != tracks['image_size']:
         raise ValueError('Evaluation labels must be on the reserved views and share the track grid')
-    size, training, maps, neighbors, da3_info = load_aligned(run, split)
+    size, training, maps, neighbors, learned_info = load_aligned(run, split)
     full_maps = maps['da3']
     full_clouds = []
-    if da3_maps is not None:
+    if da3_maps is not None and mvsanywhere_maps is not None:
+        raise ValueError('Supply only one alternative depth archive')
+    candidate = 'mvsanywhere' if mvsanywhere_maps is not None else 'da3'
+    alternative = da3_maps if mvsanywhere_maps is None else mvsanywhere_maps
+    methods = ('openmvs', candidate)
+    if alternative is not None:
         with np.load(run / 'inputs.npz') as original:
-            maps['da3'], da3_info = load_da3(da3_maps, original['names'], original['extrinsics'], original['intrinsics'])
-        if any(a.shape != tuple(size[::-1]) for a in maps['da3'].values()):
-            raise ValueError('New context must keep the original depth grid')
+            maps[candidate], learned_info = load_depth_archive(
+                alternative, original['names'], original['extrinsics'], original['intrinsics'])
+        if any(a.shape != tuple(size[::-1]) for a in maps[candidate].values()):
+            raise ValueError('Alternative depth must keep the original grid')
+        if candidate == 'mvsanywhere':
+            validate_mvsanywhere_sources(learned_info.get('estimator_metadata', {}), neighbors)
     cameras = load_cameras(project / 'temp/dense/sparse', labels['size'])
-    views, points, per_view = {m: [] for m in METHODS}, {m: [] for m in METHODS}, {}
+    views, points, per_view = {m: [] for m in methods}, {m: [] for m in methods}, {}
     for name, (r, t, k) in training.items():
         native = _read_image(project / 'temp/image_masks' / f'{name}.png', cv2.IMREAD_GRAYSCALE)
         fg = cv2.resize(native, tuple(size), interpolation=cv2.INTER_AREA) != 0
         p = k @ np.column_stack((r, t))
         per_view[name] = {'foreground_pixels': int(fg.sum())}
-        if da3_maps is not None:
+        if alternative is not None:
             _, full_xyz, _ = foreground_points(full_maps[name], fg, (r, t, k))
             full_clouds.append(full_xyz)
-            per_view[name]['da3_context_change'] = depth_change(full_maps[name], maps['da3'][name], fg)
-        for method in METHODS:
+            if candidate == 'da3':
+                per_view[name]['da3_context_change'] = depth_change(full_maps[name], maps[candidate][name], fg)
+        for method in methods:
             masked, xyz, row = foreground_points(maps[method][name], fg, (r, t, k))
             per_view[name][method] = row
             points[method].append(xyz)
             views[method].append((split['angles_degrees'][name], p, masked))
     clouds = {m: np.concatenate(p) for m, p in points.items()}
     # Freeze lattice seeds before any support ablation. Both methods still supply their own depths.
-    baseline_learned = np.concatenate(full_clouds) if da3_maps is not None else clouds['da3']
+    baseline_learned = np.concatenate(full_clouds) if alternative is not None else clouds[candidate]
     seeds = np.concatenate([clouds['openmvs'][::8], baseline_learned[::8]])
-    lattice_notes = frozen_lattice_coverage(seeds, clouds['da3']) if da3_maps is not None else None
+    lattice_notes = frozen_lattice_coverage(seeds, clouds[candidate]) if alternative is not None else None
     if shared_support:
-        kept_views, kept_clouds = {m: [] for m in METHODS}, {m: [] for m in METHODS}
-        for name, a, b in zip(training, views['openmvs'], views['da3'], strict=True):
+        kept_views, kept_clouds = {m: [] for m in methods}, {m: [] for m in methods}
+        for name, a, b in zip(training, views['openmvs'], views[candidate], strict=True):
             grids = paired_support(a[2], b[2])
             per_view[name]['shared_valid_pixels'] = int(np.count_nonzero(grids[0]))
-            for method, grid, view in zip(METHODS, grids, (a, b), strict=True):
+            for method, grid, view in zip(methods, grids, (a, b), strict=True):
                 kept_views[method].append((*view[:2], grid))
                 _, xyz, _ = foreground_points(grid, grid > 0, training[name])
                 kept_clouds[method].append(xyz)
@@ -215,25 +241,25 @@ def audit(project, run, annotations, track_path, mesh_dir, shared_support=False,
                                        for label in ('opening', 'spoke')}}
         samples[method] = projected_depths(cloud, cameras, tracks, held, labels['radius_px'])
     common_reference = samples['openmvs'][0]
-    np.testing.assert_array_equal(common_reference, samples['da3'][0])
-    paired = {metric: compare_samples(common_reference, samples['openmvs'][i], samples['da3'][i])
+    np.testing.assert_array_equal(common_reference, samples[candidate][0])
+    paired = {metric: compare_samples(common_reference, samples['openmvs'][i], samples[candidate][i], candidate)
               for i, metric in enumerate(('frontmost', 'nearest'), 1)}
     mesh_dir.mkdir(parents=True, exist_ok=True)
-    mesh_paths = {m: mesh_dir / f'{m}.ply' for m in METHODS}
+    mesh_paths = {m: mesh_dir / f'{m}.ply' for m in methods}
     fusion, built = {}, {}
-    for m in METHODS:
+    for m in methods:
         if not len(clouds[m]):
             fusion[m] = {'status': 'no_depth_in_wheel_volume'}
             continue
         fusion[m] = reconstruct_from_views(seeds, views[m], mesh_paths[m], VOXEL, BAND, recover_boundary='observed')
         built[m] = mesh_paths[m]
-    if len(built) == 2 and any(fusion['openmvs'][key] != fusion['da3'][key] for key in ('grid', 'active')):
-        raise ValueError('OpenMVS and DA3 were evaluated on different lattices')
+    if len(built) == 2 and any(fusion['openmvs'][key] != fusion[candidate][key] for key in ('grid', 'active')):
+        raise ValueError('The estimators were evaluated on different lattices')
     mesh_score = score_meshes(project, split, labels, tracks, built) if built else {
         'training_views': len(training), 'held_out': split['held_out'], 'available_probes': len(common_reference), 'variants': {}}
     return {'sector': [split['sector_start_degrees'], split['sector_width_degrees']], 'held_out': split['held_out'],
             'support': 'shared_pixels' if shared_support else 'each_estimators_valid_pixels',
-            'training_triplets': split['training_triplets'], 'openmvs_neighbor_ids': neighbors, 'da3': da3_info,
+            'training_triplets': split['training_triplets'], 'openmvs_neighbor_ids': neighbors, candidate: learned_info,
             'grid': size.tolist(), 'volume': BOUNDS.tolist(), 'per_view_depth_coverage': per_view,
             'unfused': regions, 'unfused_paired_depth': paired, 'common_seed_points': len(seeds),
             'fusion': fusion, 'heldout_mesh': mesh_availability(mesh_score, fusion),
@@ -251,7 +277,9 @@ def main():
     for arg in ('project', 'run', 'annotations', 'track_path', 'mesh_dir'):
         score.add_argument(arg, type=Path)
     score.add_argument('--shared-support', action='store_true')
-    score.add_argument('--da3-maps', type=Path, help='alternate DA3 context with the original fusion lattice kept fixed')
+    alternative = score.add_mutually_exclusive_group()
+    alternative.add_argument('--da3-maps', type=Path, help='alternate DA3 context on the original fusion lattice')
+    alternative.add_argument('--mvsanywhere-maps', type=Path, help='MVSAnywhere Hero maps on the original fusion lattice')
     args = vars(parser.parse_args())
     if args.pop('command') == 'prepare':
         prepare_fold(**args)

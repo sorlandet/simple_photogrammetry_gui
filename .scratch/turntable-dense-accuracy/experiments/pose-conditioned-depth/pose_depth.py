@@ -34,12 +34,12 @@ def sample_depth(depth, depth_intrinsic, probe_intrinsic, pixels):
     return sample
 
 
-def compare_samples(reference, openmvs, da3):
+def compare_samples(reference, openmvs, candidate, candidate_name='da3'):
     if np.any(~np.isfinite(reference) | (reference <= 0)):
         raise ValueError('A triangulated spoke reference is invalid')
-    shared = np.isfinite(openmvs) & np.isfinite(da3)
+    shared = np.isfinite(openmvs) & np.isfinite(candidate)
     row = {'probes': len(reference), 'shared': int(shared.sum())}
-    for label, samples in [('openmvs', openmvs), ('da3', da3)]:
+    for label, samples in [('openmvs', openmvs), (candidate_name, candidate)]:
         residual = samples[shared] - reference[shared]
         row[label] = {
             'valid': int(np.isfinite(samples).sum()),
