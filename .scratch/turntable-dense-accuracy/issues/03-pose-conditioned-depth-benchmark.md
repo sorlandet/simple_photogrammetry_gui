@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Оставить текущих соседей OpenMVS в приложении. На полной сетке кадров SSR проверить умеренный дополнительный разнос 10–20° при одинаковом наборе кадров, позах и числе стереососедей. Повторить каждый профиль, учитывать сырое облако, спицы и окна. Разнос 39–56° не переносить в пайплайн по лучшему единичному прогону.
+**Next:** Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. На готовых маскированных картах локального контроля перенести разбор raw → TSDF в 01. К сравнению источников глубины вернуться на отдельной записи.
 
 **Type:** research
 
@@ -376,6 +376,46 @@ python3 "$scripts/heldout_pose_depth.py" audit "$project_dir" "$run_dir" "$fold_
   "$suite/ssr-5-spoke-tracks.json" "$trial_dir/tsdf" --openmvs-trial "$trial_dir"
 # Use local or wide to change the pair, and use new directories for each repeat.
 # Add --shared-support with a fresh mesh directory to restrict both methods to the same pixels.
+```
+
+### Moderate stereo baseline on the complete masked training arcs
+
+Prepared the same reserved 30–80° and 300–350° sectors, now with all 61 and 63 remaining frames, respectively. Kept the local comparison at two sources per reference. **Local** keeps the nearest available frame and the nearest on the opposite side of the reference within the allowed arc, using the second nearest on the same side at an endpoint. **Moderate** keeps that first source and replaces the other with the nearest to 15° within 10–20°, preferring its original side. It leaves the local source in place only if there is no eligible alternative. **Moderate reversed** offers the same pair in the opposite file order. This controls for the assigned neighbor ranking, not for stochastic variation. Independently repeated each graph and order in fresh workspaces. [Trial and scoring runner](../experiments/pose-conditioned-depth/openmvs_moderate_baseline.py)
+
+Used saved camera extrinsics and the same 448 × 252 RGB, pinhole grid, and estimator masks for every variant. Resized the saved OpenMVS masks with nearest neighbor before estimation, and used the same saved BRIA foreground masks at fusion. Asked for two source images and two geometric consistency iterations on CPU. Verified original camera calibration, DMap file hashes, source IDs, and recorded order before evaluation. All headers matched the requested pairs in order. A DMap header describes the views for the map, not whether both support a specific pixel. Seeded the common TSDF lattice from the first local run only, before reading results. Every trial in each sector has the same lattice seed hash, shape and active-cell count. [OpenMVS neighbor-file ranking](https://github.com/cdcseacave/openMVS/blob/8dad1e7/libs/MVS/Scene.cpp#L604-L619) · [DMap headers](https://github.com/cdcseacave/openMVS/blob/8dad1e7/libs/MVS/DepthMap.cpp#L265-L285)
+
+Moderate replaced the second source on every reference. Its actual separation was **10.67–16.49°**, with median 15.04° and 15.09° in the two folds. The nearest source stayed unchanged (median 4.55° in both). The local plan had two references with both sources on the same side in each sector. The moderate plan had four and three, respectively, from the side preference and edge fallback. All runs were paired on the same 11 and 25 held-out probes, and all meshes hit every labeled spoke pixel. [Ordered source lists, per-ray depths and both repeats](../experiments/pose-conditioned-depth/openmvs-moderate-baseline-results.json)
+
+| Sector and profile | Nearest projected raw point P90 | First-hit TSDF depth P90 | Hits in labeled openings |
+| --- | ---: | ---: | ---: |
+| 30–80°, local | 0.052–0.061 | 0.251–0.285 | 1,565–1,567 / 1,568 |
+| 30–80°, moderate | 0.047–0.098 | 0.297–0.311 | 1,547–1,552 / 1,568 |
+| 30–80°, moderate reversed | 0.099–0.120 | 0.275–0.344 | 1,528–1,557 / 1,568 |
+| 300–350°, local | 0.079–0.081 | 0.288–0.296 | 2,320–2,335 / 2,339 |
+| 300–350°, moderate | 0.081–0.649 | 0.313–0.333 | 2,304–2,306 / 2,339 |
+| 300–350°, moderate reversed | 0.120–0.137 | 0.330–0.336 | 2,314–2,330 / 2,339 |
+
+The ranges are the two observed runs. With the same order, the moderate plan had worse mesh P90 in both sectors on both estimates. Reversing the source order did not produce a repeatable gain. It is not valid to claim the difference across orders is all due to ranking because neither order repeated the depth maps byte-for-byte. Moderate gained some clear opening pixels but every variant still hit more than 97% of the labeled opening pixels. These are first hits on the untrimmed control meshes and can include rear surfaces. This tests capture-phase spacing at 448 × 252 and two stereo sources, not the complete app meshing profile or transfer to another recording.
+
+In the first local control, the mesh first hit was farther from the reference in absolute depth than the nearest projected cloud point on **7/11** and **21/25** probes. A cloud point sampled within 1.5 px and the mesh hit on the exact annotation ray are not equivalent observations. Keep the validated local maps frozen and trace their exact witness rays to check where the TSDF surface moves, instead of tuning another neighbor angle on these same probes. [Next fusion check](01-rotation-flow-fusion.md)
+
+```sh
+# For each fold, choose its original annotation file and set start_degrees to 30 or 300.
+suite=.scratch/turntable-dense-accuracy
+runner="$suite/experiments/pose-conditioned-depth/openmvs_moderate_baseline.py"
+export PYTHONPATH=python OPENBLAS_NUM_THREADS=1
+python3 "$runner" prepare "$project_dir" "$run_dir/prepared" "$start_degrees" 50
+for repeat in 1 2
+do
+  for profile in local moderate moderate-reverse
+  do
+    trial="$run_dir/$profile-$repeat"
+    python3 "$runner" estimate "$run_dir/prepared" "$SPG_OPENMVS_BIN" "$trial" "$profile"
+    python3 "$runner" score "$project_dir" "$run_dir/prepared" "$run_dir/local-1" "$trial" \
+      "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" > "$trial/score.json"
+  done
+done
+python3 "$runner" summarize "$run_dir/prepared" "$run_dir"/*/score.json
 ```
 
 ### Front flange profile from the saved Dense reconstruction

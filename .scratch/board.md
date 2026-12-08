@@ -11,10 +11,10 @@
 
 ## Следующие шаги
 
-- [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Оставить текущих соседей OpenMVS в приложении. На полной сетке кадров SSR проверить умеренный дополнительный разнос 10–20° при одинаковом наборе кадров, позах и числе стереососедей. Повторить каждый профиль, учитывать сырое облако, спицы и окна. Разнос 39–56° не переносить в пайплайн по лучшему единичному прогону.
+- [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. На готовых маскированных картах локального контроля перенести разбор raw → TSDF в 01. К сравнению источников глубины вернуться на отдельной записи.
 - [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) — Заблокировано: [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md).
 - [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — Не использовать RGB NCC для trim по результатам SSR. Оставить Baseline и Spoke protection для сравнения и проверить фиксированные профили на отдельной записи другого диска. Пока её нет, перейти к 03 и сравнить источники глубины на тех же позах с одним fusion, не подбирая новый порог на этих восьми лучах.
-- [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — Проверить следующее изменение fusion на неизменных depth maps и позах, с отложенными секторами.
+- [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — На готовых маскированных картах локального OpenMVS из полного прогона 03 сопоставить точный луч сырой точки, луч размеченной спицы и первое пересечение TSDF. Проверить, объясняется ли разрыв ошибкой проекции по соседнему пикселю или выбором другого слоя при fusion. Не менять карты и позы.
 
 ## Выполненные
 
