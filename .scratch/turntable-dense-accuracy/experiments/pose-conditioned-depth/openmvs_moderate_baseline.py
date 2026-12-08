@@ -141,24 +141,15 @@ def estimate_full(prepared, tools, output, profile):
     print(f'{output.name}: {len(paths)} depth maps ({elapsed:.1f}s)', file=sys.stderr, flush=True)
 
 
-def score_trial(project, prepared, anchor, trial, annotations, tracks_path):
-    import cv2
+def load_full_trial(prepared, trial):
     import numpy as np
-    from heldout_pose_depth import (BAND, BOUNDS, VOXEL, _sparse_ids, foreground_points, load_openmvs_maps,
-                                    projected_depths, score_meshes, validate_openmvs_trial)
-    from score_mesh import select_probes
-    from turntable_holdout import score_view
-    from turntable_spoke_symmetry import load_cameras
-    from turntable_tsdf import reconstruct_from_views
+    from heldout_pose_depth import _sparse_ids, load_openmvs_maps, validate_openmvs_trial
 
-    split, labels, tracks, estimation = (json.loads(path.read_text()) for path in (
-        prepared / 'split.json', annotations, tracks_path, trial / 'neighbors-report.json'))
-    held = set(split['held_out'])
+    split, estimation = (json.loads(path.read_text()) for path in (
+        prepared / 'split.json', trial / 'neighbors-report.json'))
     plans = neighbor_plans(split)
-    if (not labels['frames'].keys() <= held or labels['size'] != tracks['image_size']
-            or estimation['input_sha256'] != _input_digest(prepared)
-            or estimation['sources'] != plans[estimation['profile']]):
-        raise ValueError('Trial must use the frozen training inputs and separately held-out annotations')
+    if estimation['input_sha256'] != _input_digest(prepared) or estimation['sources'] != plans[estimation['profile']]:
+        raise ValueError('Trial must use the frozen training inputs')
     with np.load(prepared / 'inputs.npz') as data:
         names, size, poses, ks = (data[key] for key in ('names', 'size', 'extrinsics', 'intrinsics'))
     if list(names) != split['training']:
@@ -171,6 +162,13 @@ def score_trial(project, prepared, anchor, trial, annotations, tracks_path):
     estimation['verified_dmap_neighbor_ids'] = neighbors
     estimation['dmap_reference_order_matches'] = sum(
         ids == [allowed[source] for source in estimation['sources'][name]] for name, ids in neighbors.items())
+    return split, size, training, maps, estimation
+
+
+def frozen_fusion_views(prepared, split, training, maps):
+    import cv2
+    import numpy as np
+    from heldout_pose_depth import BOUNDS, foreground_points
 
     views, points, counts = [], [], {}
     for name, (r, t, k) in training.items():
@@ -180,6 +178,23 @@ def score_trial(project, prepared, anchor, trial, annotations, tracks_path):
         cleaned, xyz, counts[name] = foreground_points(maps[name], image != 0, (r, t, k), BOUNDS)
         points.append(xyz)
         views.append((split['angles_degrees'][name], k @ np.column_stack((r, t)), cleaned))
+    return views, points, counts
+
+
+def score_trial(project, prepared, anchor, trial, annotations, tracks_path):
+    import numpy as np
+    from heldout_pose_depth import BAND, VOXEL, projected_depths, score_meshes
+    from score_mesh import select_probes
+    from turntable_holdout import score_view
+    from turntable_spoke_symmetry import load_cameras
+    from turntable_tsdf import reconstruct_from_views
+
+    split, size, training, maps, estimation = load_full_trial(prepared, trial)
+    labels, tracks = (json.loads(path.read_text()) for path in (annotations, tracks_path))
+    held = set(split['held_out'])
+    if not labels['frames'].keys() <= held or labels['size'] != tracks['image_size']:
+        raise ValueError('Annotations must use the held-out grid')
+    views, points, counts = frozen_fusion_views(prepared, split, training, maps)
     cloud = np.concatenate(points)
     anchor_file = anchor / 'lattice-seeds.npy'
     if trial.resolve() == anchor.resolve():

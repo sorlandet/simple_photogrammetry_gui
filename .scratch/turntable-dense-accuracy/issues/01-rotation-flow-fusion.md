@@ -1,10 +1,10 @@
 # 01 — Rotation-flow consistency for turntable depth fusion
 
-**Stage:** ready
+**Stage:** in-progress
 
 **Status:** ready-for-agent
 
-**Next:** На готовых маскированных картах локального OpenMVS из полного прогона 03 сопоставить точный луч сырой точки, луч размеченной спицы и первое пересечение TSDF. Проверить, объясняется ли разрыв ошибкой проекции по соседнему пикселю или выбором другого слоя при fusion. Не менять карты и позы.
+**Next:** Проверить строгую экстракцию ячеек на замороженном потоке приложения RGB → PCL → TSDF с теми же картами, позами и финальным trim. Сравнить её с текущим режимом на спицах и в проёмах, не меняя default по результатам одного видео.
 
 **Type:** research
 
@@ -148,3 +148,38 @@ OPENBLAS_NUM_THREADS=1 python3 "$scripts/audit_pixels.py" "$project_dir" \
 ### Depth errors in the saved application reconstruction
 
 Re-ran the 83 tracked RGB spoke probes on the original `ssr-5` project's saved 640 × 360 depth maps, 316,509 OpenMVS points, and actual decimated pipeline mesh. Absolute depth P90 was 0.0320 on the raw depth maps, 0.0662 on the closest projected point within 1.5 px, 0.1089 on the frontmost point in that neighborhood, and 0.0812 on the mesh, all in scene units. The frontmost cloud point was closer than the triangulated reference in all 83 comparisons. The references come from the same recording and saved poses. These scores support a stage diagnosis on the observed spokes. Moving reflections are a plausible source of bad matches, and this check does not measure their effect independently. [Saved mesh comparison](02-rgb-free-space-depth.md#opening-coverage-in-the-saved-application-projects)
+
+### Exact witness rays on the full masked OpenMVS folds
+
+Reused the **local** controls from the [moderate-stereo experiment](03-pose-conditioned-depth-benchmark.md#moderate-stereo-baseline-on-the-complete-masked-training-arcs). The two training sets contain 61 and 63 frames from `ssr-5`. No frame providing a reference track entered the matching or the TSDF. Rechecked the camera calibration, training input and DMap hashes, two recorded source views, and frozen lattice. Reproduced the archived nearest projected sample, minimum camera-Z sample and rasterized first mesh depth on each of the 11 and 25 held-out spoke probes.
+
+Cast the annotation ray, the exact ray through the nearest projected point, and the exact ray through the minimum-Z point selected within 1.5 px. Preserve the source DMap frame and pixel for each selected 3D point. For a point that lies behind the first mesh hit, query the exact ray again in its own ±0.02 scene-unit band to distinguish a retained but obscured surface from no triangle hit in that band. Replayed the unchanged field accumulator on the eight corners of cells the ray crosses in that band. A mixed-sign cell does not itself establish a ray intersection. Reference depths were used only for the annotation ray and for identifying the original approximate nearest-point score gap. There is no independent reference depth at the off-center sample location. [Trace runner](../experiments/pose-conditioned-depth/openmvs_witness_trace.py)
+
+On the first local estimates, shifting to the exact **nearest projected point** ray changed the first mesh Z by at most **0.00069** scene units across all 36 probes. The per-fold median subpixel offsets were 0.056 and 0.083 px. There were **23** probes where the first mesh hit had more than 0.02 additional absolute error versus the nearest raw sample in the original benchmark. All 23 still hit a surface closer than the raw point on its exact ray. A second intersection near the raw depth survives on **9** of them. The other **14** have no triangle hit in the witness band. On **8** of those 14, every crossed cell in the band is observed without a sign change. The other six cross at least one mixed-sign cell but still lack a mesh hit on the ray in that band. This does not show that the raw witness is the physical spoke. It does show that the large gap is not explained by the subpixel shift for these nearest samples.
+
+Minimum-Z points are different witnesses. Their median offsets were 1.23 and 1.03 px. Switching to their exact rays changed the first mesh hit by more than 0.02 on six probes and exposed a near-depth triangle absent on the annotation ray on five. The 1.5 px neighborhood is consequential for frontmost scoring even when it does not explain the nearest-point gap.
+
+The second local estimates showed the same qualitative split. Of the 29 extra-error probes, all still have a first hit closer than the raw witness on its exact ray, with 11 retained witness surfaces and 18 missing surfaces in the band. One of the 29 had a first-hit change larger than 0.02 from switching rays, so the effect is not uniformly zero. The two estimates are repeat runs from one video and their probe counts are not independent samples.
+
+#### Strict extraction on the same averaged field
+
+Replayed the same lattice, depth maps, sector averages, TSDF and band, changing only the extraction mask. The strict policy requires a nonadjacent pair of 30° sectors at **each of the eight corners** before extracting a cell. The permissive control requires an observation at all eight, regardless of sector count. Checked identical integration grid and observed-support counts, and verified that the stricter mesh never introduces an earlier hit on any audited ray. This test does not alter depth estimation, the raw cloud, PCL or final RGB trim. [Per-ray audit and control metrics](../experiments/pose-conditioned-depth/openmvs-witness-trace-results.json)
+
+| Sector and local estimate | P90 depth error, observed → strict | Mesh hits in labeled openings | Mesh hits on labeled spokes |
+| --- | ---: | ---: | ---: |
+| 30–80°, first | 0.25098 → 0.20949 | 1,565 → 1,310 / 1,568 | 3,644 → 3,643 / 3,644 |
+| 30–80°, repeat | 0.28454 → 0.16892 | 1,567 → 1,315 / 1,568 | 3,644 → 3,644 / 3,644 |
+| 300–350°, first | 0.29588 → 0.11025 | 2,335 → 1,557 / 2,339 | 4,535 → 4,530 / 4,535 |
+| 300–350°, repeat | 0.28837 → 0.05883 | 2,320 → 1,596 / 2,339 | 4,535 → 4,535 / 4,535 |
+
+All of the 11 and 25 probe rays retained a first mesh hit in both variants on both estimates. Strict extraction moved the first hit later on **5/11, 11/11, 16/25 and 19/25** annotation rays in table order. On the corresponding exact nearest-witness rays, it exposed an already present but obscured surface on **1, 2, 5 and 7** rays. It does not synthesize missing surfaces. The smaller opening hit counts are encouraging, but the remaining hits can include wheel surfaces farther behind a window. Keep the change experimental until it is tested against the application's `RGB → PCL → TSDF` and final trim on the same inputs. Do not compare first-hit gains alone without checking missing spokes.
+
+```sh
+# Reuse a prepared masked fold and both local trial workspaces from issue 03.
+suite=.scratch/turntable-dense-accuracy
+runner="$suite/experiments/pose-conditioned-depth/openmvs_witness_trace.py"
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$runner" "$project_dir" \
+  "$run_dir/prepared" "$run_dir/local-1" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" \
+  --strict-mesh "$output_dir/strict-local-1.ply"
+# For the repeat, use local-2 and a fresh output PLY, and add --anchor "$run_dir/local-1".
+```

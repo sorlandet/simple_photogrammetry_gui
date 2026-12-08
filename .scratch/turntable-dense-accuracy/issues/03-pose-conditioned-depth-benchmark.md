@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. На готовых маскированных картах локального контроля перенести разбор raw → TSDF в 01. К сравнению источников глубины вернуться на отдельной записи.
+**Next:** Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. Проверку строгой экстракции на потоке приложения вести в 01, к сравнению источников глубины вернуться на отдельной записи.
 
 **Type:** research
 
@@ -397,7 +397,7 @@ Moderate replaced the second source on every reference. Its actual separation wa
 
 The ranges are the two observed runs. With the same order, the moderate plan had worse mesh P90 in both sectors on both estimates. Reversing the source order did not produce a repeatable gain. It is not valid to claim the difference across orders is all due to ranking because neither order repeated the depth maps byte-for-byte. Moderate gained some clear opening pixels but every variant still hit more than 97% of the labeled opening pixels. These are first hits on the untrimmed control meshes and can include rear surfaces. This tests capture-phase spacing at 448 × 252 and two stereo sources, not the complete app meshing profile or transfer to another recording.
 
-In the first local control, the mesh first hit was farther from the reference in absolute depth than the nearest projected cloud point on **7/11** and **21/25** probes. A cloud point sampled within 1.5 px and the mesh hit on the exact annotation ray are not equivalent observations. Keep the validated local maps frozen and trace their exact witness rays to check where the TSDF surface moves, instead of tuning another neighbor angle on these same probes. [Next fusion check](01-rotation-flow-fusion.md)
+In the first local control, the mesh first hit was farther from the reference in absolute depth than the nearest projected cloud point on **7/11** and **21/25** probes. A cloud point sampled within 1.5 px and the mesh hit on the exact annotation ray are not equivalent observations. The exact-ray follow-up in issue 01 found a nearer mesh intersection on probes with the larger error gap and a repeatable gain from stricter extraction on the same maps. [Exact witness rays and extraction ablation](01-rotation-flow-fusion.md#exact-witness-rays-on-the-full-masked-openmvs-folds)
 
 ```sh
 # For each fold, choose its original annotation file and set start_degrees to 30 or 300.

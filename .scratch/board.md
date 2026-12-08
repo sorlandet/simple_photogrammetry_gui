@@ -4,17 +4,17 @@
 
 [Правила и направления](README.md)
 
-| Очередь (1) | Готово к работе (1) | В работе (1) | Проверка (2) | Сделано (20) |
+| Очередь (1) | Готово к работе (0) | В работе (2) | Проверка (2) | Сделано (20) |
 | --- | --- | --- | --- | --- |
-| [fork-ideas#11 · Mesh and splat from one camera alignment](fork-ideas/issues/11-mesh-and-splat-together.md) | [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) | [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) | [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) | [Выполненные](#выполненные) |
-| — | — | — | [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) | — |
+| [fork-ideas#11 · Mesh and splat from one camera alignment](fork-ideas/issues/11-mesh-and-splat-together.md) | — | [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) | [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) | [Выполненные](#выполненные) |
+| — | — | [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) | [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) | — |
 
 ## Следующие шаги
 
-- [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. На готовых маскированных картах локального контроля перенести разбор raw → TSDF в 01. К сравнению источников глубины вернуться на отдельной записи.
+- [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — Проверить строгую экстракцию ячеек на замороженном потоке приложения RGB → PCL → TSDF с теми же картами, позами и финальным trim. Сравнить её с текущим режимом на спицах и в проёмах, не меняя default по результатам одного видео.
+- [turntable-dense-accuracy#03 · Benchmark pose-conditioned depth against OpenMVS](turntable-dense-accuracy/issues/03-pose-conditioned-depth-benchmark.md) — Оставить текущих соседей OpenMVS в приложении. Не продолжать подбор углов по этой записи SSR. Проверку строгой экстракции на потоке приложения вести в 01, к сравнению источников глубины вернуться на отдельной записи.
 - [fork-ideas#16 · Turntable photogrammetry videos](fork-ideas/issues/16-turntable-background-masks.md) — Заблокировано: [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md).
 - [turntable-dense-accuracy#02 · RGB-confirmed free space for depth estimation and fusion](turntable-dense-accuracy/issues/02-rgb-free-space-depth.md) — Не использовать RGB NCC для trim по результатам SSR. Оставить Baseline и Spoke protection для сравнения и проверить фиксированные профили на отдельной записи другого диска. Пока её нет, перейти к 03 и сравнить источники глубины на тех же позах с одним fusion, не подбирая новый порог на этих восьми лучах.
-- [turntable-dense-accuracy#01 · Rotation-flow consistency for turntable depth fusion](turntable-dense-accuracy/issues/01-rotation-flow-fusion.md) — На готовых маскированных картах локального OpenMVS из полного прогона 03 сопоставить точный луч сырой точки, луч размеченной спицы и первое пересечение TSDF. Проверить, объясняется ли разрыв ошибкой проекции по соседнему пикселю или выбором другого слоя при fusion. Не менять карты и позы.
 
 ## Выполненные
 
