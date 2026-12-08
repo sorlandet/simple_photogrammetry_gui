@@ -1,6 +1,7 @@
 """Hold out angular blocks when comparing posed DA3 and OpenMVS."""
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -109,20 +110,20 @@ def load_depth_archive(path, names, poses, ks):
 load_da3 = load_depth_archive
 
 
-def load_aligned(run, split):
-    with np.load(run / 'inputs.npz') as archive:
-        names, size, poses, ks = (archive[name] for name in ('names', 'size', 'extrinsics', 'intrinsics'))
-    allowed = {name: int(row.split()[0]) for _, name, row, _ in _image_rows(run / 'dense/sparse/images.txt')}
-    if set(names) & set(split['held_out']) or set(names) != set(split['training']) or set(names) != allowed.keys():
-        raise ValueError('Prepared maps, sparse model and training split disagree')
-    calibrated = {name: (e[:3, :3].astype(float), e[:3, 3].astype(float), k)
-                  for name, e, k in zip(names, poses, ks, strict=True)}
-    learned, meta = load_da3(run / 'da3.npz', names, poses, ks)
+def _sparse_ids(run):
+    return {name: int(row.split()[0]) for _, name, row, _ in _image_rows(run / 'dense/sparse/images.txt')}
 
+
+def load_openmvs_maps(run, size, calibrated, allowed, expected_hashes=None):
     expected = set(allowed.values())
     reference, neighbors = {}, {}
-    for path in sorted(run.glob('depth*.dmap')):
+    paths = sorted(run.glob('depth*.dmap'))
+    if expected_hashes is not None and expected_hashes.keys() != {path.name for path in paths}:
+        raise ValueError('DMap filenames do not match the trial report')
+    for path in paths:
         data = path.read_bytes()
+        if expected_hashes is not None and hashlib.sha256(data).hexdigest() != expected_hashes[path.name]:
+            raise ValueError(f'DMap payload changed after estimation: {path.name}')
         name, depth, scale, k, r, center = _depth_map(data)
         ids = depth_view_ids(data)
         if name in reference or name not in allowed or not ids or ids[0] != allowed[name] or not set(ids) <= expected:
@@ -133,7 +134,22 @@ def load_aligned(run, split):
         np.testing.assert_allclose(k, ek, atol=1e-6)
         reference[name] = depth.astype(np.float32) * scale
         neighbors[name] = list(ids[1:])
-    if reference.keys() != learned.keys() or any(a.shape != tuple(size[::-1]) for maps in (reference, learned) for a in maps.values()):
+    if reference.keys() != allowed.keys() or any(a.shape != tuple(size[::-1]) for a in reference.values()):
+        raise ValueError('The DMaps must cover the training views on the original grid')
+    return reference, neighbors
+
+
+def load_aligned(run, split):
+    with np.load(run / 'inputs.npz') as archive:
+        names, size, poses, ks = (archive[name] for name in ('names', 'size', 'extrinsics', 'intrinsics'))
+    allowed = _sparse_ids(run)
+    if set(names) & set(split['held_out']) or set(names) != set(split['training']) or set(names) != allowed.keys():
+        raise ValueError('Prepared maps, sparse model and training split disagree')
+    calibrated = {name: (e[:3, :3].astype(float), e[:3, 3].astype(float), k)
+                  for name, e, k in zip(names, poses, ks, strict=True)}
+    learned, meta = load_da3(run / 'da3.npz', names, poses, ks)
+    reference, neighbors = load_openmvs_maps(run, size, calibrated, allowed)
+    if reference.keys() != learned.keys() or any(a.shape != tuple(size[::-1]) for a in learned.values()):
         raise ValueError('Both sources must provide a map for each view on the prepared grid')
     return size, calibrated, {'openmvs': reference, 'da3': learned}, neighbors, meta
 
@@ -178,7 +194,17 @@ def validate_mvsanywhere_sources(metadata, neighbors):
             raise ValueError(f'MVSAnywhere archive uses different neighbors for {reference}')
 
 
-def audit(project, run, annotations, track_path, mesh_dir, shared_support=False, da3_maps=None, mvsanywhere_maps=None):
+def validate_openmvs_trial(requested, used, allowed):
+    if requested.keys() != used.keys() or allowed.keys() != used.keys():
+        raise ValueError('Every offered reference must have recorded stereo neighbors')
+    for ref, sources in requested.items():
+        if (len(sources) != 2 or len(set(sources)) != 2 or not set(sources) <= allowed.keys()
+                or ref in sources or len(used[ref]) != 2 or set(used[ref]) != {allowed[name] for name in sources}):
+            raise ValueError(f'DMap stereo neighbors do not match the requested pair for {ref}')
+
+
+def audit(project, run, annotations, track_path, mesh_dir, shared_support=False, da3_maps=None, mvsanywhere_maps=None,
+          openmvs_trial=None):
     split = json.loads((run / 'split.json').read_text())
     held = set(split['held_out'])
     labels, tracks = (json.loads(p.read_text()) for p in (annotations, track_path))
@@ -187,12 +213,18 @@ def audit(project, run, annotations, track_path, mesh_dir, shared_support=False,
     size, training, maps, neighbors, learned_info = load_aligned(run, split)
     full_maps = maps['da3']
     full_clouds = []
-    if da3_maps is not None and mvsanywhere_maps is not None:
+    if sum(path is not None for path in (da3_maps, mvsanywhere_maps, openmvs_trial)) > 1:
         raise ValueError('Supply only one alternative depth archive')
-    candidate = 'mvsanywhere' if mvsanywhere_maps is not None else 'da3'
-    alternative = da3_maps if mvsanywhere_maps is None else mvsanywhere_maps
+    candidate = 'stereo_neighbor_variant' if openmvs_trial is not None else 'mvsanywhere' if mvsanywhere_maps else 'da3'
+    alternative = da3_maps or mvsanywhere_maps or openmvs_trial
     methods = ('openmvs', candidate)
-    if alternative is not None:
+    if openmvs_trial is not None:
+        learned_info = json.loads((openmvs_trial / 'neighbors-report.json').read_text())
+        allowed = _sparse_ids(run)
+        maps[candidate], used = load_openmvs_maps(openmvs_trial, size, training, allowed, learned_info['sha256_dmaps'])
+        validate_openmvs_trial(learned_info['sources'], used, allowed)
+        learned_info['verified_dmap_neighbor_ids'] = used
+    elif alternative is not None:
         with np.load(run / 'inputs.npz') as original:
             maps[candidate], learned_info = load_depth_archive(
                 alternative, original['names'], original['extrinsics'], original['intrinsics'])
@@ -280,6 +312,7 @@ def main():
     alternative = score.add_mutually_exclusive_group()
     alternative.add_argument('--da3-maps', type=Path, help='alternate DA3 context on the original fusion lattice')
     alternative.add_argument('--mvsanywhere-maps', type=Path, help='MVSAnywhere Hero maps on the original fusion lattice')
+    alternative.add_argument('--openmvs-trial', type=Path, help='OpenMVS neighbor trial on the original fusion lattice')
     args = vars(parser.parse_args())
     if args.pop('command') == 'prepare':
         prepare_fold(**args)

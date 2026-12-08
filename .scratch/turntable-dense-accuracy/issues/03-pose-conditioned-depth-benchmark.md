@@ -4,7 +4,7 @@
 
 **Status:** ready-for-agent
 
-**Next:** Оставить OpenMVS в пайплайне. На тех же отложенных секторах проверить, помогает ли изменить угловой разброс его стереососедей при фиксированном числе входных кадров. Сравнивать P90, спицы и окна при тех же позах и TSDF. Не переносить DA3 или MVSAnywhere в приложение по текущим результатам.
+**Next:** Оставить текущих соседей OpenMVS в приложении. На полной сетке кадров SSR проверить умеренный дополнительный разнос 10–20° при одинаковом наборе кадров, позах и числе стереососедей. Повторить каждый профиль, учитывать сырое облако, спицы и окна. Разнос 39–56° не переносить в пайплайн по лучшему единичному прогону.
 
 **Type:** research
 
@@ -345,6 +345,37 @@ PYTHONPATH=python OPENBLAS_NUM_THREADS=1 python3 "$scripts/heldout_pose_depth.py
   "$project_dir" "$run_dir" "$fold_annotations" "$suite/ssr-5-spoke-tracks.json" "$mesh_dir" \
   --mvsanywhere-maps "$run_dir/mvsanywhere-hero.npz"
 # Repeat the audit with --shared-support and a different mesh directory.
+```
+
+### Two OpenMVS stereo neighbors with a wider rotation baseline
+
+Reused the same 18 training frames per fold, 448 × 252 pixel grid, saved poses and unmasked RGB estimator input. Each local replay kept the original neighbor file byte-for-byte. **Mixed** used the nearest frame from the original triplet and the nearest from outside it. **Wide** used the two nearest frames outside the original triplet. Distance was the shortest circular difference in capture phase, and ties used the frame name. This changes the relative angular baseline without adding reference views or stereo sources. The closest off-triplet frames in these frozen splits are already about 39° apart, so the run does not test a more moderate 10–20° baseline.
+
+Each estimate started in a fresh directory and used the same installed OpenMVS 2.4.0 (`8dad1e7`), CPU, map resolution, and estimator flags as the saved control. The audit checked the DMap payload hashes, original camera calibration and the two listed source IDs on every reference map. No held-out view was used. Every branch fused on the same frozen TSDF lattice with the same BRIA mask, safety volume, and 0.0075 voxel and 0.06 half-band. Measured fresh local estimates as controls because identical OpenMVS flags and inputs did not reproduce the old depth arrays. [Trial runner](../experiments/pose-conditioned-depth/openmvs_neighbor_width.py) · [OpenMVS neighbor and depth options](https://github.com/cdcseacave/openMVS/blob/8dad1e7/apps/DensifyPointCloud/DensifyPointCloud.cpp#L148-L164)
+
+| Held-out sector / two sources | Mesh depth P90, two fresh estimates | Unfused nearest-point P90 | Opening hits / labeled | Spoke hits / labeled |
+| --- | ---: | ---: | ---: | ---: |
+| 30–80° / local 4.5–10.8° | 0.240–0.298 | 0.030–0.052 | 1,416–1,480 / 1,568 | 3,640–3,644 / 3,644 |
+| 30–80° / mixed 4.5–6.2° + 38.7–50.5° | 0.113–0.224 | 0.108–0.180 | 1,557–1,558 / 1,568 | 3,643–3,644 / 3,644 |
+| 30–80° / wide 38.7–55.4° | 0.207–0.282 | 0.367–0.841 | 1,518–1,565 / 1,568 | 3,626–3,631 / 3,644 |
+| 300–350° / local 4.5–10.6° | 0.131–0.206 | 0.079–0.093 | 2,048–2,190 / 2,339 | 4,527–4,533 / 4,535 |
+| 300–350° / mixed 4.5–6.1° + 39.5–51.2° | 0.049–0.230 | 0.109–0.163 | 1,793–2,236 / 2,339 | 4,535 / 4,535 |
+| 300–350° / wide 39.5–56.0° | 0.084–0.216 | 0.683–0.791 | 1,918–2,229 / 2,339 | 4,444–4,496 / 4,535 |
+
+All trials retained all 11 / 25 paired mesh probes. The ranges above are the two observed runs, not confidence intervals. No map's depth array was exactly reproduced between independent estimates of the same policy. The original local anchors had a P90 of 0.18204 and 0.05939, and their replayed meshes matched the archived controls byte-for-byte. The mixed policy appeared to improve the 300–350° tail on its first run (0.04932), but the independent repeat gave 0.22995. It also made the unfused nearest-point P90 worse than each fresh local control in both sectors. The two wide neighbors consistently lost about 38–42% of in-volume cloud points relative to the fresh local runs and performed worse before fusion.
+
+Restricting the first mixed run and the **original** local control to identical valid foreground pixels in the wheel volume did not change either method's P90 at displayed precision. It did change the opening counts: at 300–350°, the native mixed penalty of 65 extra hits became 20 fewer hits on shared pixels. Thus the apparent effect on windows depends on which depth samples survive. There is no stable improvement that justifies changing the app's neighbors. A narrower intermediate baseline on the complete masked frame set is the next useful comparison. [Per-view results, stored pairs, shared-support replay and repeat differences](../experiments/pose-conditioned-depth/openmvs-neighbor-width-results.json)
+
+```sh
+# For each previously prepared fold, in a fresh directory per estimate:
+suite=.scratch/turntable-dense-accuracy
+scripts="$suite/experiments/pose-conditioned-depth"
+export PYTHONPATH=python OPENBLAS_NUM_THREADS=1
+python3 "$scripts/openmvs_neighbor_width.py" "$run_dir" "$SPG_OPENMVS_BIN" "$trial_dir" mixed
+python3 "$scripts/heldout_pose_depth.py" audit "$project_dir" "$run_dir" "$fold_annotations" \
+  "$suite/ssr-5-spoke-tracks.json" "$trial_dir/tsdf" --openmvs-trial "$trial_dir"
+# Use local or wide to change the pair, and use new directories for each repeat.
+# Add --shared-support with a fresh mesh directory to restrict both methods to the same pixels.
 ```
 
 ### Front flange profile from the saved Dense reconstruction
